@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 980" role="img" aria-labelledby="title desc">
+  <title id="title">MaixCAM2 侧边六芯排线到 NUCLEO-F446RE 的 UART 接线计划</title>
+  <desc id="desc">MaixCAM2 侧边 1×6 接口通过不可拆的排线连接到六个独立杜邦母头。确认针序后，仅取相机 UART TX、UART RX 和 GND 三根接到 NUCLEO 的 PA10、PA9 和 GND。其余线不连接。示意图不猜测排线的 1 到 6 号线序。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f8fc"/><stop offset="1" stop-color="#e7eef7"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#1d3553" flood-opacity=".13"/></filter>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2563eb"/></marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#059669"/></marker>
+    <marker id="arrowDark" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#334155"/></marker>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .title{font-size:34px;font-weight:800;fill:#14253d}.subtitle{font-size:19px;fill:#53657d}
+      .card{fill:#fff;stroke:#d3deea;stroke-width:2}.head{font-size:22px;font-weight:750;fill:#172a43}
+      .body{font-size:18px;fill:#334155}.small{font-size:15px;fill:#52647a}.tiny{font-size:13px;fill:#64748b}
+      .pill{font-size:16px;font-weight:700}.danger{fill:#991b1b}.blue{fill:#1d4ed8}.green{fill:#047857}
+    </style>
+  </defs>
+  <rect width="1500" height="980" rx="28" fill="url(#bg)"/>
+  <text x="54" y="70" class="title">MaixCAM2 侧边 1×6 排线 → NUCLEO-F446RE</text>
+  <text x="56" y="105" class="subtitle">这是功能接线图：只用 UART_TX、UART_RX、GND；6 根线的实际编号需要按排线针序确认。</text>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="142" width="1404" height="315" rx="22" class="card"/>
+    <rect x="48" y="485" width="690" height="425" rx="22" class="card"/>
+    <rect x="760" y="485" width="692" height="425" rx="22" class="card"/>
+  </g>
+
+  <text x="78" y="184" class="head">1. 原装排线保持整条，不拆开</text>
+  <!-- MaixCAM2 body and side 1x6 connector -->
+  <rect x="86" y="218" width="340" height="190" rx="20" fill="#202630"/>
+  <rect x="103" y="236" width="306" height="152" rx="15" fill="#303945" stroke="#536071" stroke-width="2"/>
+  <circle cx="255" cy="307" r="43" fill="#111827" stroke="#94a3b8" stroke-width="4"/>
+  <circle cx="255" cy="307" r="23" fill="#0b1220" stroke="#64748b" stroke-width="3"/>
+  <text x="255" y="374" text-anchor="middle" font-size="17" font-weight="700" fill="#f8fafc">MaixCAM2</text>
+  <rect x="395" y="277" width="22" height="66" rx="5" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <text x="404" y="265" text-anchor="middle" class="tiny">侧边</text>
+  <text x="404" y="365" text-anchor="middle" class="tiny">1×6</text>
+
+  <!-- Fixed six-core ribbon -->
+  <path d="M417 286 C474 286 496 269 550 269 L718 269 C766 269 785 286 825 286" fill="none" stroke="#475569" stroke-width="56" stroke-linecap="round"/>
+  <path d="M417 286 C474 286 496 269 550 269 L718 269 C766 269 785 286 825 286" fill="none" stroke="#cbd5e1" stroke-width="46" stroke-linecap="round"/>
+  <g stroke-width="3">
+    <path d="M434 267 C480 267 507 250 551 250 L718 250 C762 250 784 267 812 267" fill="none" stroke="#ef4444"/>
+    <path d="M434 274 C480 274 507 257 551 257 L718 257 C762 257 784 274 812 274" fill="none" stroke="#f97316"/>
+    <path d="M434 281 C480 281 507 264 551 264 L718 264 C762 264 784 281 812 281" fill="none" stroke="#eab308"/>
+    <path d="M434 288 C480 288 507 271 551 271 L718 271 C762 271 784 288 812 288" fill="none" stroke="#22c55e"/>
+    <path d="M434 295 C480 295 507 278 551 278 L718 278 C762 278 784 295 812 295" fill="none" stroke="#3b82f6"/>
+    <path d="M434 302 C480 302 507 285 551 285 L718 285 C762 285 784 302 812 302" fill="none" stroke="#8b5cf6"/>
+  </g>
+  <text x="624" y="224" text-anchor="middle" class="small">固定的 6 芯排线</text>
+  <text x="624" y="326" text-anchor="middle" class="tiny">颜色只作示意，不代表官方线序</text>
+
+  <!-- Six independent female Dupont ends -->
+  <g fill="none" stroke-width="3">
+    <path d="M812 267 C833 266 843 254 864 254" stroke="#ef4444"/>
+    <path d="M812 274 C850 270 883 254 928 254" stroke="#f97316"/>
+    <path d="M812 281 C860 276 924 254 992 254" stroke="#eab308"/>
+    <path d="M812 288 C870 288 972 254 1056 254" stroke="#22c55e"/>
+    <path d="M812 295 C882 299 1030 254 1120 254" stroke="#3b82f6"/>
+    <path d="M812 302 C892 312 1090 254 1184 254" stroke="#8b5cf6"/>
+  </g>
+  <g transform="translate(838 220)">
+    <text x="194" y="0" text-anchor="middle" class="head">另一端：6 个杜邦母头</text>
+    <g transform="translate(0 34)">
+      <g><rect x="0" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="15" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="26" y="68" text-anchor="middle" class="tiny" fill="#fff">A</text></g>
+      <g><rect x="64" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="79" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="90" y="68" text-anchor="middle" class="tiny" fill="#fff">B</text></g>
+      <g><rect x="128" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="143" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="154" y="68" text-anchor="middle" class="tiny" fill="#fff">C</text></g>
+      <g><rect x="192" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="207" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="218" y="68" text-anchor="middle" class="tiny" fill="#fff">D</text></g>
+      <g><rect x="256" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="271" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="282" y="68" text-anchor="middle" class="tiny" fill="#fff">E</text></g>
+      <g><rect x="320" y="0" width="52" height="87" rx="10" fill="#202630"/><rect x="335" y="12" width="22" height="26" rx="4" fill="#0b1220"/><text x="346" y="68" text-anchor="middle" class="tiny" fill="#fff">F</text></g>
+    </g>
+    <text x="194" y="145" text-anchor="middle" class="small">A–F 只是数线用，尚未对应 TX/RX/GND</text>
+    <text x="194" y="174" text-anchor="middle" class="small danger">不能按颜色或左右顺序直接插 NUCLEO</text>
+  </g>
+
+  <text x="80" y="532" class="head">2. 确认线的功能后，只接这 3 根</text>
+  <text x="80" y="565" class="small">下面是信号功能对应；不是排线 A–F 的线号分配。</text>
+  <g>
+    <rect x="82" y="595" width="620" height="70" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+    <circle cx="121" cy="630" r="17" fill="#2563eb"/><text x="121" y="636" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">TX</text>
+    <text x="158" y="636" class="body">相机 UART_TX</text>
+    <path d="M356 630H428" stroke="#2563eb" stroke-width="4" marker-end="url(#arrowBlue)"/>
+    <text x="450" y="636" class="body blue">PA10 / CN10-33 · USART1_RX</text>
+
+    <rect x="82" y="680" width="620" height="70" rx="14" fill="#ecfdf5" stroke="#86efac" stroke-width="2"/>
+    <circle cx="121" cy="715" r="17" fill="#059669"/><text x="121" y="721" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">RX</text>
+    <text x="158" y="721" class="body">相机 UART_RX</text>
+    <path d="M428 715H356" stroke="#059669" stroke-width="4" marker-end="url(#arrowGreen)"/>
+    <text x="450" y="721" class="body green">PA9 / CN10-21 · USART1_TX</text>
+
+    <rect x="82" y="765" width="620" height="70" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="121" cy="800" r="17" fill="#334155"/><text x="121" y="806" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">G</text>
+    <text x="158" y="806" class="body">相机 GND</text>
+    <path d="M356 800H428" stroke="#334155" stroke-width="4" marker-end="url(#arrowDark)"/>
+    <text x="450" y="806" class="body">NUCLEO GND · CN10-20</text>
+  </g>
+  <text x="84" y="872" class="small danger">其余 3 根：不接 NUCLEO，分别绝缘；不接任何 5V / 3.3V 电源脚。</text>
+
+  <text x="794" y="532" class="head">3. NUCLEO-F446RE 目标针脚</text>
+  <text x="794" y="565" class="small">只传串口数据和共地；MaixCAM2 用自己的内置电池供电。</text>
+  <rect x="804" y="594" width="602" height="243" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="830" y="617" width="74" height="194" rx="10" fill="#1e293b"/>
+  <text x="867" y="608" text-anchor="middle" class="tiny">CN10</text>
+  <g font-size="14" font-weight="700" fill="#fff" text-anchor="middle">
+    <text x="867" y="648">33</text><text x="867" y="704">21</text><text x="867" y="760">20</text>
+  </g>
+  <g>
+    <rect x="930" y="622" width="440" height="42" rx="9" fill="#dbeafe"/><text x="950" y="650" class="body blue">CN10-33 · PA10 · USART1_RX</text><text x="1348" y="650" text-anchor="end" class="pill blue">接相机 TX</text>
+    <rect x="930" y="678" width="440" height="42" rx="9" fill="#d1fae5"/><text x="950" y="706" class="body green">CN10-21 · PA9 · USART1_TX</text><text x="1348" y="706" text-anchor="end" class="pill green">接相机 RX</text>
+    <rect x="930" y="734" width="440" height="42" rx="9" fill="#e2e8f0"/><text x="950" y="762" class="body">CN10-20 · GND</text><text x="1348" y="762" text-anchor="end" class="pill">接相机 GND</text>
+  </g>
+  <text x="806" y="872" class="small danger">重要：侧边排线的 A–F 哪根是 TX/RX/GND，须按线序确认后再插。</text>
+
+  <rect x="48" y="927" width="1404" height="34" rx="12" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="750" y="950" text-anchor="middle" class="small danger">先看清排线 pin 1 / 线色 / 另一端标记，再把功能线接入 NUCLEO；这张图没有猜测 A–F 的针脚顺序。</text>
+</svg>

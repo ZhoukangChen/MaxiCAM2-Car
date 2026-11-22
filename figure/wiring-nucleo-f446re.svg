@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1040" role="img" aria-labelledby="title desc">
+  <!-- 中文注释：信号图按 ST UM1724 的 NUCLEO-F446RE 接口编号绘制；供电路径见 power-distribution.svg。 -->
+  <title id="title">循迹避障小车 NUCLEO-F446RE 针脚接线图</title>
+  <desc id="desc">MaixCAM2 连接 USART1，YB-MUX04-2.0 八路循线模块连接 USART3，SEN0628 连接 I2C1；AT8236 四路输入由 TIM8 驱动，编码器接 TIM2 和 TIM3；MP2491C 供电连接见电源分配图。</desc>
+  <defs>
+    <linearGradient id="wbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eaf1f8"/></linearGradient>
+    <linearGradient id="wboard" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173347"/><stop offset="1" stop-color="#102536"/></linearGradient>
+    <filter id="wshadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#25445c" flood-opacity=".14"/></filter>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .title{fill:#10283b;font-size:24px;font-weight:850}.sub{fill:#647a90;font-size:12px;font-weight:650;letter-spacing:.04em}
+      .card{fill:#fff;stroke:#d9e3ee;stroke-width:1.5}.ct{fill:#162e43;font-size:16px;font-weight:850}
+      .lab{fill:#435a70;font-size:11px;font-weight:650}.mono{fill:#203e56;font-size:11px;font-weight:800}
+      .small{fill:#6e8195;font-size:10px}.board-title{fill:#f1f7fc;font-size:23px;font-weight:850}
+      .board-sub{fill:#a8c4d4;font-size:12px;font-weight:650}.chip{fill:#173b4b;stroke:#2f6471;stroke-width:1}
+      .chiptext{fill:#e7f7f7;font-size:12px;font-weight:750}.uart{fill:none;stroke:#1aa782;stroke-width:3.5}
+      .i2c{fill:none;stroke:#0b9bb1;stroke-width:3.5}.line{fill:none;stroke:#7d65cf;stroke-width:3.5}
+      .motor{fill:none;stroke:#e79a1a;stroke-width:3.5}.enc{fill:none;stroke:#d65b65;stroke-width:3.5}
+      .dot-uart{fill:#1aa782}.dot-i2c{fill:#0b9bb1}.dot-line{fill:#7d65cf}.dot-motor{fill:#e79a1a}.dot-enc{fill:#d65b65}
+    </style>
+  </defs>
+  <rect width="1480" height="1040" rx="24" fill="url(#wbg)"/>
+  <rect x="1" y="1" width="1478" height="1038" rx="23" fill="none" stroke="#d1deeb"/>
+  <rect x="0" y="0" width="1480" height="78" rx="24" fill="#f2f7fc"/>
+  <path d="M0 78H1480" stroke="#d9e4ee"/>
+  <text x="38" y="38" class="title">小车信号接线 · NUCLEO-F446RE</text>
+  <text x="38" y="61" class="sub">PORT NAME + PHYSICAL HEADER / KEEP SIGNAL WIRES SEPARATE FROM MOTOR POWER</text>
+  <rect x="1195" y="23" width="245" height="34" rx="17" fill="#e2f5ee"/>
+  <text x="1318" y="45" text-anchor="middle" fill="#21775f" font-size="11" font-weight="850">3.3V GPIO · 共地</text>
+
+  <!-- 信号线分组连接到中间主控 -->
+  <path d="M386 192H415V310H438" class="uart"/>
+  <path d="M386 430H414V410H438" class="line"/>
+  <path d="M386 711H416V572H438" class="enc"/>
+  <path d="M1094 192H1068V310H1042" class="i2c"/>
+  <path d="M1094 455H1064V488H1042" class="motor"/>
+  <path d="M1094 730H1070V660H1042" class="enc"/>
+
+  <!-- MaixCAM2 -->
+  <g filter="url(#wshadow)">
+    <rect x="38" y="112" width="348" height="168" rx="16" class="card"/>
+    <rect x="38" y="112" width="8" height="168" rx="4" fill="#1aa782"/>
+    <circle cx="70" cy="146" r="7" class="dot-uart"/>
+    <text x="89" y="152" class="ct">MaixCAM2 · OS04D10 2K</text>
+    <text x="66" y="184" class="mono">A21 UART4_TX → PA10 USART1_RX</text>
+    <text x="66" y="209" class="mono">A22 UART4_RX ← PA9 USART1_TX</text>
+    <text x="66" y="239" class="small">PA10: CN10-33 / CN9 D2</text>
+    <text x="66" y="258" class="small">PA9: CN10-21 / CN5 D8 · GND 共地</text>
+  </g>
+
+  <!-- 八路循线模块 -->
+  <g filter="url(#wshadow)">
+    <rect x="38" y="330" width="348" height="215" rx="16" class="card"/>
+    <rect x="38" y="330" width="8" height="215" rx="4" fill="#7d65cf"/>
+    <circle cx="70" cy="365" r="7" class="dot-line"/>
+    <text x="89" y="371" class="ct">YB-MUX04-2.0 · 八路循线</text>
+    <text x="66" y="405" class="lab">UART 读取模拟量 / 数字量</text>
+    <text x="66" y="432" class="mono">模块 TX → PC11 USART3_RX · CN7-2</text>
+    <text x="66" y="457" class="mono">模块 RX ← PC10 USART3_TX · CN7-1</text>
+    <text x="66" y="489" class="small">5V、GND 按模块丝印连接；GND 共地</text>
+    <text x="66" y="512" fill="#875b12" font-size="10" font-weight="800">先确认 UART 高电平 ≤ 3.3V</text>
+    <text x="66" y="531" class="small">USB/串口协议与波特率按该版资料配置</text>
+  </g>
+
+  <!-- 编码器信号 -->
+  <g filter="url(#wshadow)">
+    <rect x="38" y="594" width="348" height="212" rx="16" class="card"/>
+    <rect x="38" y="594" width="8" height="212" rx="4" fill="#d65b65"/>
+    <circle cx="70" cy="629" r="7" class="dot-enc"/>
+    <text x="89" y="635" class="ct">AT8236 编码器输出 → NUCLEO</text>
+    <text x="66" y="670" class="mono">E1A / 左 A → PA0 · TIM2_CH1 · CN7-28</text>
+    <text x="66" y="696" class="mono">E1B / 左 B → PA1 · TIM2_CH2 · CN7-30</text>
+    <text x="66" y="730" class="mono">E2A / 右 A → PA6 · TIM3_CH1 · CN10-13</text>
+    <text x="66" y="756" class="mono">E2B / 右 B → PA7 · TIM3_CH2 · CN10-15</text>
+    <text x="66" y="784" class="small">左电机插 AT8236 Motor-A；右电机插 Motor-B</text>
+  </g>
+
+  <!-- ToF -->
+  <g filter="url(#wshadow)">
+    <rect x="1094" y="112" width="348" height="168" rx="16" class="card"/>
+    <rect x="1434" y="112" width="8" height="168" rx="4" fill="#0b9bb1"/>
+    <circle cx="1126" cy="146" r="7" class="dot-i2c"/>
+    <text x="1145" y="152" class="ct">SEN0628 · 8×8 ToF</text>
+    <text x="1122" y="184" class="mono">SCL → PB8 · I2C1_SCL · CN10-3 / D15</text>
+    <text x="1122" y="209" class="mono">SDA ↔ PB9 · I2C1_SDA · CN10-5 / D14</text>
+    <text x="1122" y="239" class="small">MP2491C 固定 3.3V；I²C 地址与模式按实物核对</text>
+    <text x="1122" y="258" class="small">待后续采购；接入后再完成测距标定</text>
+  </g>
+
+  <!-- AT8236 驱动输入与电机 -->
+  <g filter="url(#wshadow)">
+    <rect x="1094" y="330" width="348" height="260" rx="16" class="card"/>
+    <rect x="1434" y="330" width="8" height="260" rx="4" fill="#e79a1a"/>
+    <circle cx="1126" cy="365" r="7" class="dot-motor"/>
+    <text x="1145" y="371" class="ct">AT8236 · TIM8 四路控制</text>
+    <text x="1122" y="404" class="lab">AIN1 / AN1 ← PC6 · TIM8_CH1 · CN10-4</text>
+    <text x="1122" y="430" class="lab">AIN2 / AN2 ← PC7 · TIM8_CH2 · CN10-19</text>
+    <text x="1122" y="456" class="lab">BIN1 / BN1 ← PC8 · TIM8_CH3 · CN10-2</text>
+    <text x="1122" y="482" class="lab">BIN2 / BN2 ← PC9 · TIM8_CH4 · CN10-1</text>
+    <path d="M1122 501H1408" stroke="#e4eaf1"/>
+    <text x="1122" y="524" class="mono">Motor-A → 左 MD520Z56 · Motor-B → 右侧</text>
+    <text x="1122" y="548" class="small">VM 接电池开关后正极；AT8236 GND 接公共地</text>
+    <text x="1122" y="572" class="small">每路 3A 持续 / 6A 峰值；不要长时间堵转</text>
+  </g>
+
+  <!-- MP2491C 供电分配 -->
+  <g filter="url(#wshadow)">
+    <rect x="1094" y="620" width="348" height="186" rx="16" class="card"/>
+    <rect x="1434" y="620" width="8" height="186" rx="4" fill="#3e7aca"/>
+    <text x="1122" y="654" class="ct">MP2491C · 电源分配</text>
+    <text x="1122" y="684" class="mono">VADJ 7.5V → NUCLEO VIN CN7-24</text>
+    <text x="1122" y="710" class="mono">5V → MaixCAM2 USB-C + 巡线模块</text>
+    <text x="1122" y="736" class="mono">3.3V → ToF SEN0628</text>
+    <text x="1122" y="770" class="small">所有负极共地；切勿并联两块板的 5V 输出</text>
+  </g>
+
+  <!-- NUCLEO central map -->
+  <g filter="url(#wshadow)">
+    <rect x="438" y="185" width="604" height="620" rx="22" fill="url(#wboard)" stroke="#31556b" stroke-width="2"/>
+    <rect x="438" y="185" width="604" height="72" rx="22" fill="#1a3c50"/>
+    <path d="M438 239H1042" stroke="#31556b"/>
+    <text x="740" y="220" text-anchor="middle" class="board-title">NUCLEO-F446RE</text>
+    <text x="740" y="242" text-anchor="middle" class="board-sub">STM32F446RE · 3.3V GPIO · CN7 / CN10 Morpho</text>
+
+    <rect x="475" y="284" width="245" height="78" rx="12" class="chip"/>
+    <text x="493" y="315" class="chiptext">USART1 · PA9 / PA10</text>
+    <text x="493" y="339" class="board-sub">MaixCAM2 · CN10-21 / 33</text>
+    <rect x="760" y="284" width="245" height="78" rx="12" class="chip"/>
+    <text x="778" y="315" class="chiptext">USART3 · PC10 / PC11</text>
+    <text x="778" y="339" class="board-sub">八路循线 · CN7-1 / 2</text>
+
+    <rect x="475" y="382" width="245" height="78" rx="12" class="chip"/>
+    <text x="493" y="413" class="chiptext">I2C1 · PB8 / PB9</text>
+    <text x="493" y="437" class="board-sub">SEN0628 · CN10-3 / 5</text>
+    <rect x="760" y="382" width="245" height="78" rx="12" class="chip"/>
+    <text x="778" y="413" class="chiptext">TIM8_CH1–CH4</text>
+    <text x="778" y="437" class="board-sub">AT8236 · PC6 / PC7 / PC8 / PC9</text>
+
+    <rect x="475" y="480" width="245" height="78" rx="12" class="chip"/>
+    <text x="493" y="511" class="chiptext">TIM2 · PA0 / PA1</text>
+    <text x="493" y="535" class="board-sub">左编码器 · CN7-28 / 30</text>
+    <rect x="760" y="480" width="245" height="78" rx="12" class="chip"/>
+    <text x="778" y="511" class="chiptext">TIM3 · PA6 / PA7</text>
+    <text x="778" y="535" class="board-sub">右编码器 · CN10-13 / 15</text>
+
+    <rect x="475" y="592" width="530" height="78" rx="12" fill="#20384a" stroke="#527086"/>
+    <text x="496" y="623" class="chiptext">公共 GND / 共地</text>
+    <text x="496" y="648" class="board-sub">MaixCAM2 · 循线 · ToF · AT8236 · MP2491C</text>
+    <rect x="475" y="690" width="530" height="74" rx="12" fill="#20384a" stroke="#527086"/>
+    <text x="496" y="720" class="chiptext">VIN 外部供电</text>
+    <text x="496" y="744" class="board-sub">CN7-24 ← MP2491C VADJ 7.5V · JP5 2–3 / JP1 移除</text>
+  </g>
+
+  <rect x="38" y="850" width="1404" height="142" rx="16" fill="#173347"/>
+  <text x="62" y="880" fill="#c3dce9" font-size="12" font-weight="850">接线顺序与核对</text>
+  <text x="62" y="910" fill="#edf7fb" font-size="12">1. 断电接线；2. 按模块丝印核对 PH2.0 插头的 GND、5V、TX、RX / SDA、SCL；3. 上电前先测 MP2491C 三路输出；</text>
+  <text x="62" y="934" fill="#edf7fb" font-size="12">4. 确认 UART 最高电平为 3.3V；5. 先架空车轮检查方向和编码器，再落地调车。CN7/CN10 编号按 ST UM1724。</text>
+  <text x="62" y="968" fill="#ffc857" font-size="11" font-weight="750">实际插头针序、编码器计数和 UART 协议以到货版本资料为准；若信号是 5V，先加电平转换再接 STM32。</text>
+</svg>

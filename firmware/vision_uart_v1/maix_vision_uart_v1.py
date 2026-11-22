@@ -319,7 +319,10 @@ def inspect_image(path, save_path=None):
 def run_live(frame_limit, save_dir=None):
     # 中文注释：读取彩色相机帧用于存图，转换出的灰度帧用于识别并发送给 NUCLEO。
     cam = camera.Camera(width=WIDTH, height=HEIGHT, format=image.Format.FMT_RGB888, fps=CAMERA_FPS)
-    cam.skip_frames(8)
+    # 中文注释：使用自动曝光和自动白平衡，等画面稳定后再抓调试帧。
+    cam.exp_mode(camera.AeMode.Auto)
+    cam.awb_mode(camera.AwbMode.Auto)
+    cam.skip_frames(20)
     serial = uart.UART("/dev/ttyS2", 115200)
     sequence = 0
     ack_buffer = b""

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+  <title id="title">八路循线模块连接 NUCLEO-F446RE I2C 接线图</title>
+  <desc id="desc">YB-MUX04-2.0 循线模块的 5V、GND、SDA、SCL 四线连接至 NUCLEO-F446RE。使用 NUCLEO Mini-USB 给两块板桌面供电，不接电池或电机驱动板。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#edf3f8"/><stop offset="1" stop-color="#e7edf4"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#152b42"/><stop offset="1" stop-color="#2a5a7f"/></linearGradient>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#152b42" flood-opacity=".14"/></filter>
+    <style>
+      .zh{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+      .white{fill:#f8fbff}.muted{fill:#c9d9e7}.ink{fill:#20364d}.sub{fill:#60748a}
+      .card{fill:#fff;stroke:#d3deea;stroke-width:2}
+      .big{font-size:38px;font-weight:850}.h2{font-size:27px;font-weight:820}.body{font-size:21px}.small{font-size:17px}
+      .pinname{font-size:24px;font-weight:850}.wire{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1600" height="1100" fill="url(#bg)"/>
+  <rect width="1600" height="132" fill="url(#head)"/>
+  <text x="52" y="59" class="zh white big">八路循线模块 → NUCLEO-F446RE</text>
+  <text x="54" y="103" class="zh muted" font-size="21">桌面 I²C 测试接线：4 根线，按信号名称一一对应</text>
+  <rect x="1287" y="34" width="260" height="58" rx="16" fill="#f3bd58"/>
+  <text x="1417" y="71" text-anchor="middle" class="zh" font-size="20" font-weight="850" fill="#3b2a0e">先拔 Mini-USB 再接线</text>
+
+  <!-- 循线模块卡片 -->
+  <rect x="46" y="164" width="590" height="638" rx="24" class="card" filter="url(#shadow)"/>
+  <text x="82" y="213" class="zh ink h2">YB-MUX04-2.0 八路循线板</text>
+  <text x="83" y="247" class="zh sub small">使用左侧红框标出的 I²C（PH2.0）接口</text>
+  <rect x="83" y="275" width="516" height="182" rx="18" fill="#19212b"/>
+  <text x="108" y="316" class="zh white" font-size="17">传感器阵列</text>
+  <g fill="#151922" stroke="#b9c8d9" stroke-width="3">
+    <rect x="112" y="342" width="43" height="75" rx="8"/><rect x="169" y="342" width="43" height="75" rx="8"/>
+    <rect x="226" y="342" width="43" height="75" rx="8"/><rect x="283" y="342" width="43" height="75" rx="8"/>
+    <rect x="340" y="342" width="43" height="75" rx="8"/><rect x="397" y="342" width="43" height="75" rx="8"/>
+    <rect x="454" y="342" width="43" height="75" rx="8"/><rect x="511" y="342" width="43" height="75" rx="8"/>
+  </g>
+  <g class="zh" font-size="16" font-weight="800" fill="#e8f0f7" text-anchor="middle">
+    <text x="133" y="438">X8</text><text x="190" y="438">X7</text><text x="247" y="438">X6</text><text x="304" y="438">X5</text>
+    <text x="361" y="438">X4</text><text x="418" y="438">X3</text><text x="475" y="438">X2</text><text x="532" y="438">X1</text>
+  </g>
+  <rect x="83" y="486" width="516" height="265" rx="18" fill="#f7fafc" stroke="#b8c8d8" stroke-width="2"/>
+  <text x="111" y="530" class="zh ink" font-size="22" font-weight="850">循线板 I²C 接口（PH2.0，4 针）</text>
+  <text x="111" y="564" class="zh sub small">按插座旁丝印认脚，不要按线的颜色或左右猜</text>
+  <g>
+    <rect x="121" y="594" width="175" height="50" rx="12" fill="#eef1f5" stroke="#606c7b" stroke-width="2"/>
+    <rect x="121" y="651" width="175" height="50" rx="12" fill="#e9f7ef" stroke="#159466" stroke-width="2"/>
+    <rect x="374" y="594" width="175" height="50" rx="12" fill="#eaf2ff" stroke="#3979cb" stroke-width="2"/>
+    <rect x="374" y="651" width="175" height="50" rx="12" fill="#fff0ec" stroke="#dd5b42" stroke-width="2"/>
+    <text x="208" y="627" text-anchor="middle" class="mono pinname" fill="#303946">GND</text>
+    <text x="208" y="684" text-anchor="middle" class="mono pinname" fill="#159466">SDA</text>
+    <text x="461" y="627" text-anchor="middle" class="mono pinname" fill="#3979cb">SCL</text>
+    <text x="461" y="684" text-anchor="middle" class="mono pinname" fill="#c14834">5V</text>
+  </g>
+
+  <!-- NUCLEO 卡片 -->
+  <rect x="964" y="164" width="590" height="638" rx="24" class="card" filter="url(#shadow)"/>
+  <text x="1000" y="213" class="zh ink h2">NUCLEO-F446RE</text>
+  <text x="1001" y="247" class="zh sub small">用板上丝印找 I²C 针脚和供电针脚</text>
+  <rect x="1001" y="275" width="516" height="182" rx="18" fill="#f8fbff" stroke="#c7d5e3" stroke-width="2"/>
+  <rect x="1050" y="314" width="418" height="106" rx="14" fill="#e8eef4" stroke="#aebdcb" stroke-width="2"/>
+  <text x="1259" y="351" text-anchor="middle" class="zh ink" font-size="20" font-weight="850">NUCLEO-F446RE</text>
+  <text x="1259" y="382" text-anchor="middle" class="zh sub small">右侧内排找 SDA/D14、SCL/D15</text>
+  <rect x="1001" y="486" width="516" height="265" rx="18" fill="#f7fafc" stroke="#b8c8d8" stroke-width="2"/>
+  <text x="1029" y="530" class="zh ink" font-size="22" font-weight="850">对应的 NUCLEO 针脚</text>
+  <text x="1029" y="564" class="zh sub small">PB8/PB9 属于 I²C1；不占用相机的 PA9/PA10</text>
+  <g>
+    <rect x="1039" y="594" width="216" height="50" rx="12" fill="#eef1f5" stroke="#606c7b" stroke-width="2"/>
+    <rect x="1039" y="651" width="216" height="50" rx="12" fill="#e9f7ef" stroke="#159466" stroke-width="2"/>
+    <rect x="1281" y="594" width="216" height="50" rx="12" fill="#eaf2ff" stroke="#3979cb" stroke-width="2"/>
+    <rect x="1281" y="651" width="216" height="50" rx="12" fill="#fff0ec" stroke="#dd5b42" stroke-width="2"/>
+    <text x="1147" y="627" text-anchor="middle" class="mono" font-size="20" font-weight="850" fill="#303946">任一 GND</text>
+    <text x="1147" y="684" text-anchor="middle" class="mono" font-size="18" font-weight="850" fill="#159466">SDA/D14 · PB9</text>
+    <text x="1389" y="627" text-anchor="middle" class="mono" font-size="18" font-weight="850" fill="#3979cb">SCL/D15 · PB8</text>
+    <text x="1389" y="684" text-anchor="middle" class="mono pinname" fill="#c14834">5V</text>
+  </g>
+
+  <!-- 中央对照接线 -->
+  <rect x="663" y="312" width="273" height="420" rx="22" fill="#fff" stroke="#ccd7e2" stroke-width="2" filter="url(#shadow)"/>
+  <text x="799" y="354" text-anchor="middle" class="zh ink" font-size="22" font-weight="850">四根线一一对应</text>
+  <g class="zh" font-size="18" font-weight="850" text-anchor="middle">
+    <rect x="690" y="381" width="219" height="66" rx="12" fill="#eef1f5"/><text x="799" y="409" fill="#303946">黑线</text><text x="799" y="434" fill="#303946" font-size="15">GND ↔ GND</text>
+    <rect x="690" y="458" width="219" height="66" rx="12" fill="#e9f7ef"/><text x="799" y="486" fill="#159466">绿线</text><text x="799" y="511" fill="#159466" font-size="15">SDA ↔ SDA/D14</text>
+    <rect x="690" y="535" width="219" height="66" rx="12" fill="#eaf2ff"/><text x="799" y="563" fill="#3979cb">蓝线</text><text x="799" y="588" fill="#3979cb" font-size="15">SCL ↔ SCL/D15</text>
+    <rect x="690" y="612" width="219" height="66" rx="12" fill="#fff0ec"/><text x="799" y="640" fill="#c14834">红线</text><text x="799" y="665" fill="#c14834" font-size="15">5V ↔ 5V</text>
+  </g>
+  <text x="799" y="710" text-anchor="middle" class="zh sub" font-size="14">颜色只是示意，以针脚名称为准</text>
+  <!-- 采用中间四行对照表表达连接，避免引线覆盖针脚文字。 -->
+
+  <!-- 桌面供电与后续测试 -->
+  <rect x="46" y="829" width="1508" height="219" rx="22" fill="#fff8e9" stroke="#edce83" stroke-width="2"/>
+  <text x="80" y="874" class="zh" font-size="24" font-weight="850" fill="#6b511b">这次桌面测试</text>
+  <text x="82" y="916" class="zh ink body">① 接线前拔掉 NUCLEO Mini-USB；四根线接好后再插回 Mac。</text>
+  <text x="82" y="954" class="zh ink body">② NUCLEO 的 Mini-USB 给自己和循线板 5V 供电；不接电池、稳压板、电机驱动板。</text>
+  <text x="82" y="992" class="zh ink body">③ 相机原来的三根 UART 线保持不动。循线板 I²C 地址 0x12，读取寄存器 0x30 得到 X1–X8 数字状态。</text>
+  <text x="1390" y="1077" text-anchor="end" class="zh sub" font-size="15">NUCLEO I²C1：PB8=SCL，PB9=SDA；循线板标称 5V / 85mA</text>
+</svg>

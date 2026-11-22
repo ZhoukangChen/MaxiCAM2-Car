@@ -4,4 +4,9 @@
 **/*.elf
 **/*.map
 /firmware/**/backups/
+/firmware/local-backups/
 /figure/vision-debug/
+# 中文注释：本机全局助手规则和 NUCLEO Flash 备份不作为项目发布内容。
+/GEMINI.md
+# 中文注释：原始课程 PPT 含联系方式与银行账号；保留本机，不推到公开仓库。
+/规则与要求/2026年循迹小车分散实训PPT.pdf

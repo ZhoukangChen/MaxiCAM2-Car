@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">YB-MVP01稳压板输入接线与空载输出测量</title>
+  <desc id="desc">将测得12.67伏的3S电池通过T型转接线接到YB-MVP01板的DC6至24伏输入，红线接正，黑线接负。AT8236的VM保持断开。万用表用直流40伏档，黑表笔接稳压板GND，红表笔依次测VADJ、5V和3.3V输出。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f7fb"/><stop offset="1" stop-color="#e8eef6"/></linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#182331"/><stop offset="1" stop-color="#26384b"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#142033" flood-opacity=".16"/></filter>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+      .h1{font-size:30px;font-weight:850;fill:#132239}.sub{font-size:16px;fill:#52647b}
+      .card{fill:#fff;stroke:#cbd7e5;stroke-width:1.5}.head{font-size:19px;font-weight:800;fill:#17283e}
+      .body{font-size:15px;fill:#263a51}.small{font-size:13px;fill:#50637a}.tiny{font-size:11px;fill:#dce7f5}
+      .white{fill:#f3f7fc}.muted{fill:#c0ccda}.red{fill:#d74642}.black{fill:#222c38}.yellow{fill:#f0c33d}
+      .wireR{fill:none;stroke:#e64646;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+      .wireB{fill:none;stroke:#26323e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+      .probeR{fill:none;stroke:#e64646;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+      .probeB{fill:none;stroke:#26323e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+      .arrow{fill:none;stroke:#3986d3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3986d3"/></marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#e64646"/></marker>
+  </defs>
+  <rect width="1600" height="1120" rx="24" fill="url(#bg)"/>
+  <text x="48" y="58" class="h1">现在：电池接稳压板输入，只测输出电压</text>
+  <text x="50" y="88" class="sub">电池已测 12.67V；YB-MVP01 输入标记 DC6–24V。AT8236 的 VM 先保持断开。</text>
+
+  <!-- 左上：电池到降压板输入 -->
+  <rect x="40" y="120" width="970" height="480" rx="20" class="card" filter="url(#shadow)"/>
+  <text x="68" y="158" class="head">① 只把电池接到 YB-MVP01 的输入端</text>
+  <text x="68" y="187" class="small">板上输入端子写着 “DC6V–24V IN”；接线前先把板上的 ON/OFF 拨到 OFF。</text>
+
+  <!-- 电池图形 -->
+  <g filter="url(#shadow)">
+    <rect x="76" y="245" width="198" height="230" rx="24" fill="#1478c9" stroke="#0e548e" stroke-width="3"/>
+    <rect x="113" y="222" width="124" height="30" rx="8" fill="#c93040"/>
+    <text x="175" y="305" text-anchor="middle" class="white" font-size="22" font-weight="800">3S 电池</text>
+    <text x="175" y="340" text-anchor="middle" class="white" font-size="18" font-weight="700">6000mAh</text>
+    <text x="175" y="378" text-anchor="middle" class="white" font-size="19" font-weight="800">12.67V</text>
+    <text x="175" y="411" text-anchor="middle" class="white" font-size="13">你刚测得的电压</text>
+  </g>
+  <text x="83" y="512" class="small">使用能与电池 T 插头配对的转接线</text>
+  <text x="83" y="535" class="small">只用红 / 黑两根输出线，别让裸线碰一起</text>
+
+  <!-- 输入端子 -->
+  <path d="M274 275H365V307H598" class="wireR"/>
+  <path d="M274 435H365V349H598" class="wireB"/>
+  <text x="304" y="263" class="red" font-size="14" font-weight="800">红线 +</text>
+  <text x="304" y="460" class="black" font-size="14" font-weight="800">黑线 −</text>
+  <g>
+    <rect x="596" y="280" width="130" height="98" rx="14" fill="#1b2028" stroke="#566475" stroke-width="2"/>
+    <rect x="610" y="302" width="102" height="54" rx="8" fill="#1d8cc8"/>
+    <circle cx="640" cy="315" r="8" fill="#dbe5ee"/><circle cx="682" cy="315" r="8" fill="#dbe5ee"/>
+    <text x="640" y="348" text-anchor="middle" class="white" font-size="19" font-weight="900">+</text>
+    <text x="682" y="348" text-anchor="middle" class="white" font-size="19" font-weight="900">−</text>
+  </g>
+  <text x="661" y="267" text-anchor="middle" class="body" font-weight="800">DC6V–24V IN</text>
+  <text x="661" y="401" text-anchor="middle" class="small">红 → +　　黑 → −</text>
+  <text x="661" y="423" text-anchor="middle" class="small">只接输入；先不要接 AT8236</text>
+
+  <!-- 简化电源板 -->
+  <rect x="760" y="220" width="220" height="310" rx="18" fill="url(#board)" stroke="#526477" stroke-width="2"/>
+  <text x="870" y="259" text-anchor="middle" class="white" font-size="17" font-weight="850">YB-MVP01-V1.0</text>
+  <rect x="832" y="281" width="76" height="48" rx="8" fill="#263548" stroke="#8393a4"/>
+  <text x="870" y="312" text-anchor="middle" class="white" font-size="14" font-weight="800">ON / OFF</text>
+  <circle cx="924" cy="304" r="14" fill="#343c43" stroke="#b8c4d1" stroke-width="2"/>
+  <text x="924" y="309" text-anchor="middle" class="white" font-size="12" font-weight="800">I</text>
+  <text x="870" y="366" text-anchor="middle" class="muted" font-size="13">稳压输出端</text>
+  <rect x="784" y="382" width="58" height="44" rx="7" fill="#dec43f"/>
+  <rect x="850" y="382" width="58" height="44" rx="7" fill="#d94b4b"/>
+  <rect x="916" y="382" width="44" height="44" rx="7" fill="#3d8bd0"/>
+  <text x="813" y="409" text-anchor="middle" class="black" font-size="12" font-weight="900">VADJ</text>
+  <text x="879" y="409" text-anchor="middle" class="white" font-size="12" font-weight="900">5V</text>
+  <text x="938" y="409" text-anchor="middle" class="white" font-size="12" font-weight="900">3V3</text>
+  <text x="870" y="463" text-anchor="middle" class="muted" font-size="12">输出测量时保持空载</text>
+  <text x="870" y="484" text-anchor="middle" class="muted" font-size="12">板上公共 GND 作为黑笔点</text>
+  <rect x="813" y="500" width="116" height="17" rx="4" fill="#101720" stroke="#8fa0b1"/>
+  <text x="871" y="513" text-anchor="middle" class="tiny">GND</text>
+
+  <!-- 禁止动力线 -->
+  <rect x="1050" y="120" width="510" height="480" rx="20" class="card" filter="url(#shadow)"/>
+  <text x="1080" y="158" class="head">② 万用表怎么量</text>
+  <text x="1080" y="188" class="small">先保持 AT8236 VM 供电线断开；这一步只测稳压板。</text>
+  <rect x="1083" y="220" width="440" height="150" rx="18" fill="#edf3f9" stroke="#bccada" stroke-width="2"/>
+  <text x="1303" y="254" text-anchor="middle" class="body" font-weight="800">你的 DEM21</text>
+  <rect x="1191" y="269" width="224" height="64" rx="9" fill="#d9e2ea" stroke="#7c8995" stroke-width="2"/>
+  <text x="1303" y="310" text-anchor="middle" fill="#18304a" font-size="27" font-weight="800">DC  0.00</text>
+  <circle cx="1303" cy="354" r="23" fill="#3b4b5d" stroke="#718196" stroke-width="3"/>
+  <path d="M1303 354L1318 341" stroke="#f5f7fa" stroke-width="4" stroke-linecap="round"/>
+  <text x="1183" y="361" class="small" font-weight="800">旋钮：V⎓ 40V</text>
+  <rect x="1168" y="390" width="128" height="56" rx="10" fill="#242b34"/>
+  <rect x="1310" y="390" width="128" height="56" rx="10" fill="#b5373b"/>
+  <text x="1232" y="414" text-anchor="middle" class="white" font-size="15" font-weight="800">COM</text>
+  <text x="1232" y="434" text-anchor="middle" class="muted" font-size="11">黑表笔</text>
+  <text x="1374" y="414" text-anchor="middle" class="white" font-size="15" font-weight="800">VΩ</text>
+  <text x="1374" y="434" text-anchor="middle" class="white" font-size="11">红表笔</text>
+
+  <text x="1082" y="488" class="body" font-weight="800">测量动作：黑笔固定接 GND</text>
+  <text x="1082" y="518" class="body">红笔依次碰：VADJ-OUT → 5V-OUT → 3V3-OUT</text>
+  <text x="1082" y="546" class="small">每测一组，只碰该组输出正极；读数发给我。</text>
+  <text x="1082" y="574" class="red" font-size="13" font-weight="800">不要把表笔插到 A / mA 电流孔，也别让笔尖碰到相邻针脚。</text>
+
+  <!-- 下方输出测量示例 -->
+  <rect x="40" y="630" width="1520" height="420" rx="20" class="card" filter="url(#shadow)"/>
+  <text x="68" y="672" class="head">③ 量输出：一黑一红，逐路测</text>
+  <text x="68" y="701" class="small">黑表笔一直留在 GND；红表笔一次只测一个输出。电池现在接的是输入端，不要把电池红线当作输出测量点。</text>
+
+  <g>
+    <rect x="82" y="746" width="430" height="206" rx="16" fill="#fff9dd" stroke="#dec43f" stroke-width="2"/>
+    <rect x="585" y="746" width="430" height="206" rx="16" fill="#fff0f0" stroke="#d94b4b" stroke-width="2"/>
+    <rect x="1088" y="746" width="430" height="206" rx="16" fill="#edf5ff" stroke="#3d8bd0" stroke-width="2"/>
+    <text x="112" y="790" class="head">VADJ-OUT</text>
+    <text x="615" y="790" class="head">5V-OUT</text>
+    <text x="1118" y="790" class="head">3V3-OUT</text>
+    <text x="112" y="830" class="body">黑笔 → GND</text><text x="112" y="861" class="body red" font-weight="800">红笔 → VADJ 正极</text>
+    <text x="615" y="830" class="body">黑笔 → GND</text><text x="615" y="861" class="body red" font-weight="800">红笔 → 5V 正极</text>
+    <text x="1118" y="830" class="body">黑笔 → GND</text><text x="1118" y="861" class="body red" font-weight="800">红笔 → 3V3 正极</text>
+    <text x="112" y="914" class="small">先读当前值；别接负载，别调电位器。</text>
+    <text x="615" y="914" class="small">目标附近应读约 5V；记下读数。</text>
+    <text x="1118" y="914" class="small">目标附近应读约 3.3V；记下读数。</text>
+  </g>
+  <rect x="68" y="978" width="1464" height="44" rx="10" fill="#fff0f0" stroke="#e8b2b2"/>
+  <text x="88" y="1007" class="red" font-size="15" font-weight="800">测完先告诉我三路读数。VADJ 未确认不接 AT8236；即使电压合适，也先核实稳压板能否提供电机启动电流。</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="1320" viewBox="0 0 1800 1320">
+  <!-- 中文注释：此页只汇总用户已购模块的实物参考照片，供整车图生成时核对外观。 -->
+  <rect width="1800" height="1320" fill="#f5f7fa"/>
+  <text x="900" y="62" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#1d2c3d">Purchased hardware references</text>
+  <text x="900" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#64748b">Actual product photographs and package evidence</text>
+  <g fill="#ffffff" stroke="#d7dee8" stroke-width="2">
+    <rect x="40" y="130" width="560" height="535" rx="18"/>
+    <rect x="620" y="130" width="560" height="535" rx="18"/>
+    <rect x="1200" y="130" width="560" height="535" rx="18"/>
+    <rect x="40" y="690" width="560" height="535" rx="18"/>
+    <rect x="620" y="690" width="560" height="535" rx="18"/>
+    <rect x="1200" y="690" width="560" height="535" rx="18"/>
+  </g>
+  <image x="60" y="150" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="encoder-motor-crop.jpg"/>
+  <image x="640" y="150" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="at8236-crop.jpg"/>
+  <image x="1220" y="150" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="mp2491c-crop.jpg"/>
+  <image x="60" y="710" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="battery-reference.jpg"/>
+  <image x="640" y="710" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="line-sensor-crop.jpg"/>
+  <image x="1220" y="710" width="520" height="440" preserveAspectRatio="xMidYMid meet" xlink:href="wheel-reference.jpg"/>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#283548" text-anchor="middle">
+    <text x="320" y="633">520 encoder gear motor 1:56</text>
+    <text x="900" y="633">AT8236 dual motor driver</text>
+    <text x="1480" y="633">MP2491C adjustable buck module</text>
+    <text x="320" y="1193">12 V 6000 mAh battery</text>
+    <text x="900" y="1193">8-way line sensor</text>
+    <text x="1480" y="1193">65 mm rubber wheel</text>
+  </g>
+</svg>
