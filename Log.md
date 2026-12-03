@@ -284,3 +284,5 @@
 - **02:34** 用户按下并松开 B1 时，安全诊断固件在 COM11 捕获到 `raw=0 pressed=1`，随后回到 `raw=1 pressed=0`；按键电气输入翻转正常，电机控制脚保持低、未输出 PWM。之后将已修正的循迹固件重新烧录到 0x08000000，校验成功；重启串口连续显示 `state=READY raw=0xC3 b1=0 pwmL=0 pwmR=0`。目前 line_follow_v1 已恢复运行，稳压板与驱动板按用户报告仍关闭。下一步建议在测试场地进行首次低速循迹启动，继续保持可立即断电条件。
 
 - **02:40** 用户明确要求严肃记录今日 B1 极性问题并提交、推送。已检查当前分支为 main，`git fetch origin` 后本地 main 与 origin/main 一致。根据本轮说明，本次纳入完整 `line_follow_v1` 改动、B1 诊断源文件及 Log.md；单独的 `motor_brake_test` 和各目录生成的 build 产物不纳入。待完成暂存复核、提交与推送；相关固件构建、下载校验及 B1 按压/松开串口实测结果见前序记录。
+
+- **02:42** B1 有效电平修复与循迹 V1 提交 `26940cc` 已推送到 origin/main；再次 `git fetch origin` 后 HEAD 与 origin/main 均为 `26940ccea1f29e1eee16e2ae9b5e59b478a41bdf`。本次未纳入 `firmware/motor_brake_test/` 或 `firmware/b1_input_diagnostic/build/` 生成产物；其余仅有上述未跟踪目录，已提交文件无残留工作区修改。
