@@ -1,0 +1,335 @@
+#include "board.h"
+#include "config.h"
+#include "line_control.h"
+#include "line_sensor.h"
+#include "motor_driver.h"
+
+#include <stdint.h>
+
+typedef enum {
+    STATE_WAIT_SENSOR = 0,
+    STATE_CONFIG_LOCKED,
+    STATE_READY,
+    STATE_START_SEEK_T,
+    STATE_START_CLEAR_T,
+    STATE_FOLLOW,
+    STATE_FINISHED,
+    STATE_FAULT_SENSOR,
+    STATE_FAULT_LINE,
+    STATE_FAULT_START
+} RunState;
+
+static uint8_t g_sensor_good_samples;
+static uint8_t g_line_lost_samples;
+static uint8_t g_t_samples;
+static uint8_t g_normal_line_samples;
+static uint8_t g_button_pressed_samples;
+static uint8_t g_button_released_samples;
+static uint8_t g_button_latched;
+static uint8_t g_button_armed;
+static uint8_t g_previous_error_valid;
+static int16_t g_previous_error;
+static uint32_t g_state_started_ms;
+static uint32_t g_last_log_ms;
+static uint32_t g_last_led_ms;
+static uint8_t g_led_state;
+
+static const char *state_name(RunState state)
+{
+    switch (state) {
+    case STATE_WAIT_SENSOR: return "WAIT_SENSOR";
+    case STATE_CONFIG_LOCKED: return "CONFIG_LOCKED";
+    case STATE_READY: return "READY";
+    case STATE_START_SEEK_T: return "START_SEEK_T";
+    case STATE_START_CLEAR_T: return "START_CLEAR_T";
+    case STATE_FOLLOW: return "FOLLOW";
+    case STATE_FINISHED: return "FINISHED";
+    case STATE_FAULT_SENSOR: return "FAULT_SENSOR";
+    case STATE_FAULT_LINE: return "FAULT_LINE";
+    case STATE_FAULT_START: return "FAULT_START";
+    default: return "UNKNOWN";
+    }
+}
+
+static uint8_t button_press_event(void)
+{
+    if (board_start_button_pressed() == 0U) {
+        g_button_pressed_samples = 0U;
+        g_button_latched = 0U;
+        if (g_button_released_samples < 3U) {
+            g_button_released_samples++;
+        }
+        if (g_button_released_samples >= 3U) {
+            g_button_armed = 1U;
+        }
+        return 0U;
+    }
+
+    g_button_released_samples = 0U;
+    if (g_button_armed != 0U) {
+        if (g_button_pressed_samples < 3U) {
+            g_button_pressed_samples++;
+        }
+        if (g_button_pressed_samples >= 3U && g_button_latched == 0U) {
+            g_button_latched = 1U;
+            return 1U;
+        }
+    } else {
+        /* 中文注释：上电时若按钮本来就被按住，不把它误当成新的启动动作。 */
+        g_button_pressed_samples = 0U;
+    }
+    return 0U;
+}
+
+static void update_led(RunState state, uint32_t now)
+{
+    uint32_t interval_ms = 0U;
+    uint8_t fixed_on = 0U;
+
+    switch (state) {
+    case STATE_WAIT_SENSOR:
+        interval_ms = 500U;
+        break;
+    case STATE_CONFIG_LOCKED:
+        interval_ms = 250U;
+        break;
+    case STATE_READY:
+    case STATE_FOLLOW:
+    case STATE_FINISHED:
+        fixed_on = 1U;
+        break;
+    case STATE_START_SEEK_T:
+        interval_ms = 300U;
+        break;
+    case STATE_START_CLEAR_T:
+        interval_ms = 100U;
+        break;
+    case STATE_FAULT_SENSOR:
+    case STATE_FAULT_LINE:
+    case STATE_FAULT_START:
+    default:
+        interval_ms = 100U;
+        break;
+    }
+
+    if (interval_ms == 0U) {
+        g_led_state = fixed_on;
+        board_led_set(g_led_state);
+    } else if ((uint32_t)(now - g_last_led_ms) >= interval_ms) {
+        g_last_led_ms = now;
+        g_led_state ^= 1U;
+        board_led_set(g_led_state);
+    }
+}
+
+static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *estimate,
+                              uint16_t left_duty, uint16_t right_duty, uint32_t now)
+{
+    if ((uint32_t)(now - g_last_log_ms) < 100U) return;
+    g_last_log_ms = now;
+
+    board_log_text("state=");
+    board_log_text(state_name(state));
+    board_log_text(" raw=0x");
+    board_log_hex8(raw);
+    board_log_text(" black=0x");
+    board_log_hex8(estimate->black_mask);
+    board_log_text(" count=");
+    board_log_u32(estimate->black_count);
+    board_log_text(" b1=");
+    board_log_u32(board_start_button_pressed());
+    board_log_text(" pos=");
+    board_log_i32(estimate->position);
+    board_log_text(" pwmL=");
+    board_log_u32(left_duty);
+    board_log_text(" pwmR=");
+    board_log_u32(right_duty);
+    board_log_text("\r\n");
+}
+
+static void log_sensor_error(LineSensorResult result, LineSensorStage stage)
+{
+    board_log_text("I2C_ERR stage=");
+    board_log_text(line_sensor_stage_name(stage));
+    board_log_text(" code=");
+    board_log_text(line_sensor_result_name(result));
+    board_log_text("\r\n");
+}
+
+static void enter_fault(RunState *state, RunState fault_state)
+{
+    motor_coast();
+    *state = fault_state;
+    board_log_text("STOP state=");
+    board_log_text(state_name(fault_state));
+    board_log_text("\r\n");
+}
+
+static uint8_t update_counter(uint8_t condition, uint8_t *counter, uint8_t limit)
+{
+    if (condition != 0U) {
+        if (*counter < limit) (*counter)++;
+    } else {
+        *counter = 0U;
+    }
+    return (uint8_t)(*counter >= limit);
+}
+
+static void apply_line_control(const LineEstimate *estimate,
+                               uint16_t *left_duty, uint16_t *right_duty)
+{
+    if (g_previous_error_valid == 0U) {
+        g_previous_error = estimate->position;
+        g_previous_error_valid = 1U;
+    }
+    line_control_duty(estimate->position, g_previous_error, left_duty, right_duty);
+    g_previous_error = estimate->position;
+    motor_drive_forward(*left_duty, *right_duty);
+}
+
+int main(void)
+{
+    RunState state = STATE_WAIT_SENSOR;
+
+    board_init();
+    motor_driver_init_safe();
+    line_sensor_init();
+    board_log_text("LINE_FOLLOW_V1_READY; motors coast; B1 required\r\n");
+
+    for (;;) {
+        const uint32_t loop_started_ms = board_millis();
+        uint8_t raw = 0U;
+        LineSensorStage failed_stage = LINE_SENSOR_STAGE_IDLE;
+        const LineSensorResult sensor_result = line_sensor_read(&raw, &failed_stage);
+        uint16_t left_duty = 0U;
+        uint16_t right_duty = 0U;
+        uint32_t now = board_millis();
+        LineEstimate estimate = line_estimate_from_raw(raw);
+
+        if (sensor_result != LINE_SENSOR_OK) {
+            log_sensor_error(sensor_result, failed_stage);
+            g_sensor_good_samples = 0U;
+            if (state == STATE_START_SEEK_T || state == STATE_START_CLEAR_T ||
+                state == STATE_FOLLOW) {
+                enter_fault(&state, STATE_FAULT_SENSOR);
+            } else if (state != STATE_FINISHED &&
+                       state != STATE_FAULT_SENSOR &&
+                       state != STATE_FAULT_LINE &&
+                       state != STATE_FAULT_START) {
+                motor_coast();
+                state = STATE_WAIT_SENSOR;
+            }
+            update_led(state, now);
+            board_delay_ms(LINE_SENSOR_SAMPLE_PERIOD_MS);
+            continue;
+        }
+
+        if (g_sensor_good_samples < LINE_SENSOR_SUCCESS_SAMPLES_TO_READY) {
+            g_sensor_good_samples++;
+        }
+
+        if (state == STATE_WAIT_SENSOR &&
+            g_sensor_good_samples >= LINE_SENSOR_SUCCESS_SAMPLES_TO_READY) {
+#if LINE_SENSOR_CONFIGURATION_CONFIRMED
+            state = STATE_READY;
+            board_log_text("READY; press NUCLEO B1 to start\r\n");
+#else
+            state = STATE_CONFIG_LOCKED;
+            board_log_text("CONFIG_LOCKED; confirm black polarity and X1 side before motion\r\n");
+#endif
+        }
+
+#if !LINE_SENSOR_CONFIGURATION_CONFIRMED
+        /* 中文注释：未核对黑线电平和 X1 左右位置前，只输出传感器日志，永不启动车轮。 */
+        if (state == STATE_CONFIG_LOCKED || state == STATE_WAIT_SENSOR) {
+            motor_coast();
+            log_sensor_sample(state, raw, &estimate, 0U, 0U, now);
+            update_led(state, now);
+            board_delay_ms(LINE_SENSOR_SAMPLE_PERIOD_MS);
+            continue;
+        }
+#endif
+
+        const uint8_t button_event = button_press_event();
+        const uint8_t is_t = line_is_t_marker(&estimate);
+        const uint8_t normal_line =
+            (uint8_t)(estimate.valid != 0U && is_t == 0U);
+        uint8_t t_approach_pending = 0U;
+
+        if (state == STATE_READY && button_event != 0U) {
+            state = STATE_START_SEEK_T;
+            g_state_started_ms = now;
+            g_t_samples = 0U;
+            g_normal_line_samples = 0U;
+            g_line_lost_samples = 0U;
+            g_previous_error_valid = 0U;
+            board_log_text("START; seeking start T; finish detection disabled\r\n");
+        }
+
+        if (state == STATE_START_SEEK_T) {
+            if ((uint32_t)(now - g_state_started_ms) >= LINE_START_T_TIMEOUT_MS) {
+                enter_fault(&state, STATE_FAULT_START);
+            } else if (update_counter(is_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
+                state = STATE_START_CLEAR_T;
+                g_state_started_ms = now;
+                g_t_samples = 0U;
+                g_normal_line_samples = 0U;
+                board_log_text("START_T_SEEN; clearing start marker\r\n");
+            }
+        } else if (state == STATE_START_CLEAR_T) {
+            if ((uint32_t)(now - g_state_started_ms) >= LINE_START_CLEAR_TIMEOUT_MS) {
+                enter_fault(&state, STATE_FAULT_START);
+            } else if (update_counter(normal_line, &g_normal_line_samples,
+                                      LINE_NORMAL_LINE_CONFIRM_SAMPLES) != 0U) {
+                state = STATE_FOLLOW;
+                g_t_samples = 0U;
+                g_normal_line_samples = 0U;
+                g_line_lost_samples = 0U;
+                g_previous_error_valid = 0U;
+                board_log_text("START_T_CLEARED; finish detection armed\r\n");
+            }
+        } else if (state == STATE_FOLLOW) {
+            if (update_counter(is_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
+                /* 中文注释：终点 T 确认后立即主动刹车并锁定，不会自动重启。 */
+                motor_brake_latched();
+                state = STATE_FINISHED;
+                board_log_text("FINISH_T; brake latched; run locked\r\n");
+            } else if (is_t != 0U) {
+                /* 中文注释：首帧宽 T 先降速，下一帧确认后再刹车，减少停车滑行距离。 */
+                left_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
+                right_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
+                motor_drive_forward(left_duty, right_duty);
+                t_approach_pending = 1U;
+            }
+        }
+
+        if (state == STATE_START_SEEK_T || state == STATE_START_CLEAR_T ||
+            state == STATE_FOLLOW) {
+            if (estimate.valid == 0U) {
+                if (g_line_lost_samples < LINE_SENSOR_LOST_SAMPLES_TO_FAULT) {
+                    g_line_lost_samples++;
+                }
+                if (g_line_lost_samples >= LINE_SENSOR_LOST_SAMPLES_TO_FAULT) {
+                    enter_fault(&state, STATE_FAULT_LINE);
+                } else {
+                    motor_coast();
+                }
+            } else {
+                g_line_lost_samples = 0U;
+                if (t_approach_pending == 0U) {
+                    apply_line_control(&estimate, &left_duty, &right_duty);
+                }
+            }
+        } else if (state != STATE_FINISHED) {
+            motor_coast();
+        }
+
+        log_sensor_sample(state, raw, &estimate, left_duty, right_duty, now);
+        update_led(state, now);
+
+        now = board_millis();
+        if ((uint32_t)(now - loop_started_ms) < LINE_SENSOR_SAMPLE_PERIOD_MS) {
+            board_delay_ms(LINE_SENSOR_SAMPLE_PERIOD_MS - (now - loop_started_ms));
+        }
+    }
+}

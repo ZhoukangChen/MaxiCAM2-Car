@@ -1,0 +1,76 @@
+#include "line_control.h"
+
+#include "config.h"
+
+#include <stdint.h>
+
+#if LINE_SENSOR_ORDER_REVERSED
+static uint8_t reverse_bits(uint8_t value)
+{
+    uint8_t reversed = 0U;
+    for (uint32_t i = 0U; i < 8U; i++) {
+        reversed = (uint8_t)((reversed << 1) | (value & 1U));
+        value >>= 1;
+    }
+    return reversed;
+}
+#endif
+
+LineEstimate line_estimate_from_raw(uint8_t raw)
+{
+    LineEstimate estimate;
+    int32_t weighted_sum = 0;
+
+#if LINE_SENSOR_BLACK_ACTIVE_LOW
+    estimate.black_mask = (uint8_t)~raw;
+#else
+    estimate.black_mask = raw;
+#endif
+
+#if LINE_SENSOR_ORDER_REVERSED
+    estimate.black_mask = reverse_bits(estimate.black_mask);
+#endif
+
+    estimate.black_count = 0U;
+    for (uint32_t sensor = 0U; sensor < 8U; sensor++) {
+        const uint32_t bit_position = 7U - sensor;
+        if (((estimate.black_mask >> bit_position) & 1U) != 0U) {
+            const int32_t weight = ((int32_t)sensor * 2) - 7;
+            weighted_sum += weight;
+            estimate.black_count++;
+        }
+    }
+
+    estimate.valid = (uint8_t)(estimate.black_count != 0U);
+    estimate.position = estimate.valid != 0U
+        ? (int16_t)(weighted_sum / estimate.black_count)
+        : 0;
+    return estimate;
+}
+
+uint8_t line_is_t_marker(const LineEstimate *estimate)
+{
+    return (uint8_t)(estimate->black_count >= LINE_T_MIN_BLACK_CHANNELS);
+}
+
+static uint16_t clamp_duty(int32_t value)
+{
+    if (value < 0) return 0U;
+    if (value > (int32_t)MOTOR_MAX_DUTY_PERMILLE) {
+        return MOTOR_MAX_DUTY_PERMILLE;
+    }
+    return (uint16_t)value;
+}
+
+void line_control_duty(int16_t error, int16_t previous_error,
+                       uint16_t *left_permille, uint16_t *right_permille)
+{
+    /* 中文注释：偏差正值表示黑线在车体右侧，因此左轮加速、右轮减速向右转。 */
+    const int32_t proportional = (int32_t)LINE_CONTROL_KP * error;
+    const int32_t derivative =
+        (int32_t)LINE_CONTROL_KD * ((int32_t)error - previous_error);
+    const int32_t correction = (proportional + derivative) / 10;
+
+    *left_permille = clamp_duty((int32_t)MOTOR_BASE_DUTY_PERMILLE + correction);
+    *right_permille = clamp_duty((int32_t)MOTOR_BASE_DUTY_PERMILLE - correction);
+}
