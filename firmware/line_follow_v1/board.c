@@ -90,9 +90,9 @@ static void user_button_init(void)
     RCC_AHB1ENR |= (1U << 2);
     (void)RCC_AHB1ENR;
 
-    /* 中文注释：NUCLEO-F446RE 的 B1 USER 接 PC13，按下为高电平。 */
+    /* 中文注释：NUCLEO-F446RE 的 R30 4.7k 将 PC13 上拉；B1 按下时经 R29 接地，为低电平。 */
     GPIOC_MODER &= ~(3U << 26);
-    GPIOC_PUPDR = (GPIOC_PUPDR & ~(3U << 26)) | (2U << 26);
+    GPIOC_PUPDR &= ~(3U << 26);
 }
 
 void board_init(void)
@@ -118,7 +118,8 @@ void board_delay_ms(uint32_t duration_ms)
 
 uint8_t board_start_button_pressed(void)
 {
-    return (uint8_t)((GPIOC_IDR & USER_BUTTON_PIN) != 0U);
+    /* 中文注释：板载外部电阻提供上拉，按下接地；低电平才表示按下。 */
+    return (uint8_t)((GPIOC_IDR & USER_BUTTON_PIN) == 0U);
 }
 
 void board_led_set(uint8_t on)

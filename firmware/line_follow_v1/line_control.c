@@ -27,6 +27,23 @@ LineEstimate line_estimate_from_raw(uint8_t raw)
     estimate.black_mask = raw;
 #endif
 
+    estimate.l2_filled = 0U;
+#if LINE_L2_NEIGHBOR_FILL_ENABLE
+    /* 中文注释：先按模块物理顺序 X1–X8 补 L2，再按车头方向选择是否反转位序。 */
+    {
+        const uint8_t l1_mask = (uint8_t)(1U << 7U);
+        const uint8_t l2_mask = (uint8_t)(1U << 6U);
+        const uint8_t l3_mask = (uint8_t)(1U << 5U);
+        const uint8_t neighbour_mask = (uint8_t)(l1_mask | l3_mask);
+
+        if ((estimate.black_mask & neighbour_mask) == neighbour_mask &&
+            (estimate.black_mask & l2_mask) == 0U) {
+            estimate.black_mask |= l2_mask;
+            estimate.l2_filled = 1U;
+        }
+    }
+#endif
+
 #if LINE_SENSOR_ORDER_REVERSED
     estimate.black_mask = reverse_bits(estimate.black_mask);
 #endif

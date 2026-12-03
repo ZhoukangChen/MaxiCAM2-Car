@@ -134,6 +134,8 @@ static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *e
     board_log_hex8(raw);
     board_log_text(" black=0x");
     board_log_hex8(estimate->black_mask);
+    board_log_text(" l2fix=");
+    board_log_u32(estimate->l2_filled);
     board_log_text(" count=");
     board_log_u32(estimate->black_count);
     board_log_text(" b1=");

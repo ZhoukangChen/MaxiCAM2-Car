@@ -7,6 +7,7 @@ typedef struct {
     uint8_t black_mask;
     uint8_t black_count;
     uint8_t valid;
+    uint8_t l2_filled;
     int16_t position;
 } LineEstimate;
 
