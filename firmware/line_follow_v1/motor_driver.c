@@ -51,7 +51,7 @@ void motor_driver_init_safe(void)
     RCC_APB1ENR |= (1U << 1);
     (void)RCC_APB1ENR;
 
-    /* 中文注释：先将四路 AT8236 控制脚锁存为低，再设置 GPIO，避免启动跳高。 */
+    /* 中文注释：程序接管后先将四路控制脚锁存为低，再配置 GPIO 和 PWM。 */
     GPIOB_BSRR = MOTOR_INPUT_MASK << 16;
     GPIOB_PUPDR = (GPIOB_PUPDR & ~pin_mask) |
                   (2U << 6) | (2U << 8) | (2U << 10) | (2U << 20);
@@ -59,7 +59,7 @@ void motor_driver_init_safe(void)
     GPIOB_OSPEEDR &= ~pin_mask;
     gpio_set_output_modes();
 
-    /* 中文注释：先以零占空比配置 TIM3，PB4/PB5 分别输出 CH1/CH2 PWM。 */
+    /* 中文注释：先以零占空比配置 TIM3，再启用 PB4/PB5 的 CH1/CH2 PWM。 */
     TIM3_CR1 = 0U;
     TIM3_CCER = 0U;
     TIM3_PSC = 0U;
@@ -95,7 +95,7 @@ void motor_drive_forward(uint16_t left_permille, uint16_t right_permille)
         right_permille = MOTOR_MAX_DUTY_PERMILLE;
     }
 
-    /* 中文注释：右轮 AIN2/PB5 使用 PWM，AIN1/PB3 固定低；左轮 BIN1/PB4 使用 PWM。 */
+    /* 中文注释：右轮 AIN2/PB5、左轮 BIN1/PB4 使用 PWM；AIN1/PB3、BIN2/PB10 拉低。 */
     GPIOB_BSRR = (MOTOR_A_IN1 | MOTOR_B_IN2) << 16;
     TIM3_CCR1 = duty_to_compare(left_permille);
     TIM3_CCR2 = duty_to_compare(right_permille);

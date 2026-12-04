@@ -28,7 +28,9 @@ static uint8_t g_button_released_samples;
 static uint8_t g_button_latched;
 static uint8_t g_button_armed;
 static uint8_t g_previous_error_valid;
+static uint8_t g_start_ramp_active;
 static int16_t g_previous_error;
+static uint32_t g_start_ramp_started_ms;
 static uint32_t g_state_started_ms;
 static uint32_t g_last_log_ms;
 static uint32_t g_last_led_ms;
@@ -177,15 +179,32 @@ static uint8_t update_counter(uint8_t condition, uint8_t *counter, uint8_t limit
     return (uint8_t)(*counter >= limit);
 }
 
-static void apply_line_control(const LineEstimate *estimate,
+static void apply_line_control(const LineEstimate *estimate, uint32_t now,
                                uint16_t *left_duty, uint16_t *right_duty)
 {
+    uint16_t base_duty = MOTOR_BASE_DUTY_PERMILLE;
+
     if (g_previous_error_valid == 0U) {
         g_previous_error = estimate->position;
         g_previous_error_valid = 1U;
     }
-    line_control_duty(estimate->position, g_previous_error, left_duty, right_duty);
+
+    /* 中文注释：B1 后按经过时间线性爬升基础占空比，并保持方向修正量不变。 */
+    if (g_start_ramp_active != 0U) {
+        const uint32_t elapsed_ms = now - g_start_ramp_started_ms;
+        if (elapsed_ms < MOTOR_START_RAMP_DURATION_MS) {
+            base_duty = (uint16_t)(
+                ((uint32_t)MOTOR_BASE_DUTY_PERMILLE * elapsed_ms) /
+                MOTOR_START_RAMP_DURATION_MS);
+        } else {
+            g_start_ramp_active = 0U;
+        }
+    }
+
+    line_control_duty(estimate->position, g_previous_error, base_duty,
+                      left_duty, right_duty);
     g_previous_error = estimate->position;
+
     motor_drive_forward(*left_duty, *right_duty);
 }
 
@@ -193,8 +212,8 @@ int main(void)
 {
     RunState state = STATE_WAIT_SENSOR;
 
-    board_init();
     motor_driver_init_safe();
+    board_init();
     line_sensor_init();
     board_log_text("LINE_FOLLOW_V1_READY; motors coast; B1 required\r\n");
 
@@ -265,6 +284,8 @@ int main(void)
             g_normal_line_samples = 0U;
             g_line_lost_samples = 0U;
             g_previous_error_valid = 0U;
+            g_start_ramp_started_ms = now;
+            g_start_ramp_active = 1U;
             board_log_text("START; seeking start T; finish detection disabled\r\n");
         }
 
@@ -319,7 +340,7 @@ int main(void)
             } else {
                 g_line_lost_samples = 0U;
                 if (t_approach_pending == 0U) {
-                    apply_line_control(&estimate, &left_duty, &right_duty);
+                    apply_line_control(&estimate, now, &left_duty, &right_duty);
                 }
             }
         } else if (state != STATE_FINISHED) {

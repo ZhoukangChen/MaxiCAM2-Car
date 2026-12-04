@@ -32,8 +32,10 @@
 
 /* 中文注释：PWM 暂设 10kHz；首次上车前先架空验证方向和最低起转占空比。 */
 #define MOTOR_PWM_TIMER_ARR 1599U
-#define MOTOR_MAX_DUTY_PERMILLE 500U
-#define MOTOR_BASE_DUTY_PERMILLE 280U
+#define MOTOR_MAX_DUTY_PERMILLE 1000U
+#define MOTOR_BASE_DUTY_PERMILLE 750U
+/* 中文注释：从 0 线性升到 750‰；750‰ 仅通过架空短脉冲，地面起步与赛道速度仍待验证。 */
+#define MOTOR_START_RAMP_DURATION_MS 1000U
 #define MOTOR_T_APPROACH_DUTY_PERMILLE 180U
 #define LINE_CONTROL_KP 22
 #define LINE_CONTROL_KD 5

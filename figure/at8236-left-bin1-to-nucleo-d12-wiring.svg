@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1200" viewBox="0 0 1900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">左轮 BN1/BIN1 到 NUCLEO D12/PA6 的实际接线图</title>
+  <desc id="desc">一根信号线从 NUCLEO-F446RE 官方针位图中的 CN5 D12/PA6 孔连接到 AT8236 实物控制排最下面的 BN1/BIN1 孔。移除原接 D5/PB4 的主控端。</desc>
+  <defs>
+    <marker id="wire-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15845e"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #172638; }
+      .title { font-size: 40px; font-weight: 700; }
+      .subtitle { font-size: 22px; fill: #526274; }
+      .panel-title { font-size: 28px; font-weight: 700; }
+      .label { font-size: 22px; }
+      .small { font-size: 18px; fill: #526274; }
+      .pin { font-size: 27px; font-weight: 700; }
+      .wire-under { fill: none; stroke: #ffffff; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+      .wire { fill: none; stroke: #15845e; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+      .hole { fill: none; stroke: #15845e; stroke-width: 8; }
+      .locator { fill: none; stroke: #15845e; stroke-width: 5; stroke-dasharray: 11 8; }
+    </style>
+  </defs>
+  <rect width="1900" height="1200" fill="#f3f6fa"/>
+  <text x="62" y="72" class="title">左轮控制线：NUCLEO D12/PA6 → AT8236 BN1/BIN1</text>
+  <text x="62" y="114" class="subtitle">绿色导线画出了实际要接的两个孔：NUCLEO 端换到 D12/PA6，AT8236 端留在 BN1/BIN1。</text>
+
+  <rect x="48" y="154" width="832" height="692" rx="20" fill="#ffffff" stroke="#cbd6e2" stroke-width="3"/>
+  <text x="78" y="202" class="panel-title">NUCLEO-F446RE</text>
+  <text x="78" y="232" class="small">左侧是整板针位图；右侧放大 CN5 数字针排</text>
+  <image href="references/official/nucleo-f446re-pinout-um1724.png" x="72" y="252" width="440" height="388" preserveAspectRatio="xMidYMid meet"/>
+  <circle cx="328" cy="366" r="18" class="hole"/>
+  <path d="M 345 375 C 430 360 470 360 520 360" class="locator"/>
+  <text x="526" y="270" class="label">放大：CN5 数字针排</text>
+  <text x="526" y="300" class="small">圈出的孔与 D12 / PA6 同一行</text>
+  <svg x="526" y="315" width="286" height="154" viewBox="500 250 130 70" overflow="hidden">
+    <image href="references/official/nucleo-f446re-pinout-um1724.png" x="0" y="0" width="1020" height="900"/>
+  </svg>
+  <circle cx="735" cy="346" r="13" class="hole"/>
+  <text x="526" y="500" class="pin" fill="#08724f">CN5 第 5 孔：D12 / PA6</text>
+  <text x="526" y="535" class="small">插入左轮 BN1/BIN1 信号线的主控端</text>
+  <text x="78" y="700" class="small">原来的 D5 / PB4 端拔下；不要再接 BN1/BIN1。</text>
+
+  <rect x="1020" y="154" width="832" height="692" rx="20" fill="#ffffff" stroke="#cbd6e2" stroke-width="3"/>
+  <text x="1050" y="202" class="panel-title">AT8236 电机驱动板</text>
+  <text x="1050" y="232" class="small">左侧放大 MOTOR-B 控制排；右侧整板图圈出该针排位置</text>
+  <image href="references/at8236-motor-driver/截屏2026-11-20 17.07.56.png" x="1450" y="320" width="370" height="280" preserveAspectRatio="xMidYMid meet"/>
+  <circle cx="1550" cy="481" r="17" class="hole"/>
+  <path d="M 1550 500 C 1510 535 1470 565 1430 586" class="locator"/>
+  <text x="1050" y="270" class="label">放大：MOTOR-B 控制针排</text>
+  <text x="1050" y="300" class="small">四个信号孔从上往下：AN2、AN1、BN2、BN1</text>
+  <svg x="1050" y="315" width="380" height="392" viewBox="330 450 340 350" overflow="hidden">
+    <image href="at8236-nucleo-control-pins-annotated.png" x="0" y="0" width="1590" height="1200"/>
+  </svg>
+  <circle cx="1162" cy="587" r="19" class="hole"/>
+  <text x="1050" y="742" class="pin" fill="#08724f">最下面一孔：BN1 / BIN1</text>
+  <text x="1050" y="775" class="small">左轮 MOTOR-B 控制输入；板端这头不动</text>
+
+  <path d="M 748 346 C 820 346 865 587 980 587 L 1162 587" class="wire-under"/>
+  <path d="M 748 346 C 820 346 865 587 980 587 L 1162 587" class="wire"/>
+  <circle cx="735" cy="346" r="13" class="hole"/>
+  <circle cx="1162" cy="587" r="19" class="hole"/>
+  <rect x="64" y="880" width="1772" height="94" rx="16" fill="#ffffff" stroke="#cbd6e2" stroke-width="2"/>
+  <text x="96" y="920" class="pin">只移动 NUCLEO 这一端：D5/PB4 拔下 → D12/PA6 插入；驱动板 BN1/BIN1 端不动。</text>
+  <text x="96" y="955" class="small">AN2、AN1、BN2 三根线、电机线、电源线和 GND 都保持原接法。</text>
+
+  <rect x="64" y="996" width="1772" height="132" rx="18" fill="#fff7e8" stroke="#e2b85f" stroke-width="2"/>
+  <text x="96" y="1048" class="pin">改线前关闭驱动板和稳压板，并拔掉 Mini-USB；确认断电后再移动。</text>
+  <text x="96" y="1090" class="small">引脚位置依据 NUCLEO-F446RE 官方针位图和项目 AT8236 接口图；绿色线仅标识信号线，不代表实际线色。</text>
+</svg>

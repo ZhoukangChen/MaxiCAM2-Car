@@ -80,6 +80,7 @@ static uint16_t clamp_duty(int32_t value)
 }
 
 void line_control_duty(int16_t error, int16_t previous_error,
+                       uint16_t base_permille,
                        uint16_t *left_permille, uint16_t *right_permille)
 {
     /* 中文注释：偏差正值表示黑线在车体右侧，因此左轮加速、右轮减速向右转。 */
@@ -88,6 +89,6 @@ void line_control_duty(int16_t error, int16_t previous_error,
         (int32_t)LINE_CONTROL_KD * ((int32_t)error - previous_error);
     const int32_t correction = (proportional + derivative) / 10;
 
-    *left_permille = clamp_duty((int32_t)MOTOR_BASE_DUTY_PERMILLE + correction);
-    *right_permille = clamp_duty((int32_t)MOTOR_BASE_DUTY_PERMILLE - correction);
+    *left_permille = clamp_duty((int32_t)base_permille + correction);
+    *right_permille = clamp_duty((int32_t)base_permille - correction);
 }

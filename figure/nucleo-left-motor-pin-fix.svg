@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">左轮控制信号改接示意</title>
+  <desc id="desc">将 AT8236 MOTOR-B 的 BN1/BIN1 控制线从 NUCLEO-F446RE 的 D5/PB4 改接到 D12/PA6；D5/PB4 不再连接电机驱动输入。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#138a68"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #172638; }
+      .title { font-size: 42px; font-weight: 700; }
+      .subtitle { font-size: 22px; fill: #526274; }
+      .panel-title { font-size: 27px; font-weight: 700; }
+      .label { font-size: 22px; }
+      .pin { font-size: 30px; font-weight: 700; }
+      .small { font-size: 18px; fill: #526274; }
+      .note { font-size: 21px; font-weight: 600; }
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#f4f7fb"/>
+  <text x="72" y="82" class="title">左轮控制线改接</text>
+  <text x="72" y="122" class="subtitle">复位会把 PB4 当作 JTAG 复位输入上拉；将左轮 PWM 移到 D12 / PA6，避开该复位功能。</text>
+
+  <rect x="64" y="166" width="696" height="625" rx="24" fill="#ffffff" stroke="#cfdae6" stroke-width="3"/>
+  <text x="100" y="220" class="panel-title">NUCLEO-F446RE</text>
+  <text x="100" y="260" class="small">板上 USB / ST-LINK 接口朝上时，按连接器丝印查找</text>
+  <rect x="100" y="302" width="622" height="194" rx="16" fill="#eff8f4" stroke="#138a68" stroke-width="4"/>
+  <text x="132" y="350" class="label">新接法 · CN5 digital 第 5 脚</text>
+  <text x="132" y="401" class="pin" fill="#08724f">D12 / PA6 · TIM3_CH1</text>
+  <text x="132" y="454" class="label">接到 AT8236 的 MOTOR-B BN1 / BIN1</text>
+
+  <rect x="100" y="532" width="622" height="178" rx="16" fill="#fff3f1" stroke="#cf5148" stroke-width="3"/>
+  <text x="132" y="580" class="label">旧接法 · CN9 digital 第 6 脚</text>
+  <text x="132" y="630" class="pin" fill="#ad342d">D5 / PB4 · NJTRST</text>
+  <path d="M 586 599 L 646 657 M 646 599 L 586 657" stroke="#cf5148" stroke-width="9" stroke-linecap="round"/>
+  <text x="132" y="674" class="label" fill="#ad342d">从这里拔下 BN1/BIN1 信号线</text>
+
+  <rect x="840" y="166" width="696" height="625" rx="24" fill="#ffffff" stroke="#cfdae6" stroke-width="3"/>
+  <text x="876" y="220" class="panel-title">AT8236 电机驱动板</text>
+  <text x="876" y="260" class="small">MOTOR-B 是左轮；只改 BN1/BIN1 这一根信号线</text>
+  <rect x="910" y="344" width="556" height="130" rx="16" fill="#f6f8fb" stroke="#8292a4" stroke-width="3"/>
+  <text x="950" y="397" class="label">MOTOR-B 控制输入</text>
+  <text x="950" y="447" class="pin">BN1 / BIN1</text>
+  <circle cx="1406" cy="424" r="15" fill="#138a68" stroke="#ffffff" stroke-width="5"/>
+  <path d="M 722 402 C 790 402 820 418 898 418" fill="none" stroke="#138a68" stroke-width="9" marker-end="url(#arrow)"/>
+  <text x="842" y="372" class="small" text-anchor="middle" fill="#08724f">左轮 PWM</text>
+
+  <rect x="910" y="526" width="556" height="110" rx="16" fill="#f8fafc" stroke="#c7d2de" stroke-width="2"/>
+  <text x="950" y="570" class="label">其余三根控制线</text>
+  <text x="950" y="611" class="label">保持原接法；电机、电源和共地也不改</text>
+
+  <rect x="64" y="824" width="1472" height="112" rx="18" fill="#fff8e9" stroke="#e7bd65" stroke-width="2"/>
+  <text x="96" y="870" class="note">改线前：关闭驱动板和稳压板，并拔掉 Mini-USB；确认整车断电后再移动信号线。</text>
+  <text x="96" y="908" class="small">引脚对应依据 ST UM1724 与 STM32F446 数据手册；此图是信号改接示意，不代表实物板卡比例。</text>
+</svg>

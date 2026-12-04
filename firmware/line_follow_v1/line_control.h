@@ -14,6 +14,7 @@ typedef struct {
 LineEstimate line_estimate_from_raw(uint8_t raw);
 uint8_t line_is_t_marker(const LineEstimate *estimate);
 void line_control_duty(int16_t error, int16_t previous_error,
+                       uint16_t base_permille,
                        uint16_t *left_permille, uint16_t *right_permille);
 
 #endif
