@@ -140,6 +140,8 @@ static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *e
     board_log_u32(estimate->l2_filled);
     board_log_text(" count=");
     board_log_u32(estimate->black_count);
+    board_log_text(" rawCount=");
+    board_log_u32(estimate->raw_black_count);
     board_log_text(" b1=");
     board_log_u32(board_start_button_pressed());
     board_log_text(" pos=");
@@ -205,7 +207,7 @@ static void apply_line_control(const LineEstimate *estimate, uint32_t now,
                       left_duty, right_duty);
     g_previous_error = estimate->position;
 
-    motor_drive_forward(*left_duty, *right_duty);
+    motor_drive_forward(left_duty, right_duty);
 }
 
 int main(void)
@@ -215,7 +217,9 @@ int main(void)
     motor_driver_init_safe();
     board_init();
     line_sensor_init();
-    board_log_text("LINE_FOLLOW_V1_READY; motors coast; B1 required\r\n");
+    board_log_text("LINE_FOLLOW_VERSION=");
+    board_log_text(LINE_FOLLOW_VERSION);
+    board_log_text("; motors coast; B1 required\r\n");
 
     for (;;) {
         const uint32_t loop_started_ms = board_millis();
@@ -272,9 +276,10 @@ int main(void)
 #endif
 
         const uint8_t button_event = button_press_event();
-        const uint8_t is_t = line_is_t_marker(&estimate);
+        const uint8_t is_start_t = line_is_start_t_marker(&estimate);
+        const uint8_t is_finish_t = line_is_finish_t_marker(&estimate);
         const uint8_t normal_line =
-            (uint8_t)(estimate.valid != 0U && is_t == 0U);
+            (uint8_t)(estimate.valid != 0U && is_start_t == 0U);
         uint8_t t_approach_pending = 0U;
 
         if (state == STATE_READY && button_event != 0U) {
@@ -292,7 +297,7 @@ int main(void)
         if (state == STATE_START_SEEK_T) {
             if ((uint32_t)(now - g_state_started_ms) >= LINE_START_T_TIMEOUT_MS) {
                 enter_fault(&state, STATE_FAULT_START);
-            } else if (update_counter(is_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
+            } else if (update_counter(is_start_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
                 state = STATE_START_CLEAR_T;
                 g_state_started_ms = now;
                 g_t_samples = 0U;
@@ -312,16 +317,16 @@ int main(void)
                 board_log_text("START_T_CLEARED; finish detection armed\r\n");
             }
         } else if (state == STATE_FOLLOW) {
-            if (update_counter(is_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
+            if (update_counter(is_finish_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
                 /* 中文注释：终点 T 确认后立即主动刹车并锁定，不会自动重启。 */
                 motor_brake_latched();
                 state = STATE_FINISHED;
                 board_log_text("FINISH_T; brake latched; run locked\r\n");
-            } else if (is_t != 0U) {
-                /* 中文注释：首帧宽 T 先降速，下一帧确认后再刹车，减少停车滑行距离。 */
+            } else if (is_finish_t != 0U) {
+                /* 中文注释：第一帧原始八路全黑先降速；第二帧确认后刹车。 */
                 left_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
                 right_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
-                motor_drive_forward(left_duty, right_duty);
+                motor_drive_forward(&left_duty, &right_duty);
                 t_approach_pending = 1U;
             }
         }

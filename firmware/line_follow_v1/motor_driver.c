@@ -86,19 +86,32 @@ static uint16_t duty_to_compare(uint16_t duty_permille)
     return (uint16_t)(((MOTOR_PWM_TIMER_ARR + 1U) * duty_permille) / 1000U);
 }
 
-void motor_drive_forward(uint16_t left_permille, uint16_t right_permille)
+void motor_drive_forward(uint16_t *left_permille, uint16_t *right_permille)
 {
-    if (left_permille > MOTOR_MAX_DUTY_PERMILLE) {
-        left_permille = MOTOR_MAX_DUTY_PERMILLE;
+    uint16_t left = *left_permille;
+    uint16_t right = *right_permille;
+
+    if (left > MOTOR_MAX_DUTY_PERMILLE) {
+        left = MOTOR_MAX_DUTY_PERMILLE;
     }
-    if (right_permille > MOTOR_MAX_DUTY_PERMILLE) {
-        right_permille = MOTOR_MAX_DUTY_PERMILLE;
+    if (right > MOTOR_MAX_DUTY_PERMILLE) {
+        right = MOTOR_MAX_DUTY_PERMILLE;
     }
+
+    /* 中文注释：右轮 MOTOR-A 按估计补偿 2.9%，四舍五入并限制在 1000‰。 */
+    right = (uint16_t)(((uint32_t)right *
+                        (1000U + MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT) +
+                        500U) / 1000U);
+    if (right > MOTOR_MAX_DUTY_PERMILLE) {
+        right = MOTOR_MAX_DUTY_PERMILLE;
+    }
+    *left_permille = left;
+    *right_permille = right;
 
     /* 中文注释：右轮 AIN2/PB5、左轮 BIN1/PB4 使用 PWM；AIN1/PB3、BIN2/PB10 拉低。 */
     GPIOB_BSRR = (MOTOR_A_IN1 | MOTOR_B_IN2) << 16;
-    TIM3_CCR1 = duty_to_compare(left_permille);
-    TIM3_CCR2 = duty_to_compare(right_permille);
+    TIM3_CCR1 = duty_to_compare(left);
+    TIM3_CCR2 = duty_to_compare(right);
 }
 
 void motor_coast(void)

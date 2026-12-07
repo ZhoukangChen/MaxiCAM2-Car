@@ -27,6 +27,14 @@ LineEstimate line_estimate_from_raw(uint8_t raw)
     estimate.black_mask = raw;
 #endif
 
+    /* 中文注释：保存补位/位序修正前的原始黑探头数，终点判定必须用这项。 */
+    estimate.raw_black_count = 0U;
+    for (uint32_t sensor = 0U; sensor < 8U; sensor++) {
+        if (((estimate.black_mask >> (7U - sensor)) & 1U) != 0U) {
+            estimate.raw_black_count++;
+        }
+    }
+
     estimate.l2_filled = 0U;
 #if LINE_L2_NEIGHBOR_FILL_ENABLE
     /* 中文注释：先按模块物理顺序 X1–X8 补 L2，再按车头方向选择是否反转位序。 */
@@ -65,9 +73,16 @@ LineEstimate line_estimate_from_raw(uint8_t raw)
     return estimate;
 }
 
-uint8_t line_is_t_marker(const LineEstimate *estimate)
+uint8_t line_is_start_t_marker(const LineEstimate *estimate)
 {
-    return (uint8_t)(estimate->black_count >= LINE_T_MIN_BLACK_CHANNELS);
+    return (uint8_t)(estimate->black_count >= LINE_START_T_MIN_BLACK_CHANNELS);
+}
+
+uint8_t line_is_finish_t_marker(const LineEstimate *estimate)
+{
+    /* 中文注释：终点只认八路传感器真实原始采样全黑，不让 L2 补位触发停车。 */
+    return (uint8_t)(estimate->raw_black_count ==
+                     LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS);
 }
 
 static uint16_t clamp_duty(int32_t value)
