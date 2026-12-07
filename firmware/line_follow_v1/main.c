@@ -29,7 +29,9 @@ static uint8_t g_button_latched;
 static uint8_t g_button_armed;
 static uint8_t g_previous_error_valid;
 static uint8_t g_start_ramp_active;
+static uint8_t g_has_valid_pos;
 static int16_t g_previous_error;
+static int16_t g_last_valid_pos;
 static uint32_t g_start_ramp_started_ms;
 static uint32_t g_state_started_ms;
 static uint32_t g_last_log_ms;
@@ -125,7 +127,7 @@ static void update_led(RunState state, uint32_t now)
 }
 
 static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *estimate,
-                              uint16_t left_duty, uint16_t right_duty, uint32_t now)
+                              int16_t left_duty, int16_t right_duty, uint32_t now)
 {
     if ((uint32_t)(now - g_last_log_ms) < 100U) return;
     g_last_log_ms = now;
@@ -146,10 +148,12 @@ static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *e
     board_log_u32(board_start_button_pressed());
     board_log_text(" pos=");
     board_log_i32(estimate->position);
+    board_log_text(" conf=");
+    board_log_u32(estimate->confidence);
     board_log_text(" pwmL=");
-    board_log_u32(left_duty);
+    board_log_i32(left_duty);
     board_log_text(" pwmR=");
-    board_log_u32(right_duty);
+    board_log_i32(right_duty);
     board_log_text("\r\n");
 }
 
@@ -182,7 +186,7 @@ static uint8_t update_counter(uint8_t condition, uint8_t *counter, uint8_t limit
 }
 
 static void apply_line_control(const LineEstimate *estimate, uint32_t now,
-                               uint16_t *left_duty, uint16_t *right_duty)
+                               int16_t *left_duty, int16_t *right_duty)
 {
     uint16_t base_duty = MOTOR_BASE_DUTY_PERMILLE;
 
@@ -207,7 +211,7 @@ static void apply_line_control(const LineEstimate *estimate, uint32_t now,
                       left_duty, right_duty);
     g_previous_error = estimate->position;
 
-    motor_drive_forward(left_duty, right_duty);
+    motor_drive_signed(left_duty, right_duty);
 }
 
 int main(void)
@@ -226,10 +230,12 @@ int main(void)
         uint8_t raw = 0U;
         LineSensorStage failed_stage = LINE_SENSOR_STAGE_IDLE;
         const LineSensorResult sensor_result = line_sensor_read(&raw, &failed_stage);
-        uint16_t left_duty = 0U;
-        uint16_t right_duty = 0U;
+        int16_t left_duty = 0;
+        int16_t right_duty = 0;
         uint32_t now = board_millis();
-        LineEstimate estimate = line_estimate_from_raw(raw);
+        const uint8_t use_tracking = (uint8_t)(state == STATE_FOLLOW && g_has_valid_pos != 0U);
+        LineEstimate estimate =
+            line_estimate_from_raw_tracked(raw, g_last_valid_pos, use_tracking);
 
         if (sensor_result != LINE_SENSOR_OK) {
             log_sensor_error(sensor_result, failed_stage);
@@ -289,6 +295,8 @@ int main(void)
             g_normal_line_samples = 0U;
             g_line_lost_samples = 0U;
             g_previous_error_valid = 0U;
+            g_has_valid_pos = 0U;
+            g_last_valid_pos = 0;
             g_start_ramp_started_ms = now;
             g_start_ramp_active = 1U;
             board_log_text("START; seeking start T; finish detection disabled\r\n");
@@ -317,33 +325,67 @@ int main(void)
                 board_log_text("START_T_CLEARED; finish detection armed\r\n");
             }
         } else if (state == STATE_FOLLOW) {
-            if (update_counter(is_finish_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
-                /* 中文注释：终点 T 确认后立即主动刹车并锁定，不会自动重启。 */
+            const uint8_t instant_finish = (uint8_t)(
+                estimate.raw_black_count >= LINE_FINISH_T_INSTANT_RAW_BLACK_CHANNELS);
+            if (instant_finish != 0U ||
+                update_counter(is_finish_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
+                /* 中文注释：终点 T 确认（>=7 路单帧或 >=6 路连续两帧）后立即主动刹车并锁定。 */
                 motor_brake_latched();
                 state = STATE_FINISHED;
                 board_log_text("FINISH_T; brake latched; run locked\r\n");
             } else if (is_finish_t != 0U) {
-                /* 中文注释：第一帧原始八路全黑先降速；第二帧确认后刹车。 */
-                left_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
-                right_duty = MOTOR_T_APPROACH_DUTY_PERMILLE;
-                motor_drive_forward(&left_duty, &right_duty);
+                /* 中文注释：第一帧 6 路原始黑先降速；下一帧确认后刹车。 */
+                left_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
+                right_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
+                motor_drive_signed(&left_duty, &right_duty);
                 t_approach_pending = 1U;
             }
         }
 
         if (state == STATE_START_SEEK_T || state == STATE_START_CLEAR_T ||
             state == STATE_FOLLOW) {
-            if (estimate.valid == 0U) {
-                if (g_line_lost_samples < LINE_SENSOR_LOST_SAMPLES_TO_FAULT) {
+            /* 中文注释：v0.4 置信度分级：<40 判为噪点/丢线；40–69 中置信抑制微分；>=70 高置信正常控制。 */
+            const uint8_t low_confidence = (uint8_t)(
+                estimate.valid == 0U ||
+                (state == STATE_FOLLOW && estimate.confidence < LINE_CONFIDENCE_MID_MIN));
+
+            if (low_confidence != 0U) {
+                const int16_t abs_last =
+                    (g_last_valid_pos < 0) ? (int16_t)(-g_last_valid_pos) : g_last_valid_pos;
+                const uint8_t edge_recovery =
+                    (uint8_t)(state == STATE_FOLLOW &&
+                              g_has_valid_pos != 0U &&
+                              abs_last >= LINE_EDGE_RECOVERY_MIN_ABS_POS);
+                const uint8_t lost_limit = edge_recovery != 0U
+                    ? LINE_EDGE_RECOVERY_MAX_SAMPLES
+                    : LINE_SENSOR_LOST_SAMPLES_TO_FAULT;
+
+                if (g_line_lost_samples < lost_limit) {
                     g_line_lost_samples++;
                 }
-                if (g_line_lost_samples >= LINE_SENSOR_LOST_SAMPLES_TO_FAULT) {
+                if (g_line_lost_samples >= lost_limit) {
                     enter_fault(&state, STATE_FAULT_LINE);
+                } else if (edge_recovery != 0U) {
+                    /* 中文注释：低置信/丢线时保持最后高/中置信方向继续强转找线，不篡改 g_last_valid_pos。 */
+                    LineEstimate recovery_est = estimate;
+                    recovery_est.position = (g_last_valid_pos > 0) ? 7 : -7;
+                    apply_line_control(&recovery_est, now, &left_duty, &right_duty);
+                } else if (state == STATE_FOLLOW) {
+                    /* 中文注释：直道短暂闪白期间保持稳健直行惯性滑过，超时 300ms 仍无线再停机。 */
+                    left_duty = (int16_t)((MOTOR_BASE_DUTY_PERMILLE * 70U) / 100U);
+                    right_duty = left_duty;
+                    motor_drive_signed(&left_duty, &right_duty);
                 } else {
                     motor_coast();
                 }
             } else {
                 g_line_lost_samples = 0U;
+                g_last_valid_pos = estimate.position;
+                g_has_valid_pos = 1U;
+                if (state == STATE_FOLLOW && estimate.confidence < LINE_CONFIDENCE_HIGH_MIN) {
+                    /* 中文注释：中置信度帧（40–69）抑制 D 微分冲击，平滑过渡。 */
+                    g_previous_error_valid = 0U;
+                }
                 if (t_approach_pending == 0U) {
                     apply_line_control(&estimate, now, &left_duty, &right_duty);
                 }

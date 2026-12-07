@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 void motor_driver_init_safe(void);
-/* 中文注释：回写限幅和右轮固定补偿后的实际 PWM，供串口日志显示。 */
-void motor_drive_forward(uint16_t *left_permille, uint16_t *right_permille);
+/* 中文注释：支持有符号 PWM（正=正转，负=慢衰减反转，0=单轮刹车/双零滑行）；回写实际输出。 */
+void motor_drive_signed(int16_t *left_permille, int16_t *right_permille);
 void motor_coast(void);
 void motor_brake_latched(void);
 

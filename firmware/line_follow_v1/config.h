@@ -2,7 +2,7 @@
 #define LINE_FOLLOW_CONFIG_H
 
 /* 中文注释：此版本号随每个循线固件构建输出到串口启动信息。 */
-#define LINE_FOLLOW_VERSION "0.1"
+#define LINE_FOLLOW_VERSION "0.4"
 
 /* 中文注释：白底历史读数为 0xFF，因此第一版按黑线位为 0 解码。 */
 #define LINE_SENSOR_BLACK_ACTIVE_LOW 1U
@@ -24,28 +24,43 @@
 
 #define LINE_SENSOR_SAMPLE_PERIOD_MS 25U
 #define LINE_SENSOR_SUCCESS_SAMPLES_TO_READY 5U
-#define LINE_SENSOR_LOST_SAMPLES_TO_FAULT 3U
+/* 中文注释：重校准后黑线变窄，直道短暂闪白容错放宽至 12 帧（300ms），避免误触发 FAULT_LINE。 */
+#define LINE_SENSOR_LOST_SAMPLES_TO_FAULT 12U
+/* 中文注释：从急弯边缘（|pos|>=4）丢线时，允许按原方向继续急转找线的最大帧数（28*25ms=700ms，初值待测）。 */
+#define LINE_EDGE_RECOVERY_MIN_ABS_POS 4
+#define LINE_EDGE_RECOVERY_MAX_SAMPLES 28U
+/* 中文注释：v0.4 置信度分级阈值（0–100）；<40 判为噪点/丢线，40–69 中置信抑制微分，>=70 高置信正常控制。 */
+#define LINE_CONFIDENCE_MID_MIN 40U
+#define LINE_CONFIDENCE_HIGH_MIN 70U
 
 /* 中文注释：起点 T 仍用补偿后的黑态数识别；测试场普通线约4路、T约8路。 */
 #define LINE_START_T_MIN_BLACK_CHANNELS 6U
-/* 中文注释：终点必须 8 个探头原始采样全黑，不计 L2 软件邻点补位。 */
-#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 8U
+/* 中文注释：终点判定：原始采样 >=6 路连续 2 帧刹车，>=7 路单帧立刻锁刹（不计 L2 补位）。 */
+#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 6U
+#define LINE_FINISH_T_INSTANT_RAW_BLACK_CHANNELS 7U
 #define LINE_T_CONFIRM_SAMPLES 2U
 #define LINE_NORMAL_LINE_CONFIRM_SAMPLES 3U
 #define LINE_START_T_TIMEOUT_MS 15000U
 #define LINE_START_CLEAR_TIMEOUT_MS 5000U
 
-/* 中文注释：PWM 暂设 10kHz；首次上车前先架空验证方向和最低起转占空比。 */
+/* 中文注释：TIM2 10kHz 慢衰减（驱动<->刹车）PWM；基础占空比 500‰，配套参数按比例放大，待地面赛道复测。 */
 #define MOTOR_PWM_TIMER_ARR 1599U
-#define MOTOR_MAX_DUTY_PERMILLE 1000U
-#define MOTOR_BASE_DUTY_PERMILLE 750U
-/* 中文注释：用户直行测试估计右轮需 +2.9%；29 表示千分之二十九的比例增益，仍待循线复测。 */
-#define MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT 29U
-/* 中文注释：从 0 线性升到 750‰；750‰ 仅通过架空短脉冲，地面起步与赛道速度仍待验证。 */
-#define MOTOR_START_RAMP_DURATION_MS 1000U
-#define MOTOR_T_APPROACH_DUTY_PERMILLE 180U
-/* 中文注释：Kp=100 仍无法通过 U 弯且用户未见明显摆动；本轮加倍至200，需严密复测。 */
-#define LINE_CONTROL_KP 200
-#define LINE_CONTROL_KD 5
+#define MOTOR_MAX_DUTY_PERMILLE 950U
+#define MOTOR_BASE_DUTY_PERMILLE 500U
+/* 中文注释：此前 +2.9% 为快衰减下的估计；慢衰减下先归零观察直行表现，后续按实测再微调。 */
+#define MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT 0U
+/* 中文注释：从 0 线性升到 500‰，用时 700ms；待地面起步复测。 */
+#define MOTOR_START_RAMP_DURATION_MS 700U
+#define MOTOR_T_APPROACH_DUTY_PERMILLE 120U
+/* 中文注释：v0.2 500‰ 慢衰减 PD 初值（/10 后等效 Kp=45‰/格、Kd=15‰/格），配合大偏角降速；待赛道复测。 */
+#define LINE_CONTROL_KP 450
+#define LINE_CONTROL_KD 150
+/* 中文注释：大偏角弯道降速与极限反转参数；|err|>=7 或边缘找线时外轮 +600‰、内轮 -240‰ 慢衰减反转。 */
+#define LINE_CURVE_SLOW_ERR_THRESHOLD 5
+#define LINE_CURVE_SLOW_SCALE_PERCENT 70U
+#define LINE_SHARP_CURVE_ERR_THRESHOLD 7
+#define MOTOR_SHARP_OUTER_PERMILLE 600
+#define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-240)
+#define MOTOR_MAX_REVERSE_PERMILLE 350
 
 #endif
