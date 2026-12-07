@@ -11,6 +11,10 @@
 /firmware/motor_pwm_750_diagnostic/build/
 /firmware/b1_input_diagnostic/build/
 /firmware/motor_brake_test/build/
+/firmware/uart4_receive_diagnostic/build/
+/firmware/motor_straight_test/build/
+/firmware/motor_deadzone_test/build/
+/firmware/motor_slow_decay_test/build/
 /figure/vision-debug/
 # 中文注释：本机全局助手规则和 NUCLEO Flash 备份不作为项目发布内容。
 /GEMINI.md
