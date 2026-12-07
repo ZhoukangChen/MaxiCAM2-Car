@@ -3,6 +3,7 @@
 #include "line_control.h"
 #include "line_sensor.h"
 #include "motor_driver.h"
+#include "vision_uart.h"
 
 #include <stdint.h>
 
@@ -126,6 +127,8 @@ static void update_led(RunState state, uint32_t now)
     }
 }
 
+static uint16_t g_vision_base_duty = MOTOR_BASE_DUTY_PERMILLE;
+
 static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *estimate,
                               int16_t left_duty, int16_t right_duty, uint32_t now)
 {
@@ -154,6 +157,18 @@ static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *e
     board_log_i32(left_duty);
     board_log_text(" pwmR=");
     board_log_i32(right_duty);
+    {
+        uint8_t vis_fresh = 0U;
+        const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+        board_log_text(" visOk=");
+        board_log_u32(vis->rx_ok_count);
+        board_log_text(" visFresh=");
+        board_log_u32(vis_fresh);
+        board_log_text(" visCurve=");
+        board_log_i32(vis->curve_hint);
+        board_log_text(" visBase=");
+        board_log_u32(g_vision_base_duty);
+    }
     board_log_text("\r\n");
 }
 
@@ -185,10 +200,38 @@ static uint8_t update_counter(uint8_t condition, uint8_t *counter, uint8_t limit
     return (uint8_t)(*counter >= limit);
 }
 
-static void apply_line_control(const LineEstimate *estimate, uint32_t now,
+static uint16_t compute_vision_base_duty(RunState state, uint32_t now)
+{
+    uint16_t target = MOTOR_BASE_DUTY_PERMILLE;
+    if (state == STATE_FOLLOW && g_start_ramp_active == 0U) {
+        uint8_t vis_fresh = 0U;
+        const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+        /* 中文注释：仅在视觉帧新鲜、高置信且识别到有效黑线时介入调速；否则自动回落 500‰。 */
+        if (vis_fresh != 0U &&
+            vis->confidence >= VISION_CONF_MIN &&
+            (vis->flags & VISION_FLAG_LINE_VALID) != 0U) {
+            if ((vis->flags & VISION_FLAG_SHARP_CURVE) != 0U) {
+                target = VISION_SHARP_CURVE_BASE_DUTY_PERMILLE;
+            } else if ((vis->flags & VISION_FLAG_STRAIGHT_AHEAD) != 0U) {
+                target = VISION_STRAIGHT_BASE_DUTY_PERMILLE;
+            }
+        }
+    }
+
+    if (g_vision_base_duty + VISION_SPEED_SLEW_STEP_PERMILLE < target) {
+        g_vision_base_duty = (uint16_t)(g_vision_base_duty + VISION_SPEED_SLEW_STEP_PERMILLE);
+    } else if (g_vision_base_duty > target + VISION_SPEED_SLEW_STEP_PERMILLE) {
+        g_vision_base_duty = (uint16_t)(g_vision_base_duty - VISION_SPEED_SLEW_STEP_PERMILLE);
+    } else {
+        g_vision_base_duty = target;
+    }
+    return g_vision_base_duty;
+}
+
+static void apply_line_control(RunState state, const LineEstimate *estimate, uint32_t now,
                                int16_t *left_duty, int16_t *right_duty)
 {
-    uint16_t base_duty = MOTOR_BASE_DUTY_PERMILLE;
+    uint16_t base_duty = compute_vision_base_duty(state, now);
 
     if (g_previous_error_valid == 0U) {
         g_previous_error = estimate->position;
@@ -221,6 +264,7 @@ int main(void)
     motor_driver_init_safe();
     board_init();
     line_sensor_init();
+    vision_uart_init();
     board_log_text("LINE_FOLLOW_VERSION=");
     board_log_text(LINE_FOLLOW_VERSION);
     board_log_text("; motors coast; B1 required\r\n");
@@ -233,6 +277,7 @@ int main(void)
         int16_t left_duty = 0;
         int16_t right_duty = 0;
         uint32_t now = board_millis();
+        vision_uart_poll(now);
         const uint8_t use_tracking = (uint8_t)(state == STATE_FOLLOW && g_has_valid_pos != 0U);
         LineEstimate estimate =
             line_estimate_from_raw_tracked(raw, g_last_valid_pos, use_tracking);
@@ -369,7 +414,7 @@ int main(void)
                     /* 中文注释：低置信/丢线时保持最后高/中置信方向继续强转找线，不篡改 g_last_valid_pos。 */
                     LineEstimate recovery_est = estimate;
                     recovery_est.position = (g_last_valid_pos > 0) ? 7 : -7;
-                    apply_line_control(&recovery_est, now, &left_duty, &right_duty);
+                    apply_line_control(state, &recovery_est, now, &left_duty, &right_duty);
                 } else if (state == STATE_FOLLOW) {
                     /* 中文注释：直道短暂闪白期间保持稳健直行惯性滑过，超时 300ms 仍无线再停机。 */
                     left_duty = (int16_t)((MOTOR_BASE_DUTY_PERMILLE * 70U) / 100U);
@@ -387,7 +432,7 @@ int main(void)
                     g_previous_error_valid = 0U;
                 }
                 if (t_approach_pending == 0U) {
-                    apply_line_control(&estimate, now, &left_duty, &right_duty);
+                    apply_line_control(state, &estimate, now, &left_duty, &right_duty);
                 }
             }
         } else if (state != STATE_FINISHED) {
@@ -397,9 +442,9 @@ int main(void)
         log_sensor_sample(state, raw, &estimate, left_duty, right_duty, now);
         update_led(state, now);
 
-        now = board_millis();
-        if ((uint32_t)(now - loop_started_ms) < LINE_SENSOR_SAMPLE_PERIOD_MS) {
-            board_delay_ms(LINE_SENSOR_SAMPLE_PERIOD_MS - (now - loop_started_ms));
+        while ((uint32_t)(board_millis() - loop_started_ms) < LINE_SENSOR_SAMPLE_PERIOD_MS) {
+            /* 中文注释：等待 25ms 周期期间持续轮询 UART4，避免 115200 baud 接收溢出 ORE。 */
+            vision_uart_poll(board_millis());
         }
     }
 }

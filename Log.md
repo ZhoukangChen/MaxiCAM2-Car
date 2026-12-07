@@ -574,7 +574,12 @@
 
 - **2026-12-07 23:22** 用户准备推进 MaixCAM2 视觉模块，计划同时用于避障、寻路、弯道预判与规划以提升循迹准确度，询问可行性与架构建议。本轮给出评估：MaixCAM2（4 GB 内存、NPU、已实测 720p/30 fps 及 YOLO11 推理）硬件能力足够，但不应用视觉取代已跑通的八路下视循线，推荐“下视八路近场高频闭环 + 视觉远场前馈预瞄与避障规划”分层架构——视觉负责提前 30–50 cm 预判急弯降速/直道提速、识别障碍并触发绕障回线，超时或低置信度无缝降级回纯 v0.4 循线。给出四步落地路径：真实赛道采图与地面-图像标定 → 屏幕上实时叠加验证路线/曲率/车宽/障碍 → 侧口 UART4 通信与影子模式 → 先接入弯道速度前馈、最后接入避障绕行。本轮未改代码、未烧录或操作硬件；仅追加本条日志，未提交或推送。
 
-- **2026-12-07 23:25** 用户要求先提交并推送已跑通全赛道的 `v0.4` 循线代码，并报告已用 Type-C 连接 MaixCAM2、NUCLEO 已连、驱动板已关闭，要求检查设备并给出后续计划。本轮只读检查确认：NUCLEO 虚拟串口 `/dev/cu.usbmodem1303` 在线；macOS 已枚举到 `Hardware Port: maixcam2 (en13)`（本机 IP `10.19.212.100`，具体相机端 IP 待通过 ARP/SSH 确认）。本次仅暂存与 `v0.4` 跑通里程碑直接相关的文件（`Log.md`、`firmware/line_follow_v1/{config.h,line_control.h,line_control.c,motor_driver.h,motor_driver.c,main.c}` 及归档的 `firmware/line_follow_v0_3/`），提交并推送到 `origin/main`，并核验远端 SHA 一致；其余无关未提交改动原样保留。未运行硬件动作或烧录。
+- **2026-12-07 23:25** 用户要求先提交并推送已跑通全赛道的 `v0.4` 循线代码，并报告已用 Type-C 连接 MaixCAM2、NUCLEO 已连、驱动板已关闭，要求检查设备并给出后续计划。本轮只读检查确认：NUCLEO 虚拟串口 `/dev/cu.usbmodem1303` 在线；macOS 已枚举到 `Hardware Port: maixcam2 (en13)`（本机 IP `10.19.212.100`，DHCP 确认相机端 IP 为 `10.19.212.1`，当前默认路由 ping 报 `No route to host`，可能受本机 VPN/代理路由影响，未改动网络配置）。本次已将与 `v0.4` 跑通里程碑直接相关的 19 个文件（`Log.md`、`firmware/line_follow_v1/{config.h,line_control.h,line_control.c,motor_driver.h,motor_driver.c,main.c}` 及归档的 `firmware/line_follow_v0_3/`）本地提交为 `0767deb`（`Upgrade line-follow firmware to v0.4 with slow-decay PWM and confidence tracking`）；两次推送 `origin/main` 均因代理隧道返回 `502`（`tunnel github.com:443`）失败，故目前仅本地已提交、尚未推上远端。其余无关未提交改动原样保留；未运行硬件动作或烧录。
+
+- **2026-12-07 23:30** 用户授权自主按计划推进视觉模块。尝试从本机经 `en13`（`10.19.212.100`）SSH 连接 MaixCAM2（`10.19.212.1`）仍报 `No route to host`（未擅自修改系统网络/防火墙权限）。在等待相机网络直连的同时，先行完成 NUCLEO 端与相机端协议及影子模式落地：(1) 将跑通全程的 `v0.4` 完整源码归档至 `firmware/line_follow_v0_4/`，镜像备份至 `firmware/local-backups/line_follow_v1_v04_passed_20261207.bin`；(2) 设计 12 字节定长二进制视觉 V2 协议（`0xAA 0x55` 帧头、序号、标志位、弯道曲率 `curve_hint`、障碍横向偏移/距离/宽度、置信度及 CRC16-CCITT），新建相机端脚本 `firmware/vision_uart_v2/maix_vision_uart4_v2.py`（支持 `/dev/ttyS4` 发帧与屏幕叠加），Python 帧打包自测通过；(3) 在 `firmware/line_follow_v1/` 新增 `vision_uart.h`/`vision_uart.c`（使用 `UART4` / `PC11` / AF8 仅接收，300 ms 新鲜度超时），升级版本号为 `0.5-shadow` 接入纯影子模式（只收、校验并输出 `visOk/visFresh/visCurve`，完全不干预电机控制）。
+  交叉构建通过（text 6708、data 0、bss 80；BIN SHA-256 `cf7070a9b11c7f9566fcd387ada80e991140bff0f75fb4b1d3960320c52169ed`，ASCII 临时副本哈希一致）。STM32CubeProgrammer 2.24.0（SWD Under Reset、100 kHz）识别 STM32F446xx（ID `0x421`、电压 3.23 V），写入 `0x08000000` 并报告 `Download verified successfully`、复位完成。只读 `/dev/cu.usbmodem1303` 2 秒收到 22 行，含 `READY; press NUCLEO B1 to start` 及 `state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=0 visFresh=0 visCurve=0`，确认安全待机且视觉影子遥测已就绪。待相机端运行 `maix_vision_uart4_v2.py` 即可验证真机 UART4 接收；未提交或推送。
+
+- **2026-12-07 23:39** 用户询问如何在 macOS 放行本地网络权限以通过 SSH 连接 MaixCAM2。给出系统设置路径（系统设置 → 隐私与安全性 → 本地网络，开启 Antigravity / Ghostty 等应用权限，并确认代理/VPN 未拦截 `10.19.212.0/24`）及 Ghostty 端验证命令。本轮未修改系统设置、代码或硬件；仅追加本条日志，未提交或推送。
 
 ## 验证状态快照（截至 2026-12-03）
 
@@ -605,3 +610,153 @@
 - `firmware/line_sensor_i2c_test/` 随 b369b64 推送；构建成功，但对话结束时未烧录到 NUCLEO。
 - `AGENTS.md`、`Log.md`、`firmware/line_follow_v1/`、`对话导出/` 是本地未提交内容；上一轮新增规范、日志和固件均未推送。不要把它们和远端 `main` 状态混为一谈。
 - 详细台架证据见 调试记录/2026-11-21-台架联调里程碑.md；循线固件边界见 firmware/line_follow_v1/README.md。
+
+## 2026-12-07 23:42
+
+- 用户反馈：在 Ghostty 终端执行 `ping -c 2 10.19.212.1` 已通（0% 丢包，RTT 约 1.29–1.64 ms）。
+- 实测检查：在 Antigravity 工具终端中测试 `ping -c 2 -W 1000 10.19.212.1` 与 `ssh root@10.19.212.1` 仍报 `No route to host`，确认 macOS“本地网络”权限已放行 Ghostty，但尚未对 Antigravity 生效。
+- 决定与下一步：不绕过系统权限；向用户提供在 Ghostty 中直接执行的 `scp` + `ssh` 部署命令，将 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 传入 MaixCAM2 并运行，随后由本端直接读取 NUCLEO `/dev/cu.usbmodem1303` 验证 `v0.5-shadow` 接收 `visOk` / `visFresh` / `visCurve` 帧。
+- 待完成：在 MaixCAM2 启动 `maix_vision_uart4_v2.py` 并完成影子模式串口联调；实拍赛道图像与地面标定；网络恢复后重试 `git push origin main`。
+
+## 2026-12-07 23:43
+
+- 用户请求：尝试从 Antigravity 触发 macOS“本地网络”权限弹窗以便放行。
+- 实际操作与结果：通过 Python 向 `10.19.212.1:22` 发起 TCP 连接探测，返回 `OSError: [Errno 65] No route to host`（macOS 首次/未授权访问局域网时通常会直接返回该错误并弹出系统授权框，或需在系统设置中手动开启）。
+- 决定与下一步：请用户检查屏幕是否弹出本地网络授权框并点允许；若未弹窗，则在“系统设置 → 隐私与安全性 → 本地网络”中开启 Antigravity 后告知，再复测 `ssh root@10.19.212.1`。
+- 待完成：确认 Antigravity 本地网络权限或通过 Ghostty 部署 `maix_vision_uart4_v2.py`；验证 NUCLEO `v0.5-shadow` 接收视觉帧。
+
+## 2026-12-07 23:45
+
+- 用户反馈：上传 macOS“系统设置 → 隐私与安全性 → 本地网络”两张截图，确认列表中不存在 Antigravity 条目（Ghostty 已开启）。
+- 结论与建议：Antigravity 后台工具进程在 macOS 下未触发本地网络权限注册，不再继续折腾该权限；直接由用户在已放行的 Ghostty 终端执行 `scp` 与 `ssh` 将 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 部署到 MaixCAM2 并启动，本端通过 USB 串口 `/dev/cu.usbmodem1303` 直接验收 NUCLEO `v0.5-shadow` 接收状态。
+- 待完成：Ghostty 启动 MaixCAM2 视觉脚本；验证 NUCLEO `visOk`/`visFresh`/`visCurve`。
+
+## 2026-12-07 23:46
+
+- 用户请求：排查 Antigravity 无法访问 `10.19.212.1`、不弹出授权框且未出现在 macOS“本地网络”列表中的根本原因与解决办法。
+- 只读诊断证据：
+  - `route -n get 10.19.212.1` 正常指向 `en13`（`10.19.212.0/24`），排除路由问题。
+  - 进程链为 `/Applications/Antigravity.app/Contents/MacOS/Antigravity` → `language_server` → `zsh`。
+  - 检查 `/Applications/Antigravity.app/Contents/Info.plist`：`CFBundleIdentifier` 为 `com.google.antigravity`，但 **`NSLocalNetworkUsageDescription` 不存在**。
+- 根因与结论：macOS Sequoia 的 Local Network Privacy 要求应用在 `Info.plist` 中声明 `NSLocalNetworkUsageDescription`（且常需主 GUI 进程触发）；缺失该字段时，子进程访问局域网会被静默拦截为 `No route to host`，既不弹窗也不写入“本地网络”列表。不建议手动修改 `.app` 的 `Info.plist`（会破坏代码签名）。
+- 建议方案：向用户说明上述根因，提供“更新 Antigravity / 尝试 `tccutil reset`（不破签名）”及“局域网 SSH/SCP 走 Ghostty，USB 串口与代码/烧录由 Antigravity 执行”的稳妥分工。
+- 待完成：在 Ghostty 部署并启动 `maix_vision_uart4_v2.py`，随后由本端读取 `/dev/cu.usbmodem1303` 验证 NUCLEO `v0.5-shadow`。
+
+## 2026-12-07 23:48
+
+- 用户请求：再次尝试触发 Antigravity 本地网络权限弹窗。
+- 实测结果：通过 Python 向 `10.19.212.1:22` 发起 TCP 连接，仍返回 `OSError: [Errno 65] No route to host`（受限于 `Antigravity.app` 缺少 `NSLocalNetworkUsageDescription`）。
+- 决定与下一步：向用户确认当前是否弹框；若未弹框，建议直接用 Ghostty 部署 MaixCAM2 视觉脚本 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 以推进影子模式联调。
+- 待完成：部署并启动 MaixCAM2 `maix_vision_uart4_v2.py`；读取 NUCLEO `/dev/cu.usbmodem1303` 验收 `visOk`/`visFresh`/`visCurve`。
+
+## 2026-12-08 00:23
+
+- 用户反馈：已为 Antigravity 放行 macOS“本地网络”权限并验证 `nc -zv 10.19.212.1 22` 成功，指示继续推进视觉联调。
+- 实际操作与排查：
+  1. 通过 `~/.ssh/config` 别名 `ssh maixcam2` 免密连入 MaixCAM2（`maixcam2-9d05`，Linux 4.19.125 aarch64），确认 `/dev/ttyS4` 就绪。
+  2. 首次运行 `maix_vision_uart4_v2.py` 时因桌面 `launcher` 占用 VO 导致 `display.Display()` 报 `VO init failed`；随即在 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 增加 `--no-display` / `--duration` 及显示初始化失败自动降级无屏模式，重传后 MaixCAM2 6 秒稳定发送 75 帧（~12.5 Hz）。
+  3. 首轮联调发现 NUCLEO `visOk=0`，定位原因为 `firmware/line_follow_v1/main.c` 在 25 ms 周期等待时调用 `board_delay_ms()` 阻塞，未轮询 `UART4` 导致 115200 baud 接收溢出 `ORE`。将周期等待改为 `while (...) { vision_uart_poll(board_millis()); }` 持续排空 UART4。
+  4. 重新编译 `firmware/line_follow_v1`（`text=6716 B, bss=80 B`，SHA-256 `0a4a0070...6d93481`），在电机驱动板关闭状态下经 STM32CubeProgrammer 2.24.0 烧录至 NUCLEO `0x08000000` 并通过 `Download verified successfully`。
+- 联调验收结果（台架通信通过，未上电驱动电机）：
+  - MaixCAM2 端 `maix_vision_uart4_v2.py --no-display --duration 6` 持续发帧；
+  - 本端读取 NUCLEO `/dev/cu.usbmodem1303` 实测 `visOk` 由 `0` 递增至 `17 -> 18 -> 19`，`visFresh=1`，证明 MaixCAM2 UART4 → NUCLEO `PC11` 物理链路、12 字节二进制协议与 CRC16-CCITT 校验全链路打通。
+- 待完成：在实车安装姿态下用 MaixCAM2 抓拍直道/90°弯/U弯与障碍物图像并完成地面距离与车宽走廊标定；基于标定参数升级 `maix_vision_uart4_v2.py`（曲率前瞻+障碍检测）并进入 `line_follow_v1` `v0.6` 控速/绕障联调；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 00:25
+
+- 用户反馈：已将小车放置于赛道上（当前无障碍物）。
+- 实测抓拍：通过 `ssh maixcam2` 抓拍 320×240 实景图并拉回 `firmware/vision_uart_v2/calib/track_sample_1.jpg`，肉眼检视确认：
+  - 当前相机安装俯仰角视野优秀：画面底部（`y≈240`）为车前近处黑线，向上至 `y≈70` 清晰可见前方右急弯并延伸至右侧 `y≈40`，非常适合做弯道前瞻与路径预判。
+  - 发现两项成像干扰：一是画面存在明显高增益彩色噪点（可能与冷启动仅读 10 帧 ISP 未收敛或环境偏暗有关）；二是近处赛道白底存在局部青蓝色反光。
+- 算法优化结论：固定灰度阈值 `0..75` + `find_blobs` 在当前噪点与反光下容易误检；应改为在多条水平带状 ROI（如 `y=210, 175, 140, 105, 75`）内做**列均值投影 + 自适应局部阈值**（抗噪点与局部反光），并提取连续黑线中心链来计算 `curve_hint`。
+- 待完成：按实拍图升级 `maix_vision_uart4_v2.py` 的抗噪自适应前瞻算法并在同一赛道位置实测对比；随后放一个障碍物抓拍标定图并设计障碍检测；待视觉输出稳定后集成到 NUCLEO `v0.6`。
+
+## 2026-12-08 00:26
+
+- 用户反馈：已改善环境光线，要求重新抓拍。
+- 实测抓拍：读 25 帧待 ISP 收敛后抓拍 `firmware/vision_uart_v2/calib/track_sample_2.jpg`（320×240，38 KB），画面清晰锐利、噪点基本消除，并发现三项关键实车几何特征：
+  1. 右下角（约 `y=180..240, x=170..320`）存在深蓝色车体/部件遮挡，需在地面 ROI 中排除，避免误判为黑线或障碍物。
+  2. 顶部（`y < 45`）可见远处另一段赛道黑线与场外暗背景，远端扫描行需低于该区域。
+  3. 中间干净赛道区（`y=65..175`）视野极佳，从近处直道一直延伸至前方 `y≈70` 处的右急弯。
+- 算法标定决定：将前瞻扫描行定为 `y = 170, 145, 120, 95, 70`（全部落在干净赛道区），配合自适应局部阈值与从近到远连续性追踪，彻底规避车体遮挡与远处赛道串扰。
+- 待完成：更新 `maix_vision_uart4_v2.py` 并输出带标注调试图验收；抓拍带障碍物样本图并标定障碍距离；进入 `line_follow_v1` `v0.6` 控速/绕障联调。
+
+## 2026-12-08 00:31
+
+- 用户提问：当前是 Mac 直接连接 MaixCAM2，后续脱离 Mac、仅由 NUCLEO 连接 MaixCAM2 时，MaixCAM2 能否独立分析画面并配合做决策。
+- 解答要点：
+  - 可以完全脱离 Mac 独立运行：所有图像采集、弯道前瞻与障碍识别都在 MaixCAM2 板载 Linux + 算力上本地完成，Mac 仅用于开发期传代码、抓图调试与烧录。
+  - 实车部署方式：将调试好的视觉脚本配置为 MaixCAM2 开机自启（MaixApp 或 systemd 服务）；整车上电后 MaixCAM2 自动通过 UART4（`PC11`）持续向 NUCLEO 发送 12 字节结构化帧，NUCLEO 结合车底八路循线板完成控速、绕障与终点锁停。
+  - 供电切换提醒：脱离 Mac 的 Type-C 后，需由车载稳定 5V 电源给 MaixCAM2 供电并保持与 NUCLEO 共地。
+- 待完成：按用户节奏推进视觉算法升级、障碍物抓拍标定与 MaixCAM2 开机自启配置；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 00:34
+
+- 用户提问：单目避障如何判断障碍物能否通过以及需要绕行多少；是否适合在地面贴两条平行参照线来标定车身宽度，并在视觉画面叠加两条向前射线指示车身宽度。
+- 技术解答与方案确认：
+  - 肯定用户思路：单目视觉在平面赛道上，车身宽度对应的向前边界正是透视画面中的两条汇聚直线（倒梯形安全走廊），是可靠且可标定的工程方案。
+  - 标定方法：相机姿态固定后，在车前地面临时放置间距为“车身最宽处 + 左右各 2–3 cm 余量”的两条平行参照线（美纹纸或直尺即可，拍完即撤），并在 20/40/60 cm 处做距离标记；拍一张标定图拟合左右边界线 `x_left(y)`、`x_right(y)` 与行号-距离映射表，运行时在画面叠加走廊射线与距离线。
+  - 通过与绕行策略：以障碍物**底边**（接地点）是否侵入安全走廊且连续多帧确认作为触发条件；绕行分三段——视觉闭环偏出（至障碍物底边移出走廊外）→ 短时直行通过（保证车尾不擦碰）→ 反向回切直至车底八路循线板重新捕获黑线。
+- 待完成：按用户节奏进行车身宽度与距离标定拍图、障碍物样本采集与算法实现。
+
+## 2026-12-08 00:41
+
+- 用户提问：视觉模块如何辅助循迹，是否需要输出识别到的黑色赛道曲线信息（如点阵）。
+- 解答要点：
+  - MaixCAM2 内部确实先在多条前瞻扫描行提取黑线中心点串（点阵），但无需将原始点阵经串口发给 NUCLEO，而是在 MaixCAM2 本地浓缩为 `curve_hint`（`-100..+100` 曲率/方向）、`flags`（直道/急弯标志）与 `confidence`（`0..100` 置信度），通过现有 12 字节 UART4 协议下发。
+  - NUCLEO 侧三层辅助用法：优先做**弯道前瞻控速**（直道提速、入急弯前提前减速）；进阶可叠加小幅入弯前馈转向；并在车底循线板短时丢线时提供找线方向参考。
+  - 安全架构原则：车底八路循线板始终负责贴地实时主控，视觉作为前瞻领航员；视觉超时或低置信时自动无缝退回纯 `v0.4` 循线。
+- 待完成：按用户节奏推进视觉标定、算法升级与 `v0.6` 前瞻控速联调。
+
+## 2026-12-08 00:46
+
+- 用户确认：同意“MaixCAM2 本地点阵浓缩为 `curve_hint`/`flags`/`confidence` + 车底八路循线为主控、视觉为前瞻领航”的方案。
+- 实际改动：升级 `firmware/vision_uart_v2/maix_vision_uart4_v2.py`，实现基于 `track_sample_2.jpg` 黄金赛道区的 5 条前瞻扫描行（`y=170, 145, 120, 95, 70`）、逐行自适应灰度阈值、从近到远连续性追踪及 `--save-debug` 标注出图功能。
+- 双端台架实测：部署至 MaixCAM2 并运行 5 秒（此时小车已放回桌面），NUCLEO `/dev/cu.usbmodem1303` 实测 `visOk` 稳定递增至 `68`、`visFresh=1`；拉回 `firmware/vision_uart_v2/calib/vision_debug_1.jpg` 确认 5 条扫描线与顶部 OSD 叠加正常，面对非赛道画面时输出 `pts=1 curve=+0 conf=0 flg=0x00`，未产生虚假弯道误报。
+- 待完成：下次放回赛道并摆放车身宽度平行参照线（+20/40/60 cm 标记与障碍物）后，抓拍赛道标注图验收曲线追踪与安全走廊标定，随后进入 `line_follow_v1` `v0.6` 前瞻控速联调；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 00:50
+
+- 用户提示：直接用之前实拍的赛道原图 `track_sample_2.jpg` 离线验证前瞻算法效果。
+- 实测对比与调优：
+  1. 先用 5 行（`y=170, 145, 120, 95, 70`）离线跑 `track_sample_2.jpg`，生成 `firmware/vision_uart_v2/calib/track_sample_2_annotated.jpg`：5 个绿点精准落在黑线中心，但最高行 `y=70` 仅刚触及弯道拐点，导致 `curve=+0`（未提前报急弯）。
+  2. 将 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 扩展为 7 行（`y=170, 145, 120, 95, 70, 55, 45`）并同步至 MaixCAM2，离线复测生成 `firmware/vision_uart_v2/calib/track_sample_2_annotated_7row.jpg`：7 个点 `[(146,170), (141,145), (138,120), (138,95), (147,70), (187,55), (228,45)]` 沿弯心精准追踪至远端右侧，输出 `pts=7 curve=+74 conf=95 flg=0x05`（`LINE_VALID | SHARP_CURVE`），且完全避开右下角蓝色车体遮挡与顶部远景赛道串扰。
+- 待完成：按用户节奏进行车身安全走廊（平行线+距离标记）标定、障碍物样本采集，以及 `line_follow_v1` `v0.6` 前瞻控速集成；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 00:53
+
+- 用户要求：前瞻标记点从 7 行加密至至少 10 个点。
+- 实际改动：将 `firmware/vision_uart_v2/maix_vision_uart4_v2.py` 升级为 10 行前瞻扫描（`y=170, 152, 134, 116, 98, 82, 70, 60, 50, 42`，远端透视区加密），同步调整 `confidence` 归一化与 `STRAIGHT_AHEAD` 阈值（`len(points) >= 7`），并同步至 MaixCAM2。
+- 离线实测验收：在 `track_sample_2.jpg` 上生成 `firmware/vision_uart_v2/calib/track_sample_2_annotated_10row.jpg`，10/10 点全部精准落在黑线中心 `[(146,170), (142,152), (140,134), (138,116), (137,98), (138,82), (147,70), (172,60), (205,50), (235,42)]`，输出 `pts=10 curve=+80 conf=95 flg=0x05`（`LINE_VALID | SHARP_CURVE`），弯心过渡平滑且无遮挡/远景误检。
+- 待完成：按用户节奏推进车身安全走廊标定、障碍物样本采集及 `line_follow_v1` `v0.6` 控速/绕障联调；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 00:58
+
+- 用户指令：推进下一步（`v0.6` 视觉弯道前瞻控速）。
+- 实际改动：
+  1. 完整存档 `v0.5-shadow` 至 `firmware/line_follow_v0_5_shadow/`。
+  2. 升级 `firmware/line_follow_v1/` 至 `0.6-vision-speed`：
+     - `config.h` 新增视觉前瞻控速初值参数：`VISION_CONF_MIN=60`、直道提速 `VISION_STRAIGHT_BASE_DUTY_PERMILLE=620`、急弯提前减速 `VISION_SHARP_CURVE_BASE_DUTY_PERMILLE=400`、每周期斜坡限幅 `VISION_SPEED_SLEW_STEP_PERMILLE=20`（均标注为初值，待赛道实测标定）。
+     - `main.c` 新增 `compute_vision_base_duty()`，仅在 `STATE_FOLLOW` 且起步斜坡完成后生效；视觉帧超时（>300 ms）或置信度不足时自动平滑回落至 `500‰`（无缝退回纯 `v0.4`），串口遥测新增 `visBase=` 字段。
+- 构建与烧录验证（电机驱动板关闭）：
+  - 交叉编译通过（`text=6916 B, data=4 B, bss=80 B`，SHA-256 `96f06cd9...ee5ce178`）。
+  - 经 STM32CubeProgrammer 2.24.0 烧录至 NUCLEO `0x08000000`，通过 `Download verified successfully`。
+  - 读取 `/dev/cu.usbmodem1303` 确认待机状态正常：`state=READY ... visOk=0 visFresh=0 visCurve=0 visBase=500`。
+- 待完成：赛道实测 `v0.6-vision-speed` 弯道前瞻控速；车身安全走廊（平行线+20/40/60 cm 标记）标定与障碍物检测；MaixCAM2 开机自启配置；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 01:04
+
+- 用户要求：将直线居中循线基准速度提升至 `700‰`，并相应调整配套控制与视觉前瞻控速参数。
+- 实际改动（`firmware/line_follow_v1/config.h`，均为待赛道复测初值）：
+  - `MOTOR_BASE_DUTY_PERMILLE`: `500` → `700`；`MOTOR_START_RAMP_DURATION_MS`: `700` → `850 ms`。
+  - `VISION_STRAIGHT_BASE_DUTY_PERMILLE`: `620` → `820`；`VISION_SHARP_CURVE_BASE_DUTY_PERMILLE`: `400` → `520`；`VISION_SPEED_SLEW_STEP_PERMILLE`: `20` → `30`。
+  - `LINE_CONTROL_KP`: `450` → `560`；`LINE_CONTROL_KD`: `150` → `200`。
+  - `MOTOR_SHARP_OUTER_PERMILLE`: `600` → `720`；`MOTOR_SHARP_INNER_REVERSE_PERMILLE`: `-240` → `-300`（`MOTOR_MAX_DUTY_PERMILLE=950`、`MOTOR_MAX_REVERSE_PERMILLE=350` 保持不变）。
+- 构建与烧录验证（驱动板关闭）：交叉编译通过（`text=6924 B, data=4 B, bss=80 B`，SHA-256 `61970958...a6dc5d04`），STM32CubeProgrammer 2.24.0 烧录校验通过；串口待机实测 `state=READY ... visBase=700`。
+- 待完成：赛道实测 `700‰` 基准与视觉前瞻控速表现；车身安全走廊标定与障碍物检测；MaixCAM2 开机自启配置；网络恢复后重试 `git push origin main`。
+
+## 2026-12-08 01:16
+
+- 用户指令：提交并推送当前视觉模块与 `v0.6-vision-speed` 循线固件改动。
+- 实际操作：暂存 `Log.md`、`firmware/line_follow_v1/`（`build.sh`、`config.h`、`main.c`、`vision_uart.c/h`）、`firmware/line_follow_v0_4/`、`firmware/line_follow_v0_5_shadow/` 与 `firmware/vision_uart_v2/`（保留无关未提交文件不动），创建提交并推送至 `origin main`。
+- 待完成：赛道实测 `v0.6-vision-speed`（`700‰` 基准）表现；车身安全走廊标定与障碍物检测；MaixCAM2 开机自启配置。

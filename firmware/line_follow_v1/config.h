@@ -2,7 +2,7 @@
 #define LINE_FOLLOW_CONFIG_H
 
 /* 中文注释：此版本号随每个循线固件构建输出到串口启动信息。 */
-#define LINE_FOLLOW_VERSION "0.4"
+#define LINE_FOLLOW_VERSION "0.6-vision-speed"
 
 /* 中文注释：白底历史读数为 0xFF，因此第一版按黑线位为 0 解码。 */
 #define LINE_SENSOR_BLACK_ACTIVE_LOW 1U
@@ -43,24 +43,30 @@
 #define LINE_START_T_TIMEOUT_MS 15000U
 #define LINE_START_CLEAR_TIMEOUT_MS 5000U
 
-/* 中文注释：TIM2 10kHz 慢衰减（驱动<->刹车）PWM；基础占空比 500‰，配套参数按比例放大，待地面赛道复测。 */
+/* 中文注释：TIM2 10kHz 慢衰减（驱动<->刹车）PWM；基础占空比 700‰，配套参数按比例放大，待地面赛道复测。 */
 #define MOTOR_PWM_TIMER_ARR 1599U
 #define MOTOR_MAX_DUTY_PERMILLE 950U
-#define MOTOR_BASE_DUTY_PERMILLE 500U
+#define MOTOR_BASE_DUTY_PERMILLE 700U
 /* 中文注释：此前 +2.9% 为快衰减下的估计；慢衰减下先归零观察直行表现，后续按实测再微调。 */
 #define MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT 0U
-/* 中文注释：从 0 线性升到 500‰，用时 700ms；待地面起步复测。 */
-#define MOTOR_START_RAMP_DURATION_MS 700U
+/* 中文注释：从 0 线性升到 700‰，用时 850ms；待地面起步复测。 */
+#define MOTOR_START_RAMP_DURATION_MS 850U
 #define MOTOR_T_APPROACH_DUTY_PERMILLE 120U
-/* 中文注释：v0.2 500‰ 慢衰减 PD 初值（/10 后等效 Kp=45‰/格、Kd=15‰/格），配合大偏角降速；待赛道复测。 */
-#define LINE_CONTROL_KP 450
-#define LINE_CONTROL_KD 150
-/* 中文注释：大偏角弯道降速与极限反转参数；|err|>=7 或边缘找线时外轮 +600‰、内轮 -240‰ 慢衰减反转。 */
+/* 中文注释：700‰ 慢衰减 PD 初值（/10 后等效 Kp=56‰/格、Kd=20‰/格），配合大偏角降速；待赛道复测。 */
+#define LINE_CONTROL_KP 560
+#define LINE_CONTROL_KD 200
+/* 中文注释：大偏角弯道降速与极限反转参数；|err|>=7 或边缘找线时外轮 +720‰、内轮 -300‰ 慢衰减反转。 */
 #define LINE_CURVE_SLOW_ERR_THRESHOLD 5
 #define LINE_CURVE_SLOW_SCALE_PERCENT 70U
 #define LINE_SHARP_CURVE_ERR_THRESHOLD 7
-#define MOTOR_SHARP_OUTER_PERMILLE 600
-#define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-240)
+#define MOTOR_SHARP_OUTER_PERMILLE 720
+#define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-300)
 #define MOTOR_MAX_REVERSE_PERMILLE 350
+
+/* 中文注释：v0.6 视觉弯道前瞻控速参数（均为初始值，待赛道实测标定；超时/低置信自动回落 700‰）。 */
+#define VISION_CONF_MIN 60U
+#define VISION_STRAIGHT_BASE_DUTY_PERMILLE 820U
+#define VISION_SHARP_CURVE_BASE_DUTY_PERMILLE 520U
+#define VISION_SPEED_SLEW_STEP_PERMILLE 30U
 
 #endif
