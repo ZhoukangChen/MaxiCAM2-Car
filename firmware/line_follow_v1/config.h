@@ -26,18 +26,20 @@
 #define LINE_SENSOR_SUCCESS_SAMPLES_TO_READY 5U
 /* 中文注释：重校准后黑线变窄，直道短暂闪白容错放宽至 12 帧（300ms），避免误触发 FAULT_LINE。 */
 #define LINE_SENSOR_LOST_SAMPLES_TO_FAULT 12U
-/* 中文注释：从急弯边缘（|pos|>=4）丢线时，允许按原方向继续急转找线的最大帧数（28*25ms=700ms，初值待测）。 */
+/* 中文注释：从急弯边缘（|pos|>=4）或视觉急弯丢线时，允许强转找线的最大帧数（60*25ms=1500ms=1.5s）。 */
 #define LINE_EDGE_RECOVERY_MIN_ABS_POS 4
-#define LINE_EDGE_RECOVERY_MAX_SAMPLES 28U
+#define LINE_EDGE_RECOVERY_MAX_SAMPLES 60U
 /* 中文注释：v0.4 置信度分级阈值（0–100）；<40 判为噪点/丢线，40–69 中置信抑制微分，>=70 高置信正常控制。 */
 #define LINE_CONFIDENCE_MID_MIN 40U
 #define LINE_CONFIDENCE_HIGH_MIN 70U
 
 /* 中文注释：起点 T 仍用补偿后的黑态数识别；测试场普通线约4路、T约8路。 */
 #define LINE_START_T_MIN_BLACK_CHANNELS 6U
-/* 中文注释：终点判定：原始采样 >=6 路连续 2 帧刹车，>=7 路单帧立刻锁刹（不计 L2 补位）。 */
-#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 6U
-#define LINE_FINISH_T_INSTANT_RAW_BLACK_CHANNELS 7U
+/* 中文注释：终点判定：视觉近处看到终点 T 后 800ms 窗口内，车底八路压上 >=5 路黑即锁刹；无视觉时全 8 路连续 4 帧兜底。 */
+#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 8U
+#define LINE_FINISH_T_CONFIRM_SAMPLES 4U
+#define VISION_FINISH_T_ARM_WINDOW_MS 800U
+#define VISION_FINISH_T_SENSOR_MIN_RAW_BLACK 5U
 #define LINE_T_CONFIRM_SAMPLES 2U
 #define LINE_NORMAL_LINE_CONFIRM_SAMPLES 3U
 #define LINE_START_T_TIMEOUT_MS 15000U
@@ -63,10 +65,11 @@
 #define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-300)
 #define MOTOR_MAX_REVERSE_PERMILLE 350
 
-/* 中文注释：v0.6 视觉弯道前瞻控速参数（均为初始值，待赛道实测标定；超时/低置信自动回落 700‰）。 */
+/* 中文注释：v0.6 视觉弯道前瞻控速与急弯方向兜底参数（初值待赛道复测；超时/低置信自动回落 700‰）。 */
 #define VISION_CONF_MIN 60U
 #define VISION_STRAIGHT_BASE_DUTY_PERMILLE 820U
-#define VISION_SHARP_CURVE_BASE_DUTY_PERMILLE 520U
+#define VISION_SHARP_CURVE_BASE_DUTY_PERMILLE 460U
 #define VISION_SPEED_SLEW_STEP_PERMILLE 30U
+#define VISION_CURVE_ASSIST_MIN_ABS 30
 
 #endif

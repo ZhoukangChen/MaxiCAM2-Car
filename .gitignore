@@ -16,6 +16,10 @@
 /firmware/motor_deadzone_test/build/
 /firmware/motor_slow_decay_test/build/
 /figure/vision-debug/
+# 中文注释：最近一次下地实测帧与临时遥测仅保留在本地，不提交进仓库。
+/vision_run_frames/*.jpg
+/vision_run_frames/*.csv
+/vision_run_frames/*.log
 # 中文注释：本机全局助手规则和 NUCLEO Flash 备份不作为项目发布内容。
 /GEMINI.md
 # 中文注释：原始课程 PPT 含联系方式与银行账号；保留本机，不推到公开仓库。

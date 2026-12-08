@@ -128,6 +128,8 @@ static void update_led(RunState state, uint32_t now)
 }
 
 static uint16_t g_vision_base_duty = MOTOR_BASE_DUTY_PERMILLE;
+static uint8_t g_vis_finish_t_armed;
+static uint32_t g_vis_finish_t_seen_ms;
 
 static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *estimate,
                               int16_t left_duty, int16_t right_duty, uint32_t now)
@@ -160,8 +162,20 @@ static void log_sensor_sample(RunState state, uint8_t raw, const LineEstimate *e
     {
         uint8_t vis_fresh = 0U;
         const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+        const uint32_t vis_age_ms =
+            (vis->valid != 0U) ? (uint32_t)(now - vis->last_rx_ms) : 9999U;
         board_log_text(" visOk=");
         board_log_u32(vis->rx_ok_count);
+        board_log_text(" visErr=");
+        board_log_u32(vis->rx_crc_err_count);
+        board_log_text(" visSeq=");
+        board_log_u32(vis->seq);
+        board_log_text(" visFlags=0x");
+        board_log_hex8(vis->flags);
+        board_log_text(" visConf=");
+        board_log_u32(vis->confidence);
+        board_log_text(" visAge=");
+        board_log_u32(vis_age_ms);
         board_log_text(" visFresh=");
         board_log_u32(vis_fresh);
         board_log_text(" visCurve=");
@@ -337,6 +351,7 @@ int main(void)
             state = STATE_START_SEEK_T;
             g_state_started_ms = now;
             g_t_samples = 0U;
+            g_vis_finish_t_armed = 0U;
             g_normal_line_samples = 0U;
             g_line_lost_samples = 0U;
             g_previous_error_valid = 0U;
@@ -364,22 +379,40 @@ int main(void)
                                       LINE_NORMAL_LINE_CONFIRM_SAMPLES) != 0U) {
                 state = STATE_FOLLOW;
                 g_t_samples = 0U;
+                g_vis_finish_t_armed = 0U;
                 g_normal_line_samples = 0U;
                 g_line_lost_samples = 0U;
                 g_previous_error_valid = 0U;
                 board_log_text("START_T_CLEARED; finish detection armed\r\n");
             }
         } else if (state == STATE_FOLLOW) {
-            const uint8_t instant_finish = (uint8_t)(
-                estimate.raw_black_count >= LINE_FINISH_T_INSTANT_RAW_BLACK_CHANNELS);
-            if (instant_finish != 0U ||
-                update_counter(is_finish_t, &g_t_samples, LINE_T_CONFIRM_SAMPLES) != 0U) {
-                /* 中文注释：终点 T 确认（>=7 路单帧或 >=6 路连续两帧）后立即主动刹车并锁定。 */
+            uint8_t vis_fresh = 0U;
+            const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+            const uint8_t vis_finish_t = (uint8_t)(
+                vis_fresh != 0U && (vis->flags & VISION_FLAG_FINISH_T) != 0U);
+            if (vis_finish_t != 0U) {
+                g_vis_finish_t_armed = 1U;
+                g_vis_finish_t_seen_ms = now;
+            } else if (g_vis_finish_t_armed != 0U &&
+                       (uint32_t)(now - g_vis_finish_t_seen_ms) > VISION_FINISH_T_ARM_WINDOW_MS) {
+                g_vis_finish_t_armed = 0U;
+            }
+
+            const uint8_t vis_sensor_finish = (uint8_t)(
+                g_vis_finish_t_armed != 0U &&
+                estimate.raw_black_count >= VISION_FINISH_T_SENSOR_MIN_RAW_BLACK);
+            const uint8_t sensor_finish_confirmed = update_counter(
+                is_finish_t, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES);
+
+            if (vis_sensor_finish != 0U || sensor_finish_confirmed != 0U) {
+                /* 中文注释：视觉刚刚看到近处终点 T (800ms 内) 且车底八路紧接着压上 >=5 路黑，立即锁刹。 */
                 motor_brake_latched();
                 state = STATE_FINISHED;
-                board_log_text("FINISH_T; brake latched; run locked\r\n");
+                board_log_text(vis_sensor_finish != 0U
+                                   ? "FINISH_T(VISION+SENSOR); brake latched; run locked\r\n"
+                                   : "FINISH_T(SENSOR); brake latched; run locked\r\n");
             } else if (is_finish_t != 0U) {
-                /* 中文注释：第一帧 6 路原始黑先降速；下一帧确认后刹车。 */
+                /* 中文注释：无视觉预判时，车底全 8 路先降速观察，连续 4 帧再兜底锁刹。 */
                 left_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
                 right_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
                 motor_drive_signed(&left_duty, &right_duty);
@@ -395,13 +428,21 @@ int main(void)
                 (state == STATE_FOLLOW && estimate.confidence < LINE_CONFIDENCE_MID_MIN));
 
             if (low_confidence != 0U) {
+                uint8_t vis_fresh = 0U;
+                const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+                const uint8_t vis_curve_recovery = (uint8_t)(
+                    state == STATE_FOLLOW &&
+                    vis_fresh != 0U &&
+                    vis->confidence >= VISION_CONF_MIN &&
+                    (vis->curve_hint >= VISION_CURVE_ASSIST_MIN_ABS ||
+                     vis->curve_hint <= -VISION_CURVE_ASSIST_MIN_ABS));
                 const int16_t abs_last =
                     (g_last_valid_pos < 0) ? (int16_t)(-g_last_valid_pos) : g_last_valid_pos;
                 const uint8_t edge_recovery =
                     (uint8_t)(state == STATE_FOLLOW &&
                               g_has_valid_pos != 0U &&
                               abs_last >= LINE_EDGE_RECOVERY_MIN_ABS_POS);
-                const uint8_t lost_limit = edge_recovery != 0U
+                const uint8_t lost_limit = (vis_curve_recovery != 0U || edge_recovery != 0U)
                     ? LINE_EDGE_RECOVERY_MAX_SAMPLES
                     : LINE_SENSOR_LOST_SAMPLES_TO_FAULT;
 
@@ -411,9 +452,14 @@ int main(void)
                 if (g_line_lost_samples >= lost_limit) {
                     enter_fault(&state, STATE_FAULT_LINE);
                 } else if (edge_recovery != 0U) {
-                    /* 中文注释：低置信/丢线时保持最后高/中置信方向继续强转找线，不篡改 g_last_valid_pos。 */
+                    /* 中文注释：脚下刚从左/右边缘滑出时优先顺着滑出方向找回脚下的线，避免被远方下一弯带偏。 */
                     LineEstimate recovery_est = estimate;
                     recovery_est.position = (g_last_valid_pos > 0) ? 7 : -7;
+                    apply_line_control(state, &recovery_est, now, &left_duty, &right_duty);
+                } else if (vis_curve_recovery != 0U) {
+                    /* 中文注释：车底在中间丢线或跳变无方向时，由高置信视觉急弯方向强转过弯，防止直冲出弯。 */
+                    LineEstimate recovery_est = estimate;
+                    recovery_est.position = (vis->curve_hint > 0) ? 7 : -7;
                     apply_line_control(state, &recovery_est, now, &left_duty, &right_duty);
                 } else if (state == STATE_FOLLOW) {
                     /* 中文注释：直道短暂闪白期间保持稳健直行惯性滑过，超时 300ms 仍无线再停机。 */

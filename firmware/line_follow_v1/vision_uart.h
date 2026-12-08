@@ -7,6 +7,7 @@
 #define VISION_FLAG_OBS_VALID      (1U << 1)
 #define VISION_FLAG_SHARP_CURVE    (1U << 2)
 #define VISION_FLAG_STRAIGHT_AHEAD (1U << 3)
+#define VISION_FLAG_FINISH_T       (1U << 4)
 
 typedef struct {
     uint8_t valid;
