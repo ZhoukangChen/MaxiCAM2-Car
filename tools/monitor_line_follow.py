@@ -271,6 +271,11 @@ def main() -> int:
         help="本次实测遥测与视觉帧保存目录，默认 vision_run_frames",
     )
     parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="实时逐行刷屏打印每一帧（默认静默后台记录，按 Ctrl+C 后统一输出汇总）",
+    )
+    parser.add_argument(
         "--no-sync-frames",
         action="store_true",
         help="退出监控时跳过从 MaixCAM2 同步最新实测帧（默认自动同步并替换旧帧）",
@@ -361,7 +366,15 @@ def main() -> int:
                     last_vis_err = parsed["vis_err"]
 
                 formatted = format_frame_line(parsed)
-                print(formatted, flush=True)
+                if args.verbose:
+                    print(formatted, flush=True)
+                else:
+                    sys.stdout.write(
+                        f"\r记录中: {total_frames:4d} 帧 | {parsed['state']:<13} | "
+                        f"VIS:{parsed['vis_mode']:<4} curve={parsed['vis_curve'] if parsed['vis_curve'] is not None else 0:+4d} "
+                        f"age={parsed['vis_age'] if parsed['vis_age'] is not None else 0:3d}ms   "
+                    )
+                    sys.stdout.flush()
                 raw_f.write(formatted + "\n")
                 writer.writerow(
                     [

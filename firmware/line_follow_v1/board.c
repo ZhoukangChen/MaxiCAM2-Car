@@ -1,4 +1,5 @@
 #include "board.h"
+#include "vision_uart.h"
 
 #include <stdint.h>
 
@@ -130,6 +131,8 @@ void board_led_set(uint8_t on)
 static void uart2_write_byte(uint8_t value)
 {
     while ((USART2_SR & USART_SR_TXE) == 0U) {
+        /* 中文注释：等待串口2发送空闲期间顺手排空 UART4，避免打印日志的 ~13ms 内视觉帧 ORE 溢出。 */
+        vision_uart_poll(g_milliseconds);
     }
     USART2_DR = value;
 }

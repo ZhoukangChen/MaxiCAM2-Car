@@ -2,7 +2,7 @@
 #define LINE_FOLLOW_CONFIG_H
 
 /* 中文注释：此版本号随每个循线固件构建输出到串口启动信息。 */
-#define LINE_FOLLOW_VERSION "0.6-vision-speed"
+#define LINE_FOLLOW_VERSION "1.1-high-speed"
 
 /* 中文注释：白底历史读数为 0xFF，因此第一版按黑线位为 0 解码。 */
 #define LINE_SENSOR_BLACK_ACTIVE_LOW 1U
@@ -45,31 +45,48 @@
 #define LINE_START_T_TIMEOUT_MS 15000U
 #define LINE_START_CLEAR_TIMEOUT_MS 5000U
 
-/* 中文注释：TIM2 10kHz 慢衰减（驱动<->刹车）PWM；基础占空比 700‰，配套参数按比例放大，待地面赛道复测。 */
+/* 中文注释：TIM2 10kHz 慢衰减（驱动<->刹车）PWM；v1.1 高速版直线基准 1000‰，仅过弯降速，待地面赛道复测。 */
 #define MOTOR_PWM_TIMER_ARR 1599U
-#define MOTOR_MAX_DUTY_PERMILLE 950U
-#define MOTOR_BASE_DUTY_PERMILLE 700U
+#define MOTOR_MAX_DUTY_PERMILLE 1000U
+#define MOTOR_BASE_DUTY_PERMILLE 1000U
 /* 中文注释：此前 +2.9% 为快衰减下的估计；慢衰减下先归零观察直行表现，后续按实测再微调。 */
 #define MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT 0U
-/* 中文注释：从 0 线性升到 700‰，用时 850ms；待地面起步复测。 */
-#define MOTOR_START_RAMP_DURATION_MS 850U
+/* 中文注释：从 0 线性升到 1000‰，用时 900ms 防止高速起步打滑；待地面起步复测。 */
+#define MOTOR_START_RAMP_DURATION_MS 900U
 #define MOTOR_T_APPROACH_DUTY_PERMILLE 120U
-/* 中文注释：700‰ 慢衰减 PD 初值（/10 后等效 Kp=56‰/格、Kd=20‰/格），配合大偏角降速；待赛道复测。 */
-#define LINE_CONTROL_KP 560
-#define LINE_CONTROL_KD 200
-/* 中文注释：大偏角弯道降速与极限反转参数；|err|>=7 或边缘找线时外轮 +720‰、内轮 -300‰ 慢衰减反转。 */
-#define LINE_CURVE_SLOW_ERR_THRESHOLD 5
-#define LINE_CURVE_SLOW_SCALE_PERCENT 70U
+/* 中文注释：1000‰ 高速版 PD 初值（/10 后等效 Kp=52‰/格、Kd=28‰/格），加大阻尼防高速画龙；待赛道复测。 */
+#define LINE_CONTROL_KP 520
+#define LINE_CONTROL_KD 280
+/* 中文注释：直道 err=0 保持 1000‰；过弯按 |err| 线性降速（3%/格），极限 90° 弯外轮 +750‰、内轮反转 -200‰。 */
+#define LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR 3U
+#define MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE 120
 #define LINE_SHARP_CURVE_ERR_THRESHOLD 7
-#define MOTOR_SHARP_OUTER_PERMILLE 720
-#define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-300)
+#define MOTOR_SHARP_OUTER_PERMILLE 750
+#define MOTOR_SHARP_INNER_REVERSE_PERMILLE (-200)
 #define MOTOR_MAX_REVERSE_PERMILLE 350
 
-/* 中文注释：v0.6 视觉弯道前瞻控速与急弯方向兜底参数（初值待赛道复测；超时/低置信自动回落 700‰）。 */
+/* 中文注释：v1.1 高速版视觉弯道前瞻控速参数（直道 1000‰，急弯提前压至 600‰，斜坡 50‰/25ms 快速入弯减速；初值待赛道复测）。 */
 #define VISION_CONF_MIN 60U
-#define VISION_STRAIGHT_BASE_DUTY_PERMILLE 820U
-#define VISION_SHARP_CURVE_BASE_DUTY_PERMILLE 460U
-#define VISION_SPEED_SLEW_STEP_PERMILLE 30U
+#define VISION_STRAIGHT_BASE_DUTY_PERMILLE 1000U
+#define VISION_SHARP_CURVE_BASE_DUTY_PERMILLE 600U
+#define VISION_SPEED_SLEW_STEP_PERMILLE 50U
 #define VISION_CURVE_ASSIST_MIN_ABS 30
+
+/* 中文注释：v0.7 安全走廊三段式绕障参数（均为待赛道实测初值；VISION_AVOIDANCE_ENABLE=0 可一键退回纯循线）。 */
+#define VISION_AVOIDANCE_ENABLE 1U
+#define VISION_OBS_TRIGGER_DIST_CM 35U
+#define VISION_OBS_CONFIRM_SAMPLES 3U
+#define AVOID_TURN_OUT_MIN_MS 180U
+#define AVOID_TURN_OUT_MAX_MS 420U
+#define AVOID_PASS_MS 550U
+#define AVOID_REJOIN_MAX_MS 1200U
+#define AVOID_OUTER_DUTY_PERMILLE 560
+#define AVOID_INNER_DUTY_PERMILLE 120
+#define AVOID_PASS_DUTY_PERMILLE 480
+
+/* 中文注释：v0.7 比赛脱线慢速直退自救参数（原路退回黑线不盲目转向，防止调头跑反；初值待实测）。 */
+#define COMPETITION_REVERSE_RECOVERY_ENABLE 1U
+#define REVERSE_RECOVERY_DUTY_PERMILLE (-320)
+#define REVERSE_RECOVERY_MAX_MS 1500U
 
 #endif

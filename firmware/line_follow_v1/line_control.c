@@ -214,17 +214,27 @@ void line_control_duty(int16_t error, int16_t previous_error,
         return;
     }
 
-    uint16_t effective_base = base_permille;
-    if (abs_error >= LINE_CURVE_SLOW_ERR_THRESHOLD) {
-        effective_base = (uint16_t)(((uint32_t)base_permille *
-                                     LINE_CURVE_SLOW_SCALE_PERCENT) / 100U);
-    }
+    /* 中文注释：按 |err| 平滑线性微降基础速度（每格降 4%），消除 |err|==5 处的阶跃顿挫。 */
+    const uint32_t scale_pct = 100U - ((uint32_t)abs_error * LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR);
+    const uint16_t effective_base = (uint16_t)(((uint32_t)base_permille * scale_pct) / 100U);
 
     const int32_t proportional = (int32_t)LINE_CONTROL_KP * error;
     const int32_t derivative =
         (int32_t)LINE_CONTROL_KD * ((int32_t)error - previous_error);
     const int32_t correction = (proportional + derivative) / 10;
 
-    *left_permille = clamp_signed_duty((int32_t)effective_base + correction);
-    *right_permille = clamp_signed_duty((int32_t)effective_base - correction);
+    int32_t left_cmd = (int32_t)effective_base + correction;
+    int32_t right_cmd = (int32_t)effective_base - correction;
+    if (base_permille > (uint16_t)MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE) {
+        /* 中文注释：小弯/中弯(|err|<=6)保持内轮正向滚动，画丝滑圆弧而非单轮锁死折弯。 */
+        if (left_cmd < (int32_t)MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE) {
+            left_cmd = (int32_t)MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE;
+        }
+        if (right_cmd < (int32_t)MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE) {
+            right_cmd = (int32_t)MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE;
+        }
+    }
+
+    *left_permille = clamp_signed_duty(left_cmd);
+    *right_permille = clamp_signed_duty(right_cmd);
 }

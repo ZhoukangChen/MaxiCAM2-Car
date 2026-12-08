@@ -145,11 +145,15 @@ void vision_uart_poll(uint32_t now_ms)
 
 const VisionTelemetry *vision_uart_get_state(uint32_t now_ms, uint8_t *is_fresh)
 {
-    if (g_telemetry.valid != 0U &&
-        (uint32_t)(now_ms - g_telemetry.last_rx_ms) <= VISION_FRESH_TIMEOUT_MS) {
-        *is_fresh = 1U;
-    } else {
-        *is_fresh = 0U;
+    /* 中文注释：串口打印期间也会轮询 UART4，可能出现 last_rx_ms 略大于主循环快照 now_ms，按 0ms 龄处理防止无符号下溢。 */
+    if (g_telemetry.valid != 0U) {
+        const int32_t diff_ms = (int32_t)(now_ms - g_telemetry.last_rx_ms);
+        const uint32_t age_ms = (diff_ms <= 0) ? 0U : (uint32_t)diff_ms;
+        if (age_ms <= VISION_FRESH_TIMEOUT_MS) {
+            *is_fresh = 1U;
+            return &g_telemetry;
+        }
     }
+    *is_fresh = 0U;
     return &g_telemetry;
 }

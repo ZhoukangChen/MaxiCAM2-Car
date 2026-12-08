@@ -26,17 +26,18 @@ FLAG_SHARP_CURVE = 1 << 2
 FLAG_STRAIGHT_AHEAD = 1 << 3
 FLAG_FINISH_T = 1 << 4
 
-# 中文注释：2026-12-08 实拍标定图 grid_calib_raw.jpg 拟合的车身安全走廊与距离映射（320x240）。
-CORRIDOR_LEFT_SLOPE = -0.4435
-CORRIDOR_LEFT_INTERCEPT = 138.43
-CORRIDOR_RIGHT_SLOPE = 0.4825
-CORRIDOR_RIGHT_INTERCEPT = 201.16
-# 中文注释：实测 (dist_cm, y_px) 锚点，从近到远 10/20/30/40 cm。
+# 中文注释：2026-12-08 调低俯角后实拍标定图 grid_calib_low_raw.jpg 拟合的安全走廊与距离映射（320x240）。
+CORRIDOR_LEFT_SLOPE = -0.3279
+CORRIDOR_LEFT_INTERCEPT = 101.07
+CORRIDOR_RIGHT_SLOPE = 0.2955
+CORRIDOR_RIGHT_INTERCEPT = 248.61
+# 中文注释：实测 (dist_cm, y_px) 锚点，从近到远 5/10/20/30/40 cm。
 DIST_CALIB_TABLE = (
-    (10, 200.5),
-    (20, 121.0),
-    (30, 81.0),
-    (40, 54.5),
+    (5, 231.5),
+    (10, 167.0),
+    (20, 86.0),
+    (30, 44.5),
+    (40, 16.5),
 )
 
 
@@ -117,6 +118,120 @@ def prepare_record_dir(record_dir: str) -> Path:
     return target
 
 
+class VisionTemporalFilter:
+    """空间 Z 字折返 + 跨帧时间连续性双重置信度滤波器。"""
+
+    def __init__(self, zigzag_thresh: int = 45, jump_thresh: int = 45, confirm_frames: int = 3):
+        self.zigzag_thresh = zigzag_thresh
+        self.jump_thresh = jump_thresh
+        self.confirm_frames = confirm_frames
+        self.has_prev = False
+        self.prev_curve = 0
+        self.prev_x0 = 160
+        self.jump_streak = 0
+
+    def filter(self, points: list[tuple[int, int]], curve_hint: int, base_conf: int) -> tuple[int, int, bool]:
+        """返回 (adjusted_conf, zigzag_count, temporal_jump_flagged)。"""
+        if len(points) < 2 or base_conf <= 0:
+            self.jump_streak = 0
+            return 0, 0, False
+
+        # 中文注释：1) 单帧空间自检：检测相邻两段斜率剧烈反向折返（如 #46 的 Z 字跳线）。
+        zigzag_count = 0
+        if len(points) >= 3:
+            dxs = [points[i + 1][0] - points[i][0] for i in range(len(points) - 1)]
+            for i in range(len(dxs) - 1):
+                if abs(dxs[i + 1] - dxs[i]) > self.zigzag_thresh and (dxs[i] * dxs[i + 1] < 0):
+                    zigzag_count += 1
+
+        conf = max(0, base_conf - zigzag_count * 25)
+        x0 = points[0][0]
+        temporal_jump = False
+
+        # 中文注释：2) 跨帧时序对比：33ms 内曲率或近端中心剧烈跳变先扣分；连续 3 帧稳定在新值再接受。
+        if self.has_prev:
+            if abs(curve_hint - self.prev_curve) > self.jump_thresh or abs(x0 - self.prev_x0) > self.jump_thresh:
+                self.jump_streak += 1
+                if self.jump_streak < self.confirm_frames:
+                    temporal_jump = True
+                    conf = max(0, conf - 35)
+                else:
+                    self.prev_curve = curve_hint
+                    self.prev_x0 = x0
+                    self.jump_streak = 0
+            else:
+                self.jump_streak = 0
+                if conf >= 60:
+                    self.prev_curve = curve_hint
+                    self.prev_x0 = x0
+        elif conf >= 60:
+            self.has_prev = True
+            self.prev_curve = curve_hint
+            self.prev_x0 = x0
+
+        return conf, zigzag_count, temporal_jump
+
+
+def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]:
+    """基于已标定车宽安全走廊的零训练通用障碍物检测。
+
+    只报告真正侵入车身安全走廊 [x_left(y_bot), x_right(y_bot)] 的障碍物，
+    摆在走廊外无关位置的物体会被自动忽略。
+    返回: (found, obs_offset, obs_dist_cm, obs_width_pct)
+    """
+    from maix import image
+
+    # 中文注释：在有效前景区 y=45..225 搜索高饱和度彩色立体块（收紧阈值，过滤车体冷蓝色地面阴影）。
+    obs_roi = [0, 45, 320, 180]
+    color_thresholds = [
+        (15, 82, 26, 127, -128, 127),   # 偏红/橙/粉障碍物
+        (15, 82, -128, -26, -128, 127), # 偏绿障碍物
+        (15, 82, -128, 127, 26, 127),   # 偏黄/棕/纸箱障碍物
+        (15, 78, -128, 127, -128, -32), # 深蓝/紫障碍物（避开淡蓝阴影）
+    ]
+    blobs = img.find_blobs(
+        color_thresholds,
+        roi=obs_roi,
+        pixels_threshold=320,
+        area_threshold=350,
+        merge=True,
+    )
+
+    best = None
+    best_y_bot = -1
+    for b in blobs:
+        if b.w() < 24 or b.h() < 22:
+            continue
+        y_bot = b.y() + b.h()
+        xl, xr = corridor_bounds(y_bot)
+        corridor_w = max(1, xr - xl)
+        # 中文注释：严格按校准后的车身安全走廊判断底边重叠；不重叠则视为无关位置直接忽略。
+        overlap = min(b.x() + b.w(), xr) - max(b.x(), xl)
+        if overlap <= 8:
+            continue
+        if y_bot > best_y_bot:
+            best_y_bot = y_bot
+            dist_cm = y_to_dist_cm(y_bot)
+            width_pct = min(100, int((overlap * 100) / corridor_w))
+            corridor_cx = (xl + xr) * 0.5
+            offset = max(-100, min(100, int(((b.cx() - corridor_cx) * 100.0) / max(1.0, corridor_w * 0.5))))
+            best = (b, offset, dist_cm, width_pct)
+
+    if best is None:
+        return False, 0, 255, 0
+
+    b, offset, dist_cm, width_pct = best
+    if need_draw:
+        img.draw_rect(b.x(), b.y(), b.w(), b.h(), image.Color.from_rgb(255, 0, 0), thickness=2)
+        img.draw_string(
+            b.x(),
+            max(16, b.y() - 12),
+            f"OBS {dist_cm}cm {offset:+d}",
+            image.Color.from_rgb(255, 60, 60),
+        )
+    return True, offset, dist_cm, width_pct
+
+
 def run_on_maixcam2(
     uart_dev: str = "/dev/ttyS4",
     baud: int = 115200,
@@ -150,14 +265,15 @@ def run_on_maixcam2(
         )
         print(f"[INFO] recording cleared and started: {rec_path}", flush=True)
 
-    # 中文注释：12 条全视野前瞻行（由近到远，远端透视区加密），覆盖从车头近处 y=220 至远端弯心 y=42；
-    # 仅避开顶部远景赛道串扰 (y<40)，底部不再假设存在车体遮挡。
-    scan_rows = (220, 198, 176, 156, 136, 118, 100, 84, 70, 58, 48, 42)
-    # 中文注释：裁剪有效赛道区 (y=38..225) 转灰度，覆盖全部 12 行扫描区并兼顾高帧率。
-    crop_y = 38
-    crop_h = 188
+    # 中文注释：适配调低俯角后的 12 条前瞻行（覆盖车前 5–40 cm 全程，远端透视区加密）。
+    scan_rows = (220, 198, 176, 154, 132, 112, 92, 74, 58, 44, 32, 22)
+    # 中文注释：裁剪有效赛道区 (y=16..227) 转灰度，覆盖全部 12 行扫描区。
+    crop_y = 16
+    crop_h = 212
     seq = 0
     frame_idx = 0
+    obs_confirm_cnt = 0
+    temporal_filter = VisionTemporalFilter()
     debug_saved = False
     t_start = time.monotonic()
     t_fps = t_start
@@ -212,9 +328,6 @@ def run_on_maixcam2(
                     if need_draw:
                         img.draw_circle(cx, y, 3, image.Color.from_rgb(0, 255, 0), thickness=2)
 
-                if need_draw:
-                    img.draw_line(0, y, 319, y, image.Color.from_rgb(60, 60, 60), thickness=1)
-
             flags = 0
             curve_hint = 0
             confidence = 0
@@ -223,7 +336,8 @@ def run_on_maixcam2(
                 # 中文注释：远端黑线中心减近端中心，正值表示前方赛道向右弯，负值向左弯。
                 delta = points[-1][0] - points[0][0]
                 curve_hint = max(-100, min(100, int((delta * 100) / 110)))
-                confidence = min(95, 23 + len(points) * 6)
+                base_conf = min(95, 23 + len(points) * 6)
+                confidence, _zigzags, _tjump = temporal_filter.filter(points, curve_hint, base_conf)
                 if abs(curve_hint) >= 30:
                     flags |= FLAG_SHARP_CURVE
                 elif abs(curve_hint) <= 10 and len(points) >= 8:
@@ -258,13 +372,24 @@ def run_on_maixcam2(
             if has_near_bar and mid_far_points == 0:
                 flags |= FLAG_FINISH_T
 
+            # 中文注释：仅当安全走廊内连续 3 帧检测到障碍物才置位 FLAG_OBS_VALID，防单帧误报。
+            obs_found, obs_offset, obs_dist_cm, obs_width_pct = detect_corridor_obstacle(img, need_draw)
+            if obs_found:
+                obs_confirm_cnt = min(10, obs_confirm_cnt + 1)
+            else:
+                obs_confirm_cnt = 0
+            if obs_confirm_cnt >= 3:
+                flags |= FLAG_OBS_VALID
+            else:
+                obs_offset, obs_dist_cm, obs_width_pct = 0, 255, 0
+
             frame = pack_vision_frame(
                 seq=seq,
                 flags=flags,
                 curve_hint=curve_hint,
-                obs_offset=0,
-                obs_dist_cm=255,
-                obs_width_pct=0,
+                obs_offset=obs_offset,
+                obs_dist_cm=obs_dist_cm,
+                obs_width_pct=obs_width_pct,
                 confidence=confidence,
             )
             serial_port.write(frame)
@@ -282,14 +407,15 @@ def run_on_maixcam2(
                 fps_frames = 0
 
             if need_draw:
-                # 中文注释：叠加车身安全走廊射线（绿色）与 10/20/30/40 cm 标定横线（暗黄）。
-                xl_top, xr_top = corridor_bounds(40)
+                # 中文注释：加粗叠加车身安全走廊射线（亮绿）与 5/10/20/30/40 cm 标定横线（亮黄），方便回看。
+                xl_top, xr_top = corridor_bounds(12)
                 xl_bot, xr_bot = corridor_bounds(239)
-                img.draw_line(xl_top, 40, xl_bot, 239, image.Color.from_rgb(0, 180, 0), thickness=1)
-                img.draw_line(xr_top, 40, xr_bot, 239, image.Color.from_rgb(0, 180, 0), thickness=1)
-                for _cm, cy in DIST_CALIB_TABLE:
+                img.draw_line(xl_top, 12, xl_bot, 239, image.Color.from_rgb(0, 255, 0), thickness=2)
+                img.draw_line(xr_top, 12, xr_bot, 239, image.Color.from_rgb(0, 255, 0), thickness=2)
+                for cm, cy in DIST_CALIB_TABLE:
                     cxl, cxr = corridor_bounds(cy)
-                    img.draw_line(cxl, int(cy), cxr, int(cy), image.Color.from_rgb(180, 180, 0), thickness=1)
+                    img.draw_line(cxl, int(cy), cxr, int(cy), image.Color.from_rgb(255, 255, 0), thickness=2)
+                    img.draw_string(min(295, cxr + 3), max(2, int(cy) - 6), f"{cm}", image.Color.from_rgb(255, 255, 0))
                 for idx in range(len(points) - 1):
                     img.draw_line(
                         points[idx][0],
