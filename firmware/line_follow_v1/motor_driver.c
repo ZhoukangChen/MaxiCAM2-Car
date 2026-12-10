@@ -126,12 +126,13 @@ void motor_drive_signed(int16_t *left_permille, int16_t *right_permille)
     int16_t left = clamp_motor_input(*left_permille);
     int16_t right = clamp_motor_input(*right_permille);
 
-    if (MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT > 0U && right > 0) {
-        int32_t scaled = ((int32_t)right *
-                          (int32_t)(1000U + MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT) +
-                          500) / 1000;
+    if (MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT != 0 && right != 0) {
+        const int32_t factor = 1000 + (int32_t)MOTOR_RIGHT_COMPENSATION_TENTHS_PERCENT;
+        int32_t scaled = ((int32_t)right * factor + ((right > 0) ? 500 : -500)) / 1000;
         if (scaled > (int32_t)MOTOR_MAX_DUTY_PERMILLE) {
             scaled = (int32_t)MOTOR_MAX_DUTY_PERMILLE;
+        } else if (scaled < -(int32_t)MOTOR_MAX_REVERSE_PERMILLE) {
+            scaled = -(int32_t)MOTOR_MAX_REVERSE_PERMILLE;
         }
         right = (int16_t)scaled;
     }
@@ -198,6 +199,15 @@ void motor_coast(void)
     TIM3_CCR2 = 0U;
     gpio_set_output_modes();
     GPIOB_BSRR = MOTOR_INPUT_MASK << 16;
+}
+
+void motor_brake_hold(void)
+{
+    /* 中文注释：AT8236 双高硬急刹，但不关闭 TIM2/TIM3 计数器，刹停后可无缝恢复 PWM 转向。 */
+    TIM2_CCER = 0U;
+    TIM3_CCER = 0U;
+    GPIOB_BSRR = MOTOR_INPUT_MASK;
+    gpio_set_output_modes();
 }
 
 void motor_brake_latched(void)

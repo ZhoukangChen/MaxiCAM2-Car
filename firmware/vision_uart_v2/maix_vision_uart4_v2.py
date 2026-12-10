@@ -181,8 +181,8 @@ def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]
     """
     from maix import image
 
-    # 中文注释：在有效前景区 y=45..225 搜索高饱和度彩色立体块（收紧阈值，过滤车体冷蓝色地面阴影）。
-    obs_roi = [0, 45, 320, 180]
+    # 中文注释：在低俯角标定全前景区 y=15..230（5–40 cm）搜索高饱和度彩色立体块（过滤淡蓝地面阴影）。
+    obs_roi = [0, 15, 320, 215]
     color_thresholds = [
         (15, 82, 26, 127, -128, 127),   # 偏红/橙/粉障碍物
         (15, 82, -128, -26, -128, 127), # 偏绿障碍物

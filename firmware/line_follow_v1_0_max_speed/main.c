@@ -402,8 +402,10 @@ int main(void)
         } else if (state == STATE_FOLLOW) {
             uint8_t vis_fresh = 0U;
             const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+            /* 中文注释：视觉报 FINISH_T 不受 line conf 约束；800ms 内车底压上 >=6 路黑立即锁刹，或全 8 路连续 2 帧（50ms）兜底锁刹。 */
             const uint8_t vis_finish_t = (uint8_t)(
-                vis_fresh != 0U && (vis->flags & VISION_FLAG_FINISH_T) != 0U);
+                vis_fresh != 0U &&
+                (vis->flags & VISION_FLAG_FINISH_T) != 0U);
             if (vis_finish_t != 0U) {
                 g_vis_finish_t_armed = 1U;
                 g_vis_finish_t_seen_ms = now;
@@ -419,7 +421,7 @@ int main(void)
                 is_finish_t, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES);
 
             if (vis_sensor_finish != 0U || sensor_finish_confirmed != 0U) {
-                /* 中文注释：视觉刚刚看到近处终点 T (800ms 内) 且车底八路紧接着压上 >=5 路黑，立即锁刹。 */
+                /* 中文注释：视觉看到 T + 车底 >=6 路黑，或车底全 8 路连续 2 帧，立即锁刹。 */
                 motor_brake_latched();
                 state = STATE_FINISHED;
                 board_log_text(vis_sensor_finish != 0U

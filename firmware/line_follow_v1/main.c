@@ -16,6 +16,7 @@ typedef enum {
     STATE_FOLLOW,
     STATE_AVOID_TURN_OUT,
     STATE_AVOID_PASS,
+    STATE_AVOID_ALIGN,
     STATE_AVOID_REJOIN,
     STATE_RECOVER_REVERSE,
     STATE_FINISHED,
@@ -39,6 +40,7 @@ static int16_t g_previous_error;
 static int16_t g_last_valid_pos;
 static uint32_t g_start_ramp_started_ms;
 static uint32_t g_state_started_ms;
+static uint32_t g_last_avoid_done_ms;
 static uint32_t g_last_log_ms;
 static uint32_t g_last_led_ms;
 static uint8_t g_led_state;
@@ -54,6 +56,7 @@ static const char *state_name(RunState state)
     case STATE_FOLLOW: return "FOLLOW";
     case STATE_AVOID_TURN_OUT: return "AVOID_OUT";
     case STATE_AVOID_PASS: return "AVOID_PASS";
+    case STATE_AVOID_ALIGN: return "AVOID_ALIGN";
     case STATE_AVOID_REJOIN: return "AVOID_REJOIN";
     case STATE_RECOVER_REVERSE: return "RECOVER_REV";
     case STATE_FINISHED: return "FINISHED";
@@ -371,6 +374,7 @@ int main(void)
             g_has_valid_pos = 0U;
             g_last_valid_pos = 0;
             g_start_ramp_started_ms = now;
+            g_last_avoid_done_ms = 0U;
             g_start_ramp_active = 1U;
             board_log_text("START; seeking start T; finish detection disabled\r\n");
         }
@@ -402,8 +406,10 @@ int main(void)
         } else if (state == STATE_FOLLOW) {
             uint8_t vis_fresh = 0U;
             const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+            /* 中文注释：视觉报 FINISH_T 不受 line conf 约束；800ms 内车底压上 >=6 路黑立即锁刹，或全 8 路连续 2 帧（50ms）兜底锁刹。 */
             const uint8_t vis_finish_t = (uint8_t)(
-                vis_fresh != 0U && (vis->flags & VISION_FLAG_FINISH_T) != 0U);
+                vis_fresh != 0U &&
+                (vis->flags & VISION_FLAG_FINISH_T) != 0U);
             if (vis_finish_t != 0U) {
                 g_vis_finish_t_armed = 1U;
                 g_vis_finish_t_seen_ms = now;
@@ -412,14 +418,19 @@ int main(void)
                 g_vis_finish_t_armed = 0U;
             }
 
+            const uint8_t avoid_cooldown_clear = (uint8_t)(
+                g_last_avoid_done_ms == 0U ||
+                (uint32_t)(now - g_last_avoid_done_ms) >= AVOID_COOLDOWN_MS);
             const uint8_t vis_sensor_finish = (uint8_t)(
+                avoid_cooldown_clear != 0U &&
                 g_vis_finish_t_armed != 0U &&
                 estimate.raw_black_count >= VISION_FINISH_T_SENSOR_MIN_RAW_BLACK);
-            const uint8_t sensor_finish_confirmed = update_counter(
-                is_finish_t, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES);
+            const uint8_t sensor_finish_confirmed = (uint8_t)(
+                avoid_cooldown_clear != 0U &&
+                update_counter(is_finish_t, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES) != 0U);
 
             if (vis_sensor_finish != 0U || sensor_finish_confirmed != 0U) {
-                /* 中文注释：视觉刚刚看到近处终点 T (800ms 内) 且车底八路紧接着压上 >=5 路黑，立即锁刹。 */
+                /* 中文注释：视觉看到 T + 车底 >=6 路黑，或车底全 8 路连续 2 帧，立即锁刹。 */
                 motor_brake_latched();
                 state = STATE_FINISHED;
                 board_log_text(vis_sensor_finish != 0U
@@ -427,19 +438,31 @@ int main(void)
                                    : "FINISH_T(SENSOR); brake latched; run locked\r\n");
             } else if (VISION_AVOIDANCE_ENABLE != 0U &&
                        g_start_ramp_active == 0U &&
+                       (g_last_avoid_done_ms == 0U ||
+                        (uint32_t)(now - g_last_avoid_done_ms) >= AVOID_COOLDOWN_MS) &&
                        update_counter(
                            (uint8_t)(vis_fresh != 0U &&
                                      (vis->flags & VISION_FLAG_OBS_VALID) != 0U &&
-                                     vis->obs_dist_cm <= VISION_OBS_TRIGGER_DIST_CM),
+                                     vis->obs_dist_cm <= VISION_OBS_TRIGGER_DIST_CM &&
+                                     vis->obs_width_pct >= VISION_OBS_MIN_WIDTH_PCT),
                            &g_vis_obs_samples,
                            VISION_OBS_CONFIRM_SAMPLES) != 0U) {
-                /* 中文注释：安全走廊内连续 3 帧确认近处障碍，偏右/居中向左绕(-1)，偏左向右绕(+1)。 */
-                g_avoid_dir = (vis->obs_offset >= 0) ? -1 : 1;
+                /* 中文注释：智能选侧——前方明显左/右弯时优先走弯道内侧（防绕到外侧飞出），直道则走障碍物空隙大的一侧。 */
+                const uint32_t w_pct = (vis->obs_width_pct > 100U) ? 100U : (uint32_t)vis->obs_width_pct;
+                if (vis->confidence >= VISION_CONF_MIN && vis->curve_hint <= -25) {
+                    g_avoid_dir = -1;
+                } else if (vis->confidence >= VISION_CONF_MIN && vis->curve_hint >= 25) {
+                    g_avoid_dir = 1;
+                } else {
+                    g_avoid_dir = (vis->obs_offset >= 0) ? -1 : 1;
+                }
                 state = STATE_AVOID_TURN_OUT;
                 g_state_started_ms = now;
                 g_vis_obs_samples = 0U;
                 g_line_lost_samples = 0U;
-                board_log_text(g_avoid_dir < 0 ? "AVOID_START left\r\n" : "AVOID_START right\r\n");
+                board_log_text(g_avoid_dir < 0 ? "AVOID_START left w=" : "AVOID_START right w=");
+                board_log_u32(w_pct);
+                board_log_text("%\r\n");
             } else if (is_finish_t != 0U) {
                 /* 中文注释：无视觉预判时，车底全 8 路先降速观察，连续 4 帧再兜底锁刹。 */
                 left_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
@@ -448,32 +471,75 @@ int main(void)
                 t_approach_pending = 1U;
             }
         } else if (state == STATE_AVOID_TURN_OUT) {
+            /* 中文注释：矩形第1步：先硬急刹 120ms 刹停，再原地 90° 转出（若 550ms 仍见障碍挡路则继续转至最多 800ms）。 */
             uint8_t vis_fresh = 0U;
             const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
-            const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
             const uint8_t obs_still_blocking = (uint8_t)(
                 vis_fresh != 0U && (vis->flags & VISION_FLAG_OBS_VALID) != 0U);
-            /* 中文注释：向选定空隙侧偏出，障碍滑出安全走廊且满足最小偏出时间，或达最大时间则切直行。 */
-            if (g_avoid_dir < 0) {
-                left_duty = (int16_t)AVOID_INNER_DUTY_PERMILLE;
-                right_duty = (int16_t)AVOID_OUTER_DUTY_PERMILLE;
+            const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
+            if (elapsed < AVOID_RECT_BRAKE_MS) {
+                left_duty = 0;
+                right_duty = 0;
+                motor_brake_hold();
             } else {
-                left_duty = (int16_t)AVOID_OUTER_DUTY_PERMILLE;
-                right_duty = (int16_t)AVOID_INNER_DUTY_PERMILLE;
+                const uint32_t turn_elapsed = elapsed - AVOID_RECT_BRAKE_MS;
+                const uint32_t target_turn_ms =
+                    (g_avoid_dir < 0) ? AVOID_RECT_TURN90_LEFT_MS : AVOID_RECT_TURN90_RIGHT_MS;
+                if (g_avoid_dir < 0) {
+                    left_duty = (int16_t)(-AVOID_RECT_TURN_LEFT_WHEEL_PERMILLE);
+                    right_duty = (int16_t)AVOID_RECT_TURN_RIGHT_WHEEL_PERMILLE;
+                } else {
+                    left_duty = (int16_t)AVOID_RECT_TURN_LEFT_WHEEL_PERMILLE;
+                    right_duty = (int16_t)(-AVOID_RECT_TURN_RIGHT_WHEEL_PERMILLE);
+                }
+                motor_drive_signed(&left_duty, &right_duty);
+                if (turn_elapsed >= 800U ||
+                    (turn_elapsed >= target_turn_ms && obs_still_blocking == 0U)) {
+                    state = STATE_AVOID_ALIGN;
+                    g_state_started_ms = now;
+                    board_log_text("AVOID_SIDE_AND_TURN\r\n");
+                }
             }
-            motor_drive_signed(&left_duty, &right_duty);
-            if (elapsed >= AVOID_TURN_OUT_MAX_MS ||
-                (elapsed >= AVOID_TURN_OUT_MIN_MS && obs_still_blocking == 0U)) {
+        } else if (state == STATE_AVOID_ALIGN) {
+            /* 中文注释：矩形第2步：横向直行离开障碍物，再原地反向 90° 回正使车头平行赛道（左右转独立标定时长）。 */
+            const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
+            const uint32_t align_turn_ms =
+                (g_avoid_dir < 0) ? AVOID_RECT_TURN90_RIGHT_MS : AVOID_RECT_TURN90_LEFT_MS;
+            if (elapsed < AVOID_RECT_SIDE_MS) {
+                left_duty = (int16_t)AVOID_RECT_STRAIGHT_LEFT_PERMILLE;
+                right_duty = (int16_t)AVOID_RECT_STRAIGHT_RIGHT_PERMILLE;
+                motor_drive_signed(&left_duty, &right_duty);
+            } else if (elapsed < AVOID_RECT_SIDE_MS + align_turn_ms) {
+                if (g_avoid_dir < 0) {
+                    left_duty = (int16_t)AVOID_RECT_TURN_LEFT_WHEEL_PERMILLE;
+                    right_duty = (int16_t)(-AVOID_RECT_TURN_RIGHT_WHEEL_PERMILLE);
+                } else {
+                    left_duty = (int16_t)(-AVOID_RECT_TURN_LEFT_WHEEL_PERMILLE);
+                    right_duty = (int16_t)AVOID_RECT_TURN_RIGHT_WHEEL_PERMILLE;
+                }
+                motor_drive_signed(&left_duty, &right_duty);
+            } else {
                 state = STATE_AVOID_PASS;
                 g_state_started_ms = now;
-                board_log_text("AVOID_PASS\r\n");
+                board_log_text("AVOID_FWD_AND_TURN\r\n");
             }
         } else if (state == STATE_AVOID_PASS) {
+            /* 中文注释：矩形第3步：沿赛道正向直行 1050ms 彻底越过障碍物，完成后直接进入反方向持续搜索回线；中途压线可提前接管。 */
             const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
-            left_duty = (int16_t)AVOID_PASS_DUTY_PERMILLE;
-            right_duty = (int16_t)AVOID_PASS_DUTY_PERMILLE;
-            motor_drive_signed(&left_duty, &right_duty);
-            if (elapsed >= AVOID_PASS_MS) {
+            if (elapsed >= 400U && estimate.valid != 0U && estimate.confidence >= LINE_CONFIDENCE_MID_MIN) {
+                state = STATE_FOLLOW;
+                g_last_avoid_done_ms = now;
+                g_vision_base_duty = 460U;
+                g_line_lost_samples = 0U;
+                g_previous_error_valid = 0U;
+                g_last_valid_pos = estimate.position;
+                g_has_valid_pos = 1U;
+                board_log_text("AVOID_DONE(early in PASS); back to FOLLOW\r\n");
+            } else if (elapsed < AVOID_RECT_FORWARD_MS) {
+                left_duty = (int16_t)AVOID_RECT_STRAIGHT_LEFT_PERMILLE;
+                right_duty = (int16_t)AVOID_RECT_STRAIGHT_RIGHT_PERMILLE;
+                motor_drive_signed(&left_duty, &right_duty);
+            } else {
                 state = STATE_AVOID_REJOIN;
                 g_state_started_ms = now;
                 board_log_text("AVOID_REJOIN\r\n");
@@ -481,23 +547,44 @@ int main(void)
         } else if (state == STATE_AVOID_REJOIN) {
             const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
             if (estimate.valid != 0U && estimate.confidence >= LINE_CONFIDENCE_MID_MIN) {
-                /* 中文注释：车底八路重新捕获黑线，无缝交还 STATE_FOLLOW。 */
+                /* 中文注释：车底八路重新捕获黑线，慢速接管 STATE_FOLLOW 防斜切冲出，并开启 1s 防误触冷却。 */
                 state = STATE_FOLLOW;
+                g_last_avoid_done_ms = now;
+                g_vision_base_duty = 460U;
                 g_line_lost_samples = 0U;
                 g_previous_error_valid = 0U;
                 g_last_valid_pos = estimate.position;
                 g_has_valid_pos = 1U;
                 board_log_text("AVOID_DONE; back to FOLLOW\r\n");
             } else if (elapsed >= AVOID_REJOIN_MAX_MS) {
-                enter_fault(&state, STATE_FAULT_LINE);
-            } else {
-                /* 中文注释：向反方向轻微转回寻找黑线。 */
-                if (g_avoid_dir < 0) {
-                    left_duty = (int16_t)AVOID_OUTER_DUTY_PERMILLE;
-                    right_duty = (int16_t)AVOID_INNER_DUTY_PERMILLE;
+                if (COMPETITION_REVERSE_RECOVERY_ENABLE != 0U) {
+                    /* 中文注释：回线超时不直接停机，切入倒退自救多给一次找线机会。 */
+                    state = STATE_RECOVER_REVERSE;
+                    g_state_started_ms = now;
+                    board_log_text("AVOID_REJOIN timeout -> RECOVER_REV\r\n");
                 } else {
-                    left_duty = (int16_t)AVOID_INNER_DUTY_PERMILLE;
-                    right_duty = (int16_t)AVOID_OUTER_DUTY_PERMILLE;
+                    enter_fault(&state, STATE_FAULT_LINE);
+                }
+            } else {
+                /* 中文注释：持续向转出反方向画弧搜索赛道（适配弯道前绕障），一旦视觉看到黑线即闭环对准开回赛道。 */
+                uint8_t vis_fresh = 0U;
+                const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
+                if (vis_fresh != 0U && (vis->flags & VISION_FLAG_LINE_VALID) != 0U) {
+                    const int16_t steer = (int16_t)((int32_t)vis->curve_hint * 2);
+                    int16_t l_cmd = (int16_t)(AVOID_RECT_REJOIN_LEFT_PERMILLE + steer);
+                    int16_t r_cmd = (int16_t)(((int32_t)(AVOID_RECT_REJOIN_LEFT_PERMILLE - steer) * 80) / 100);
+                    if (l_cmd < 120) l_cmd = 120;
+                    if (r_cmd < 100) r_cmd = 100;
+                    left_duty = l_cmd;
+                    right_duty = r_cmd;
+                } else if (g_avoid_dir < 0) {
+                    /* 中文注释：向左绕出 -> 持续向右画弧搜索赛道（带 -20% 右轮补偿）。 */
+                    left_duty = 540;
+                    right_duty = 110;
+                } else {
+                    /* 中文注释：向右绕出 -> 持续向左画弧搜索赛道（带 -20% 右轮补偿）。 */
+                    left_duty = 140;
+                    right_duty = 432;
                 }
                 motor_drive_signed(&left_duty, &right_duty);
             }
@@ -532,13 +619,35 @@ int main(void)
                 if (g_line_lost_samples < lost_limit) {
                     g_line_lost_samples++;
                 }
-                if (g_line_lost_samples >= lost_limit) {
+                if (g_line_lost_samples <= 2U && state == STATE_FOLLOW && g_has_valid_pos != 0U) {
+                    /* 中文注释：1-2 帧（25-50ms）短暂闪白防抖，沿用上一帧有效位置平滑前进，绝不立刻反打反转引起抽搐。 */
+                    LineEstimate hold_est = estimate;
+                    hold_est.position = g_last_valid_pos;
+                    apply_line_control(state, &hold_est, now, &left_duty, &right_duty);
+                } else if (state == STATE_FOLLOW && vis_fresh != 0U &&
+                           (vis->flags & VISION_FLAG_LINE_VALID) != 0U) {
+                    /* 中文注释：下视丢线时视觉优先级立刻接管——只要相机看到黑线就闭环领回赛道，绝不停机放弃。 */
+                    g_line_lost_samples = 0U;
+                    const int16_t steer = (int16_t)((int32_t)vis->curve_hint * 2);
+                    int16_t l_cmd = (int16_t)(460 + steer);
+                    int16_t r_cmd = (int16_t)(((int32_t)(460 - steer) * 80) / 100);
+                    if (l_cmd < 100) l_cmd = 100;
+                    if (r_cmd < 80) r_cmd = 80;
+                    left_duty = l_cmd;
+                    right_duty = r_cmd;
+                    motor_drive_signed(&left_duty, &right_duty);
+                } else if (g_line_lost_samples >= lost_limit) {
                     if (COMPETITION_REVERSE_RECOVERY_ENABLE != 0U && state == STATE_FOLLOW) {
-                        /* 中文注释：脱线超时后不盲目乱转防跑反，先慢速直线后退尝试原路退回黑线。 */
+                        /* 中文注释：下视与视觉同时丢线超时，慢速直退找线，绝不 FAULT_LINE 放弃比赛。 */
                         state = STATE_RECOVER_REVERSE;
                         g_state_started_ms = now;
                         g_line_lost_samples = 0U;
                         board_log_text("RECOVER_REV start\r\n");
+                    } else if (state == STATE_START_CLEAR_T) {
+                        /* 中文注释：起步离开 T 后若短暂未压到竖线，直接进 FOLLOW 交由视觉/倒退找线，不提前弃权。 */
+                        state = STATE_FOLLOW;
+                        g_line_lost_samples = 0U;
+                        board_log_text("START_CLEAR_T -> FOLLOW(vision rescue)\r\n");
                     } else {
                         enter_fault(&state, STATE_FAULT_LINE);
                     }
@@ -573,18 +682,34 @@ int main(void)
                 }
             }
         } else if (state == STATE_RECOVER_REVERSE) {
+            uint8_t vis_fresh = 0U;
+            const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
             const uint32_t elapsed = (uint32_t)(now - g_state_started_ms);
             if (estimate.valid != 0U && estimate.confidence >= LINE_CONFIDENCE_MID_MIN) {
-                /* 中文注释：慢速直退重新压回黑线，将基准速度拉低至急弯慢速(460‰)稳健重入弯，防再次高速冲出。 */
+                /* 中文注释：慢速直退重新压回黑线，拉低基准速度稳健重入弯，并刷新 1s 冷却防斜压误判终点 T。 */
                 state = STATE_FOLLOW;
+                g_last_avoid_done_ms = now;
                 g_line_lost_samples = 0U;
                 g_previous_error_valid = 0U;
                 g_last_valid_pos = estimate.position;
                 g_has_valid_pos = 1U;
-                g_vision_base_duty = VISION_SHARP_CURVE_BASE_DUTY_PERMILLE;
+                g_vision_base_duty = 460U;
                 board_log_text("RECOVER_REV ok; slow rejoin FOLLOW\r\n");
+            } else if (elapsed >= 400U && vis_fresh != 0U &&
+                       (vis->flags & VISION_FLAG_LINE_VALID) != 0U) {
+                /* 中文注释：倒退中相机重新看到黑线，立刻切回 FOLLOW 由视觉闭环领回赛道。 */
+                state = STATE_FOLLOW;
+                g_last_avoid_done_ms = now;
+                g_line_lost_samples = 0U;
+                g_previous_error_valid = 0U;
+                g_vision_base_duty = 460U;
+                board_log_text("RECOVER_REV vision found line; rejoin FOLLOW\r\n");
             } else if (elapsed >= REVERSE_RECOVERY_MAX_MS) {
-                enter_fault(&state, STATE_FAULT_LINE);
+                /* 中文注释：比赛永不因丢线主动停机弃权，倒退满时限后切回 FOLLOW 继续等待视觉/下视找线。 */
+                state = STATE_FOLLOW;
+                g_line_lost_samples = 0U;
+                g_vision_base_duty = 460U;
+                board_log_text("RECOVER_REV max -> retry FOLLOW\r\n");
             } else {
                 left_duty = (int16_t)REVERSE_RECOVERY_DUTY_PERMILLE;
                 right_duty = (int16_t)REVERSE_RECOVERY_DUTY_PERMILLE;
@@ -592,6 +717,7 @@ int main(void)
             }
         } else if (state != STATE_FINISHED &&
                    state != STATE_AVOID_TURN_OUT &&
+                   state != STATE_AVOID_ALIGN &&
                    state != STATE_AVOID_PASS &&
                    state != STATE_AVOID_REJOIN) {
             motor_coast();
