@@ -15,6 +15,10 @@
 /firmware/motor_straight_test/build/
 /firmware/motor_deadzone_test/build/
 /firmware/motor_slow_decay_test/build/
+/firmware/motor_trim_test/build/
+/firmware/straight_700_test/build/
+**/__pycache__/
+**/*.pyc
 /figure/vision-debug/
 # 中文注释：最近一次下地实测帧与临时遥测仅保留在本地，不提交进仓库。
 /vision_run_frames/*.jpg

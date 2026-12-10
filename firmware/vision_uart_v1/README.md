@@ -27,6 +27,14 @@ python3 maix_vision_uart_v1.py --live 60 /tmp/vision_debug
 
 使用 UART2 `/dev/ttyS2`，115200、8N1。`--live` 的第三个参数是相机端保存目录；会保存 3 张带标注 PNG。绿色标出路线扫描中心，红框标出障碍候选，顶部显示偏差、置信度和阈值。下载到 Mac 后把图片放到 `figure/vision-debug/`。运行过程中 NUCLEO 的 LD2 应在有效数据到来时点亮，连续 300 ms 无有效帧后熄灭。现阶段这个阈值只用于软件联调，尚未和电机安全停机闭环。
 
+首次接入真实赛道时，先关闭 UART，只采集并保存相机标注帧，防止旧 UART2 与当前侧边 UART4 接线不一致：
+
+```sh
+python3 maix_vision_uart_v1.py --live 60 /tmp/vision_debug --no-uart
+```
+
+`--no-uart` 模式不会打开任何 MaixCAM2 串口，也不会向 NUCLEO 发送视觉或电机命令。需要指定其他串口时可用 `--uart-port /dev/ttyS4`；NUCLEO 当前的 `line_follow_v1` 尚未解析视觉协议，不能因此直接启用电机控制。UART4 是否可用还需先确认相机系统没有占用该资源。
+
 ## 当前验证结果
 
 - 合成弯道正样例：识别到 3 行路线点，`line_valid=1`、偏移 `-187`、方向 `-2490 mdeg`；识别到的障碍候选中心 `500`、宽度 `65`（均为归一化值）。

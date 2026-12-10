@@ -316,14 +316,15 @@ def inspect_image(path, save_path=None):
         print("已保存调试帧：", save_path, save_err)
 
 
-def run_live(frame_limit, save_dir=None):
+def run_live(frame_limit, save_dir=None, uart_port="/dev/ttyS2"):
     # 中文注释：读取彩色相机帧用于存图，转换出的灰度帧用于识别并发送给 NUCLEO。
     cam = camera.Camera(width=WIDTH, height=HEIGHT, format=image.Format.FMT_RGB888, fps=CAMERA_FPS)
     # 中文注释：使用自动曝光和自动白平衡，等画面稳定后再抓调试帧。
     cam.exp_mode(camera.AeMode.Auto)
     cam.awb_mode(camera.AwbMode.Auto)
     cam.skip_frames(20)
-    serial = uart.UART("/dev/ttyS2", 115200)
+    # 中文注释：先支持不打开串口的相机单机调试，避免尚未核实接口时误发数据。
+    uart_device = uart.UART(uart_port, 115200) if uart_port else None
     sequence = 0
     ack_buffer = b""
     save_indices = {0, frame_limit // 3, (frame_limit * 2) // 3} if save_dir else set()
@@ -337,18 +338,19 @@ def run_live(frame_limit, save_dir=None):
         gray_img = rgb_img.to_format(image.Format.FMT_GRAYSCALE)
         result = analyze_frame(gray_img)
 
-        if frame_index % UART_SEND_EVERY == 0:
+        if uart_device is not None and frame_index % UART_SEND_EVERY == 0:
             sequence = (sequence + 1) & 0xFFFF
-            serial.write(build_uart_frame(sequence, result))
+            uart_device.write(build_uart_frame(sequence, result))
 
         # 中文注释：顺手读取 ACK，避免相机端接收缓冲区堆积。
-        received = serial.read()
-        if received:
-            ack_buffer += received
-            while b"\n" in ack_buffer:
-                line, ack_buffer = ack_buffer.split(b"\n", 1)
-                if line.startswith(b"!"):
-                    print("NUCLEO:", line)
+        if uart_device is not None:
+            received = uart_device.read()
+            if received:
+                ack_buffer += received
+                while b"\n" in ack_buffer:
+                    line, ack_buffer = ack_buffer.split(b"\n", 1)
+                    if line.startswith(b"!"):
+                        print("NUCLEO:", line)
 
         if frame_index in save_indices:
             save_path = os.path.join(save_dir, "live_{:03d}.png".format(frame_index))
@@ -366,12 +368,45 @@ def run_live(frame_limit, save_dir=None):
         time.sleep(0.005)
 
 
+def parse_live_args(argv):
+    # 中文注释：保留旧命令默认 UART2，同时允许显式关闭串口或选定 UART 端口。
+    frame_limit = 60
+    save_dir = None
+    uart_port = "/dev/ttyS2"
+    index = 0
+    if argv and argv[0] == "--live":
+        if len(argv) >= 2:
+            frame_limit = int(argv[1])
+        index = 2
+
+    while index < len(argv):
+        value = argv[index]
+        if value == "--no-uart":
+            uart_port = None
+        elif value == "--uart-port":
+            index += 1
+            if index >= len(argv):
+                raise ValueError("--uart-port 后需要设备路径，例如 /dev/ttyS4")
+            uart_port = argv[index]
+        elif value.startswith("--"):
+            raise ValueError("未知参数：" + value)
+        elif save_dir is None:
+            save_dir = value
+        else:
+            raise ValueError("多余的位置参数：" + value)
+        index += 1
+    return frame_limit, save_dir, uart_port
+
+
 if __name__ == "__main__":
     # 中文注释：离线图像和真实相机两种模式都可以保存带标注的 PNG 调试帧。
     if len(sys.argv) >= 3 and sys.argv[1] == "--image":
         save_path = sys.argv[3] if len(sys.argv) >= 4 else None
         inspect_image(sys.argv[2], save_path)
     else:
-        frame_limit = int(sys.argv[2]) if len(sys.argv) >= 3 and sys.argv[1] == "--live" else 60
-        save_dir = sys.argv[3] if len(sys.argv) >= 4 and sys.argv[1] == "--live" else None
-        run_live(frame_limit, save_dir)
+        frame_limit, save_dir, uart_port = parse_live_args(sys.argv[1:])
+        if uart_port is None:
+            print("相机单机调试：UART 已关闭，不会向 NUCLEO 发送数据。")
+        else:
+            print("视觉 UART：", uart_port)
+        run_live(frame_limit, save_dir, uart_port)

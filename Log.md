@@ -2000,3 +2000,10 @@
 - **决定与改动**：仅暂存本阶段相关改动（`Log.md`、`firmware/line_follow_v1/`、`firmware/line_follow_v1_0_max_speed/`、`firmware/vision_uart_v2/maix_vision_uart4_v2.py`、`firmware/straight_700_test/main.c`、`tools/tune_straight_700.py`），保留工作区其余无关未提交文件不动，提交并推送至 `origin main`。
 - **验证与状态**：已执行 `git diff --check Log.md` 与暂存清单核对，提交并推送远端。
 - **待完成**：进入纯直道单障碍物避障专项微调。
+
+#### 15:27
+
+- **事项**：用户明确要求提交并推送整个工作区的所有剩余改动。
+- **决定与改动**：在 `.gitignore` 中补充忽略 `**/__pycache__/`、`**/*.pyc`、`/firmware/motor_trim_test/build/`、`/firmware/straight_700_test/build/`（并移出已追踪的 `.pyc` 缓存）；随后 `git add -A` 暂存整个工作区其余改动（`AGENTS.md`、接线图、测试固件与测试脚本等），提交并推送至 `origin main`。
+- **验证与状态**：已核对 `git status -sb` 工作区完全清零并推送远端。
+- **待完成**：继续推进纯直道单障碍物避障专项微调。
