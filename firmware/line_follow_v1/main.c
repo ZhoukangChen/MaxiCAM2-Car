@@ -40,6 +40,7 @@ static uint8_t g_has_valid_pos;
 static int16_t g_previous_error;
 static int16_t g_last_valid_pos;
 static uint32_t g_start_ramp_started_ms;
+static uint32_t g_run_started_ms;
 static uint32_t g_state_started_ms;
 static uint32_t g_last_avoid_done_ms;
 static uint32_t g_last_log_ms;
@@ -256,6 +257,10 @@ static uint16_t compute_vision_base_duty(RunState state, uint32_t now)
         (uint32_t)(now - g_last_avoid_done_ms) < 450U) {
         /* 刚绕障压线前 450ms 稳在 300‰ 慢速咬线，彻底消除斜穿惯性冲过黑线 */
         target = 300U;
+    } else if (state == STATE_FOLLOW && g_run_started_ms != 0U &&
+               (uint32_t)(now - g_run_started_ms) >= FINISH_APPROACH_AFTER_MS) {
+        /* 起跑 18s 后进入终点慢速进线区，降到 400‰ 拉长终点抓线与刹停窗口 */
+        target = FINISH_APPROACH_BASE_DUTY_PERMILLE;
     } else if (state == STATE_FOLLOW && g_start_ramp_active == 0U) {
         uint8_t vis_fresh = 0U;
         const VisionTelemetry *vis = vision_uart_get_state(now, &vis_fresh);
@@ -401,6 +406,7 @@ int main(void)
             g_has_valid_pos = 0U;
             g_last_valid_pos = 0;
             g_start_ramp_started_ms = now;
+            g_run_started_ms = now;
             g_last_avoid_done_ms = 0U;
             g_start_ramp_active = 1U;
             board_log_text("START; seeking start T; finish detection disabled\r\n");
@@ -445,6 +451,13 @@ int main(void)
                 g_vis_finish_t_armed = 0U;
             }
 
+            const uint8_t in_finish_approach = (uint8_t)(
+                g_run_started_ms != 0U &&
+                (uint32_t)(now - g_run_started_ms) >= FINISH_APPROACH_AFTER_MS);
+            const uint8_t finish_sensor_hit = (uint8_t)(
+                is_finish_t != 0U ||
+                (in_finish_approach != 0U &&
+                 estimate.raw_black_count >= FINISH_APPROACH_MIN_RAW_BLACK));
             const uint8_t finish_sensor_cooldown_clear = (uint8_t)(
                 g_last_avoid_done_ms == 0U ||
                 (uint32_t)(now - g_last_avoid_done_ms) >= 300U);
@@ -453,7 +466,7 @@ int main(void)
                 estimate.raw_black_count >= VISION_FINISH_T_SENSOR_MIN_RAW_BLACK);
             const uint8_t sensor_finish_confirmed = (uint8_t)(
                 finish_sensor_cooldown_clear != 0U &&
-                update_counter(is_finish_t, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES) != 0U);
+                update_counter(finish_sensor_hit, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES) != 0U);
 
             if (vis_sensor_finish != 0U || sensor_finish_confirmed != 0U) {
                 /* 中文注释：视觉看到 T + 车底 >=6 路黑，或车底全 8 路连续 2 帧，立即锁刹。 */
@@ -463,6 +476,7 @@ int main(void)
                                    ? "FINISH_T(VISION+SENSOR); brake latched; run locked\r\n"
                                    : "FINISH_T(SENSOR); brake latched; run locked\r\n");
             } else if (VISION_AVOIDANCE_ENABLE != 0U &&
+                       in_finish_approach == 0U &&
                        g_vis_finish_t_armed == 0U &&
                        g_start_ramp_active == 0U &&
                        (g_last_avoid_done_ms == 0U ||
