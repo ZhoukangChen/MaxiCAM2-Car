@@ -210,14 +210,11 @@ def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]
         y_bot = b.y() + b.h()
         xl, xr = corridor_bounds(y_bot)
         corridor_w = max(1, xr - xl)
-        # 中文注释：严格按校准后的车身安全走廊判断底边重叠；不重叠则视为无关位置直接忽略。
-        overlap = min(b.x() + b.w(), xr) - max(b.x(), xl)
-        if overlap <= 8:
-            continue
+        # v2.1: 对全视野 obs_roi 内检测到的所有立体彩色障碍物均触发避障，不再限制必须侵入绿色安全走廊
         if y_bot > best_y_bot:
             best_y_bot = y_bot
             dist_cm = y_to_dist_cm(y_bot)
-            width_pct = min(100, int((overlap * 100) / corridor_w))
+            width_pct = min(100, int((b.w() * 100) / corridor_w))
             corridor_cx = (xl + xr) * 0.5
             offset = max(-100, min(100, int(((b.cx() - corridor_cx) * 100.0) / max(1.0, corridor_w * 0.5))))
             best = (b, offset, dist_cm, width_pct)

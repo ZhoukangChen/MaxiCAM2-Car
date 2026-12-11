@@ -462,9 +462,11 @@ int main(void)
                 g_last_avoid_done_ms == 0U ||
                 (uint32_t)(now - g_last_avoid_done_ms) >= 300U);
             const uint8_t vis_sensor_finish = (uint8_t)(
+                in_finish_approach != 0U &&
                 g_vis_finish_t_armed != 0U &&
                 estimate.raw_black_count >= VISION_FINISH_T_SENSOR_MIN_RAW_BLACK);
             const uint8_t sensor_finish_confirmed = (uint8_t)(
+                in_finish_approach != 0U &&
                 finish_sensor_cooldown_clear != 0U &&
                 update_counter(finish_sensor_hit, &g_t_samples, LINE_FINISH_T_CONFIRM_SAMPLES) != 0U);
 
@@ -507,8 +509,8 @@ int main(void)
                 board_log_text(g_avoid_dir < 0 ? "AVOID_START left w=" : "AVOID_START right w=");
                 board_log_u32(w_pct);
                 board_log_text("%\r\n");
-            } else if (is_finish_t != 0U) {
-                /* 中文注释：无视觉预判时，车底全 8 路先降速观察，连续 4 帧再兜底锁刹。 */
+            } else if (in_finish_approach != 0U && finish_sensor_hit != 0U) {
+                /* 18s 后进入终点区，压到 >=5 路黑先降速观察，第 2 帧即锁刹 */
                 left_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
                 right_duty = (int16_t)MOTOR_T_APPROACH_DUTY_PERMILLE;
                 motor_drive_signed(&left_duty, &right_duty);

@@ -2847,3 +2847,31 @@
 - **决定与改动**：核对 `git status -s`（仅 `Log.md`、`firmware/line_follow_v1/config.h`、`firmware/line_follow_v1/main.c`），执行 `git diff --check Log.md`、`git add -A`、`git commit` 并推送至 `origin/main`。
 - **验证与状态**：待回报本次提交号与远端推送结果。
 - **待完成**：推送完成后告知用户提交号与工作区状态。
+
+
+#### 17:09
+
+- **事项**：用户启动 `v2.1` 迭代（沿用 `v2.0` 主体逻辑，不动 `v2.0` 归档）：① 18 s 前完全屏蔽终点 T 检测，18 s 后降速至 `400‰` 并开启终点检测；② MaixCAM2 对全视野 `obs_roi` 内所有检测到的障碍物均触发避障，不再限制必须侵入绿色安全走廊。
+- **决定与改动**：
+  - NUCLEO 端（`firmware/line_follow_v1/config.h`、`main.c`）：恢复 `v2.0` 的 `AVOID_SIN_MAX_DIFF_TICKS = 775`；将 `vis_sensor_finish`、`sensor_finish_confirmed` 与 `t_approach_pending` 全部约束为 `in_finish_approach != 0U`（18 s 前完全不检测终点 T，18 s 后降速 `400‰`、关闭避障并开启 `>=5` 路黑锁刹）；交叉编译（`11188 B`，SHA-256 `a769d018...c5be2814`）并经 STM32CubeProgrammer 2.24.0 烧录校验复位；
+  - MaixCAM2 端（`firmware/vision_uart_v2/maix_vision_uart4_v2.py`）：移除 `detect_corridor_obstacle()` 中的 `overlap <= 8` 安全走廊门槛，改用 `b.w()` 计算 `width_pct`（仍以黑线 `ref_x` / `last_line_x` 选反侧），通过 `py_compile` 检查；执行 `scp` 上传时 `10.19.212.1` 超时（MaixCAM2 暂未连网）。
+- **验证与状态**：NUCLEO `v2.1` **已构建、烧录并读回校验通过**；MaixCAM2 端代码已改好并通过语法检查（待联网上传重启服务）。
+- **待完成**：请用户连接 MaixCAM2 网络/USB 后告知，立即上传新版 `maix_vision_uart4_v2.py` 并重启服务即可开测 `v2.1`。
+
+
+#### 17:16
+
+- **事项**：用户指令重新烧录 `v2.1`（并同步重试上传 MaixCAM2）。
+- **决定与改动**：无代码改动；重新将 `/tmp/line_follow_v2_1.bin`（`11188 B`，SHA-256 `a769d018...c5be2814`）经 STM32CubeProgrammer 2.24.0 烧录至 NUCLEO `0x08000000` 并完成读回校验与复位；同步将新版 `firmware/vision_uart_v2/maix_vision_uart4_v2.py`（全视野障碍物检测、移除安全走廊重叠限制）上传至 `maixcam2:/root/` 并重启 `maix-vision-v2.service`。
+- **验证与状态**：**NUCLEO `v2.1` 已重烧并读回校验通过；MaixCAM2 服务已重启并处于 `active`**（`v2.0` 归档完全未动）。
+- **待完成**：用户打开驱动板电源上赛道实测 `v2.1`（18 s 前不检终点、18 s 后 `400‰` 减速检终点 + 全视野障碍避障）。
+
+
+#### 17:20
+
+- **事项**：用户验收 `v2.1` 满意，指令正式固定归档为 **`v3.0`**，并提交推送至远端 `origin/main`。
+- **决定与改动**：
+  - 新建独立归档目录 `firmware/line_follow_v3_0/`，完整保存当前 `firmware/line_follow_v1/` 源码与构建产物（`build/nucleo_line_follow_v1.bin`，`11188 B`，SHA-256 `a769d01897a47a6a6eca7f887f74624077be0c4736fcfbf8e7636d3fc5be2814`，与实测烧录固件逐字节一致）、配套视觉快照 `maix_vision_uart4_v2_snapshot.py` 及 `README.md`；
+  - 保持 `firmware/line_follow_v2_0/` 冻结未动；执行 `git diff --check Log.md`、`git add -A`、`git commit` 并推送至 `origin/main`。
+- **验证与状态**：**`v3.0` 归档完成（SHA-256 校验一致），待回报提交号与远端推送结果**。
+- **待完成**：推送成功后可基于 `v3.0` 稳健基础版进一步开展高速冲刺版开发。
