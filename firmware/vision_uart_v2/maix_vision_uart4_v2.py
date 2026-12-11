@@ -148,13 +148,15 @@ class VisionTemporalFilter:
         x0 = points[0][0]
         temporal_jump = False
 
-        # 中文注释：2) 跨帧时序对比：33ms 内曲率或近端中心剧烈跳变先扣分；连续 3 帧稳定在新值再接受。
+        # 中文注释：2) 跨帧时序对比：33ms 内曲率或近端中心剧烈跳变先扣分；孤立小黑块叠加跳变直接压低置信度。
         if self.has_prev:
             if abs(curve_hint - self.prev_curve) > self.jump_thresh or abs(x0 - self.prev_x0) > self.jump_thresh:
                 self.jump_streak += 1
                 if self.jump_streak < self.confirm_frames:
                     temporal_jump = True
                     conf = max(0, conf - 35)
+                    if len(points) <= 4:
+                        conf = min(conf, 30)
                 else:
                     self.prev_curve = curve_hint
                     self.prev_x0 = x0
@@ -168,6 +170,9 @@ class VisionTemporalFilter:
             self.has_prev = True
             self.prev_curve = curve_hint
             self.prev_x0 = x0
+
+        if len(points) <= 3:
+            conf = min(conf, 45)
 
         return conf, zigzag_count, temporal_jump
 
@@ -192,15 +197,15 @@ def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]
     blobs = img.find_blobs(
         color_thresholds,
         roi=obs_roi,
-        pixels_threshold=320,
-        area_threshold=350,
+        pixels_threshold=900,
+        area_threshold=1000,
         merge=True,
     )
 
     best = None
     best_y_bot = -1
     for b in blobs:
-        if b.w() < 24 or b.h() < 22:
+        if b.w() < 32 or b.h() < 42:
             continue
         y_bot = b.y() + b.h()
         xl, xr = corridor_bounds(y_bot)
@@ -218,9 +223,10 @@ def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]
             best = (b, offset, dist_cm, width_pct)
 
     if best is None:
-        return False, 0, 255, 0
+        return False, 0, 255, 0, None
 
     b, offset, dist_cm, width_pct = best
+    obs_rect = (b.x(), b.y(), b.w(), b.h())
     if need_draw:
         img.draw_rect(b.x(), b.y(), b.w(), b.h(), image.Color.from_rgb(255, 0, 0), thickness=2)
         img.draw_string(
@@ -229,7 +235,7 @@ def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]
             f"OBS {dist_cm}cm {offset:+d}",
             image.Color.from_rgb(255, 60, 60),
         )
-    return True, offset, dist_cm, width_pct
+    return True, offset, dist_cm, width_pct, obs_rect
 
 
 def run_on_maixcam2(
@@ -273,6 +279,7 @@ def run_on_maixcam2(
     seq = 0
     frame_idx = 0
     obs_confirm_cnt = 0
+    last_line_x = 160
     temporal_filter = VisionTemporalFilter()
     debug_saved = False
     t_start = time.monotonic()
@@ -295,6 +302,11 @@ def run_on_maixcam2(
                 or (bool(save_debug_path) and not debug_saved and frame_idx >= 20)
             )
 
+            # 中文注释：先检测走廊内彩色障碍物红框，黑线扫描时屏蔽红框内部暗纹，防将盒子竖边/纹路误认成赛道。
+            obs_found, obs_offset, obs_dist_cm, obs_width_pct, obs_rect = detect_corridor_obstacle(
+                img, need_draw
+            )
+
             for row_idx, y in enumerate(scan_rows):
                 local_y = y - crop_y
                 roi = [0, local_y - 4, 320, 8]
@@ -311,8 +323,16 @@ def run_on_maixcam2(
 
                 chosen = None
                 if blobs:
-                    # 中文注释：过滤过宽色块（防止大面积阴影），优先从近到远连续性最近的黑线。
-                    candidates = [b for b in blobs if 4 <= b.w() <= 110]
+                    # 中文注释：过滤过宽色块与落在障碍物红框内的暗纹（左右外扩 6px 防边沿阴影），优先连续性最近的黑线。
+                    candidates = []
+                    for b in blobs:
+                        if not (4 <= b.w() <= 110):
+                            continue
+                        if obs_rect is not None:
+                            ox, oy, ow, oh = obs_rect
+                            if (ox - 6) <= b.cx() <= (ox + ow + 6) and (oy - 4) <= y <= (oy + oh + 4):
+                                continue
+                        candidates.append(b)
                     if candidates:
                         if not points:
                             chosen = min(candidates, key=lambda b: abs(b.cx() - 160))
@@ -331,6 +351,22 @@ def run_on_maixcam2(
             flags = 0
             curve_hint = 0
             confidence = 0
+            if obs_found and obs_rect is not None:
+                # 障碍物只在线一侧：优先取同高度最近黑线点，若被障碍遮挡则沿用上一帧 last_line_x，绝不退回画面中心
+                obs_cx = obs_rect[0] + obs_rect[2] * 0.5
+                obs_y_bot = obs_rect[1] + obs_rect[3]
+                if len(points) >= 1:
+                    ref_x = min(points, key=lambda pt: abs(pt[1] - obs_y_bot))[0]
+                    last_line_x = ref_x
+                else:
+                    ref_x = last_line_x
+                xl_ref, xr_ref = corridor_bounds(obs_y_bot)
+                obs_offset = max(
+                    -100,
+                    min(100, int(((obs_cx - ref_x) * 100.0) / max(1.0, (xr_ref - xl_ref) * 0.5))),
+                )
+            elif len(points) >= 2:
+                last_line_x = points[len(points) // 2][0]
             if len(points) >= 2:
                 flags |= FLAG_LINE_VALID
                 # 中文注释：远端黑线中心减近端中心，正值表示前方赛道向右弯，负值向左弯。
@@ -373,7 +409,6 @@ def run_on_maixcam2(
                 flags |= FLAG_FINISH_T
 
             # 中文注释：仅当安全走廊内连续 3 帧检测到障碍物才置位 FLAG_OBS_VALID，防单帧误报。
-            obs_found, obs_offset, obs_dist_cm, obs_width_pct = detect_corridor_obstacle(img, need_draw)
             if obs_found:
                 obs_confirm_cnt = min(10, obs_confirm_cnt + 1)
             else:

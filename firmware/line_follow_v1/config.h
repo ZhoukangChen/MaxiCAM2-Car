@@ -35,11 +35,11 @@
 
 /* 中文注释：起点 T 仍用补偿后的黑态数识别；测试场普通线约4路、T约8路。 */
 #define LINE_START_T_MIN_BLACK_CHANNELS 6U
-/* 中文注释：终点判定：视觉报 FINISH_T（不受 line conf 约束）后 800ms 内车底压上 >=6 路黑即锁刹；无视觉时车底全 8 路连续 2 帧（50ms）兜底锁刹。 */
-#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 8U
+/* 终点判定：弯道斜入终点难以全 8 路压黑，视觉报 FINISH_T 后 800ms 内 >=5 路黑即锁刹；纯车底兜底 >=6 路黑连续 2 帧(50ms)锁刹 */
+#define LINE_FINISH_T_REQUIRED_RAW_BLACK_CHANNELS 6U
 #define LINE_FINISH_T_CONFIRM_SAMPLES 2U
 #define VISION_FINISH_T_ARM_WINDOW_MS 800U
-#define VISION_FINISH_T_SENSOR_MIN_RAW_BLACK 6U
+#define VISION_FINISH_T_SENSOR_MIN_RAW_BLACK 5U
 #define LINE_T_CONFIRM_SAMPLES 2U
 #define LINE_NORMAL_LINE_CONFIRM_SAMPLES 3U
 #define LINE_START_T_TIMEOUT_MS 15000U
@@ -54,10 +54,10 @@
 /* 中文注释：从 0 线性升到 1000‰，用时 900ms 防止高速起步打滑；待地面起步复测。 */
 #define MOTOR_START_RAMP_DURATION_MS 900U
 #define MOTOR_T_APPROACH_DUTY_PERMILLE 120U
-/* 中文注释：750‰ 匹配丝滑 PD 参数（/10 后等效 Kp=44‰/格、Kd=22‰/格），避免低速配高增益顿挫；待复测。 */
-#define LINE_CONTROL_KP 440
-#define LINE_CONTROL_KD 220
-/* 中文注释：直道 err=0 保持基准；过弯按 |err| 线性降速（2%/格），极限 90° 弯外轮 +700‰、内轮反转 -150‰。 */
+/* 750‰ 抑摆 PD 参数（Kp=340、Kd=280，稳定无摆头） */
+#define LINE_CONTROL_KP 340
+#define LINE_CONTROL_KD 280
+/* 直道 err=0 保持 750‰；过弯按 |err| 线性降速（2%/格），极限弯外轮 +750‰、内轮 +60‰ 平滑过弯 */
 #define LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR 2U
 #define MOTOR_NORMAL_CURVE_MIN_INNER_PERMILLE 120
 #define LINE_SHARP_CURVE_ERR_THRESHOLD 7
@@ -72,24 +72,22 @@
 #define VISION_SPEED_SLEW_STEP_PERMILLE 50U
 #define VISION_CURVE_ASSIST_MIN_ABS 30
 
-/* 中文注释：v0.9 标准矩形绕障参数（急刹 -> 原地90°转出 -> 横向直行 -> 原地90°回正 -> 沿赛道直行 -> 原地90°转向赛道 -> 直行回线）。 */
+/* 编码器闭环单侧平滑画弧绕障参数（障碍物仅在线一侧、不压线；AVOID_FORCE_DIR=0 按障碍左右自动选反侧） */
 #define VISION_AVOIDANCE_ENABLE 1U
+#define AVOID_FORCE_DIR 0
 #define VISION_OBS_TRIGGER_DIST_CM 36U
-#define VISION_OBS_MIN_WIDTH_PCT 18U
+#define VISION_OBS_MIN_WIDTH_PCT 25U
 #define VISION_OBS_CONFIRM_SAMPLES 3U
 #define AVOID_COOLDOWN_MS 1000U
-#define AVOID_RECT_BRAKE_MS 120U
-#define AVOID_RECT_TURN_LEFT_WHEEL_PERMILLE 800
-#define AVOID_RECT_TURN_RIGHT_WHEEL_PERMILLE 640
-#define AVOID_RECT_TURN90_LEFT_MS 430U
-#define AVOID_RECT_TURN90_RIGHT_MS 620U
-#define AVOID_RECT_STRAIGHT_LEFT_PERMILLE 500
-#define AVOID_RECT_STRAIGHT_RIGHT_PERMILLE 400
-#define AVOID_RECT_SIDE_MS 800U
-#define AVOID_RECT_FORWARD_MS 1400U
-#define AVOID_RECT_REJOIN_LEFT_PERMILLE 450
-#define AVOID_RECT_REJOIN_RIGHT_PERMILLE 360
-#define AVOID_REJOIN_MAX_MS 3500U
+#define AVOID_SIN_BRAKE_MS 180U
+#define AVOID_SIN_BASE_PWM 580
+#define AVOID_SIN_TOTAL_TICKS 5600
+#define AVOID_SIN_MAX_DIFF_TICKS 775
+#define AVOID_SIN_REJOIN_START_PERMILLE 550
+#define AVOID_SIN_TIMEOUT_MS 4200U
+#define AVOID_ARC_REJOIN_PWM 540
+#define AVOID_ARC_REJOIN_INNER_RATIO 40
+#define AVOID_REJOIN_MAX_MS 3000U
 
 /* 中文注释：v0.7 比赛脱线慢速直退自救参数（原路退回黑线不盲目转向，防止调头跑反；初值待实测）。 */
 #define COMPETITION_REVERSE_RECOVERY_ENABLE 1U

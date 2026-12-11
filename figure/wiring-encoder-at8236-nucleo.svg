@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2500" height="1540" viewBox="0 0 2500 1540">
+  <defs>
+    <style>
+      .title { font: 700 48px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #16263b; }
+      .subtitle { font: 400 26px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #536173; }
+      .panelTitle { font: 700 31px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #1d2d42; }
+      .body { font: 400 25px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #25354a; }
+      .small { font: 400 21px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #5c6878; }
+      .pin { font: 700 25px 'SF Mono', Menlo, monospace; fill: #18283b; }
+      .row { font: 600 24px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #203149; }
+      .tag { font: 700 20px 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: white; }
+    </style>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#20324a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="2500" height="1540" fill="#f2f5fa"/>
+  <text x="58" y="76" class="title">AT8236 编码器接到 NUCLEO-F446RE</text>
+  <text x="60" y="119" class="subtitle">先关电池与驱动板电源。保留现有电机和控制线，只新增 4 根编码器信号线。</text>
+
+  <!-- AT8236 source board view -->
+  <rect x="40" y="150" width="900" height="925" rx="28" fill="#ffffff" filter="url(#shadow)"/>
+  <text x="72" y="205" class="panelTitle">1　AT8236：找左上方编码器信号排针</text>
+  <text x="74" y="242" class="small">下图来自你提供的 AT8236 接口资料；黄色框圈出 E1/E2 四路信号口。</text>
+  <image x="62" y="270" width="856" height="539" preserveAspectRatio="xMidYMid meet" xlink:href="references/at8236-motor-driver/截屏2026-11-20 17.07.56.png"/>
+  <!-- Highlight the encoder header and its order in the vendor board image. -->
+  <rect x="266" y="414" width="74" height="98" rx="12" fill="#ffcc3e" fill-opacity="0.20" stroke="#e3a900" stroke-width="6"/>
+  <rect x="70" y="844" width="840" height="180" rx="20" fill="#f5f8fc" stroke="#dce4ef" stroke-width="2"/>
+  <text x="98" y="884" class="body" font-weight="700">黄色框里的 4 针：从上到下 E2A / E2B / E1A / E1B。</text>
+  <text x="98" y="928" class="small">E1 是右轮 MOTOR-A；E2 是左轮 MOTOR-B。别接到下面 AIN/BIN 电机控制口。</text>
+  <text x="98" y="970" class="small">电机原来的 6 针插头继续留在 MOTOR-A/B；编码器由驱动板提供 3.3V 和 GND。</text>
+  <text x="98" y="1008" class="small">图中颜色只区分信号，不代表你手中导线颜色。</text>
+
+  <!-- Mapping table -->
+  <rect x="970" y="150" width="600" height="925" rx="28" fill="#ffffff" filter="url(#shadow)"/>
+  <text x="1004" y="205" class="panelTitle">2　新增 4 根信号线</text>
+  <text x="1006" y="242" class="small">两端都是现有排针时，用母对母杜邦线。</text>
+
+  <g>
+    <rect x="1000" y="286" width="540" height="148" rx="20" fill="#fff3eb"/>
+    <circle cx="1038" cy="323" r="19" fill="#e87936"/><text x="1032" y="330" class="tag">1</text>
+    <text x="1080" y="329" class="row">AT8236 E1A（右轮 A 相）</text>
+    <path d="M1080 353 H1465" stroke="#e87936" stroke-width="5" marker-end="url(#arr1)"/>
+    <text x="1080" y="405" class="pin">NUCLEO PB6　CN10-17</text>
+  </g>
+  <g>
+    <rect x="1000" y="452" width="540" height="130" rx="20" fill="#e9f7f5"/>
+    <circle cx="1038" cy="489" r="19" fill="#159b90"/><text x="1032" y="496" class="tag">2</text>
+    <text x="1080" y="496" class="row">AT8236 E1B（右轮 B 相）</text>
+    <path d="M1080 520 H1465" stroke="#159b90" stroke-width="5" marker-end="url(#arr2)"/>
+    <text x="1080" y="562" class="pin">NUCLEO PB7　CN7-21</text>
+  </g>
+  <g>
+    <rect x="1000" y="600" width="540" height="148" rx="20" fill="#edf3ff"/>
+    <circle cx="1038" cy="637" r="19" fill="#3478d4"/><text x="1032" y="644" class="tag">3</text>
+    <text x="1080" y="643" class="row">AT8236 E2A（左轮 A 相）</text>
+    <path d="M1080 667 H1465" stroke="#3478d4" stroke-width="5" marker-end="url(#arr3)"/>
+    <text x="1080" y="721" class="pin">NUCLEO PA8　CN10-23</text>
+  </g>
+  <g>
+    <rect x="1000" y="766" width="540" height="130" rx="20" fill="#f4edfb"/>
+    <circle cx="1038" cy="803" r="19" fill="#8657b7"/><text x="1032" y="810" class="tag">4</text>
+    <text x="1080" y="810" class="row">AT8236 E2B（左轮 B 相）</text>
+    <path d="M1080 834 H1465" stroke="#8657b7" stroke-width="5" marker-end="url(#arr4)"/>
+    <text x="1080" y="876" class="pin">NUCLEO PA9　CN10-21</text>
+  </g>
+  <text x="1008" y="945" class="small">引脚号按 ST 的 UM1724；图中彩色编号和圆点一一对应。</text>
+  <text x="1008" y="981" class="small">PB6/PB7 用 TIM4；PA8/PA9 用 TIM1。</text>
+
+  <defs>
+    <marker id="arr1" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e87936"/></marker>
+    <marker id="arr2" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#159b90"/></marker>
+    <marker id="arr3" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3478d4"/></marker>
+    <marker id="arr4" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8657b7"/></marker>
+  </defs>
+
+  <!-- NUCLEO real board photo -->
+  <rect x="1600" y="150" width="860" height="925" rx="28" fill="#ffffff" filter="url(#shadow)"/>
+  <text x="1635" y="205" class="panelTitle">3　NUCLEO：按实物找针脚</text>
+  <text x="1636" y="242" class="small">ST 官方 NUCLEO-F446RE 实物图；彩色圆点是要接的孔位。</text>
+  <image x="1705" y="270" width="650" height="749" preserveAspectRatio="xMidYMid meet" xlink:href="references/nucleo-f446re-rs-product.jpg"/>
+  <!-- Mark the odd-numbered Morpho pins. Coordinates align to the photographed 2x19 CN7/CN10 headers. -->
+  <circle cx="1763" cy="789" r="17" fill="#159b90" fill-opacity="0.20" stroke="#159b90" stroke-width="6"/>
+  <circle cx="2284" cy="744" r="17" fill="#e87936" fill-opacity="0.20" stroke="#e87936" stroke-width="6"/>
+  <circle cx="2284" cy="788" r="17" fill="#8657b7" fill-opacity="0.20" stroke="#8657b7" stroke-width="6"/>
+  <circle cx="2284" cy="810" r="17" fill="#3478d4" fill-opacity="0.20" stroke="#3478d4" stroke-width="6"/>
+  <text x="1638" y="1046" class="small">左外侧是 CN7；右外侧是 CN10。圆点对应中间表中的 Morpho 针脚编号。</text>
+
+  <!-- Bottom wiring notes -->
+  <rect x="40" y="1110" width="2420" height="370" rx="28" fill="#16263b"/>
+  <text x="78" y="1172" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="32" font-weight="700" fill="#ffffff">接线顺序</text>
+  <text x="80" y="1228" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="25" fill="#f3f6fb">① 先断开电池和 AT8236 电源。　② 保留 MOTOR-A/B 电机插头及原有 5 根 AIN1/AIN2/BIN1/BIN2/GND 线。</text>
+  <text x="80" y="1273" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="25" fill="#f3f6fb">③ 按中间表新增 E1A、E1B、E2A、E2B 四根线。编码器电源由 AT8236 的 3.3V/GND 经电机插头提供。</text>
+  <text x="80" y="1318" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="25" fill="#ffd66b">不要把 AT8236 的 5V 接到 E1/E2 或 NUCLEO GPIO；原有 GND 共地线必须保留。</text>
+  <text x="80" y="1377" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="23" fill="#c5d0df">接好后先逐根核对标签，再上电做只读计数。若计数方向相反，软件里反转通道顺序；不要先调换电机电源线。</text>
+  <text x="80" y="1423" font-family="'PingFang SC','Noto Sans CJK SC',sans-serif" font-size="20" fill="#aebccc">连接器编号按 ST UM1724；驱动板端 E1/E2 顺序按你提供的 AT8236 接口资料。信号线颜色仅为图示。</text>
+</svg>
