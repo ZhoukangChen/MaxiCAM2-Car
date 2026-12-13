@@ -1,15 +1,23 @@
-# 最近一次下地实测帧与遥测目录
+# 赛道记录与版本核对
 
-本目录用于保存**最近一次**下地实测中拍摄的所有视觉帧和对应遥测日志，方便逐帧复盘视觉辅助循迹（10 行前瞻曲率、前瞻控速、状态机切换与异常定位）。
+在 Mac 项目根目录运行。NUCLEO 使用 USB 串口，相机同步需要能通过 SSH 访问 maixcam2。脚本不发送启动命令，不会重启视觉服务。
 
-## 自动清空规则
+```sh
+python3 tools/monitor_line_follow.py --verbose
+```
 
-- 为节省磁盘空间，**只保留上一次实测的数据**。
-- 每次启动新一次录制（MaixCAM2 端 `maix_vision_uart4_v2.py --record-dir /tmp/last_run_frames` 或本机拉取同步 `tools/monitor_line_follow.py --sync-frames`）时，会自动清空旧的 `frame_*.jpg`、`*.csv` 和 `*.log`，再重新记录本次的所有帧。
+当前固定入口指向 [监控 v3.3](../versions/v3.3/README.md)，兼容 v3.2 双端。采集主控 v3.3 只限已清空赛道，显示 mode=shadow，遇障不会停车或绕行。版本与场景不匹配时脚本会提示，不能阻止实体按键启动。每个运行目录内的 `versions.json` 单独列出主控、相机、监控工具、工具 SHA-256、采集场景、起止时间和同步状态。主控版本来自启动信息或快照，紧凑行继承本次最近一次主控自报。相机版本从同一批次拉回的 CSV 获取。没有证据记为 `unknown`，观测到不同版本记为 `mixed`。前者常见于只记录串口或同步失败，后者应分开分析。旧目录保持原样。
 
-## 目录内文件说明（运行后生成，已由 `.gitignore` 忽略）
+空赛道用 `python3 tools/monitor_line_follow.py --verbose --scenario empty-track`。也可按场景选择 `static` 或 `obstacles`。场景只给日志贴标签，主控仍执行原有逻辑。v3.2 不支持只记录避障预判而完全禁用绕行。使用无障碍实跑前先关动力静态确认，若发生误停、误绕则保留现场数据，该圈不作干净的回线参考。参考 [版本记录](../versions/README.md)。
 
-- `frame_000001.jpg` ...：MaixCAM2 逐帧保存的带 10 行扫描点、曲率连线与 OSD 标注的实测图。
-- `vision_frames.csv`：MaixCAM2 每帧对应的结构化记录（时间、帧号 `seq`、识别点数 `pts`、`flags`、`curve_hint`、`confidence`、10 个扫描点坐标）。
-- `nucleo_telemetry.csv`：NUCLEO 串口解析后的结构化遥测表（时间、状态、八路探头、`pos`、`conf`、左右 PWM、`visOk`、`visFresh`、`visCurve`、`visBase`）。
-- `nucleo_raw.log`：NUCLEO 原始串口日志与格式化实时输出。
+收到相机录制确认后再摆样本。按 Ctrl+C 结束并拉取文件。只查看主控时加 `--no-sync-frames`。缺少 SSH 只影响同步，主控独立通过 UART4 接收视觉。采集分组时每次单独启动，避免连续录制时间超限。
+
+- 每次生成独立的 `run_日期_时间_微秒/` 目录，不清理历史文件。
+- `nucleo_raw.log` 保留串口原文，`nucleo_telemetry.csv` 保存约 100 ms 一次及状态跳转时的全量快照。接收时可能从半行开始，分析时以完整记录为准。
+- `decisions.csv` 将运动中的 25 ms 紧凑行和快照合并，待机时只有快照。时间用主控毫秒，flags 和 raw 用十进制。速度是轮速推算值。主控保持刹车时 PWM 字段仍记 0，须结合状态判断。
+- `camera/vision_frames.csv` 记录每帧的候选、路径参考、发包结果和相机时间。按 frame_idx 对照 `raw_*.jpg` 原图及 `frame_*.jpg` 叠加图。seq 每 256 帧回绕，用相邻帧方向、时间差和标志联合对齐。
+- 单次相机录制最长 90 秒，临时区可用空间低于 64 MiB 时提前结束。检查 `camera/done` 和完整帧对数。相机上的 /tmp 为临时空间，重启会失去尚未同步的记录。同步成功后仍保留远端副本，空间不足需要先核对已归档的批次。
+
+## v3.3 空场模式
+
+仅在采集主控实报 shadow 且使用 empty-track 时自动生成独立复盘目录。decisions.csv 增加模式、采样编号、累计左右轮脉冲、车底位置与置信度、视觉曲率与黑线置信度、接收计数。v3.2 没有的字段留空。旧记录的数据完整性和适用范围按其原版判断。复盘结果见 [采集版说明](../versions/v3.3/README.md)。

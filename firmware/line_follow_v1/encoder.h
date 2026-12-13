@@ -5,6 +5,7 @@
 
 void encoder_init(void);
 void encoder_poll(void);
+void encoder_delta(int16_t *left, int16_t *right);
 void encoder_reset_segment(void);
 void encoder_get_segment(int32_t *left_ticks, int32_t *right_ticks);
 

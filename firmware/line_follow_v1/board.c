@@ -1,5 +1,4 @@
 #include "board.h"
-#include "vision_uart.h"
 
 #include <stdint.h>
 
@@ -73,6 +72,9 @@ static void uart2_init(void)
     USART2_CR3 = 0U;
     USART2_BRR = 139U;
     USART2_CR1 = USART_CR1_UE | USART_CR1_TE;
+    /* 日志发送优先级低于 UART4 接收。 */
+    *(volatile uint8_t *)0xE000E426U = 0x80U;
+    REG32(0xE000E104U) = 1U << (38 - 32);
 }
 
 static void led_init(void)
@@ -128,13 +130,32 @@ void board_led_set(uint8_t on)
     GPIOA_BSRR = on != 0U ? LED_PIN : (LED_PIN << 16);
 }
 
+/* 单生产者队列，长日志不再占用整个循线周期。 */
+static volatile uint8_t tx[2048];
+static volatile uint32_t tx_in, tx_out, tx_drops;
+
+uint32_t board_tx_drops(void) { return tx_drops; }
+
+void USART2_IRQHandler(void)
+{
+    if (tx_in == tx_out) {
+        USART2_CR1 &= ~(1U << 7);
+    } else if (USART2_SR & USART_SR_TXE) {
+        USART2_DR = tx[tx_out];
+        tx_out = (tx_out + 1U) & 2047U;
+    }
+}
+
 static void uart2_write_byte(uint8_t value)
 {
-    while ((USART2_SR & USART_SR_TXE) == 0U) {
-        /* 中文注释：等待串口2发送空闲期间顺手排空 UART4，避免打印日志的 ~13ms 内视觉帧 ORE 溢出。 */
-        vision_uart_poll(g_milliseconds);
+    uint32_t next = (tx_in + 1U) & 2047U;
+    if (next == tx_out) {
+        tx_drops++;
+        return;
     }
-    USART2_DR = value;
+    tx[tx_in] = value;
+    tx_in = next;
+    USART2_CR1 |= 1U << 7;
 }
 
 void board_log_text(const char *text)

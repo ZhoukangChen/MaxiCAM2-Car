@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""MaixCAM2 视觉前馈与避障 V2 脚本（支持侧口 /dev/ttyS4 发帧与屏幕叠加）。
+"""MaixCAM2 视觉前馈与避障 v3.2 脚本（支持侧口 /dev/ttyS4 发帧与屏幕叠加）。
 
 协议（12 字节定长二进制帧，115200 8N1）：
   [0..1] 0xAA 0x55 帧头
   [2]    seq (uint8)
   [3]    flags: bit0=line_valid, bit1=obs_valid, bit2=sharp_curve, bit3=straight_ahead
+          bit4=finish_t, bit5=warn, bit6=uncertain, bit7=v3.2
   [4]    curve_hint (int8, -100..+100: 负=左弯，正=右弯)
-  [5]    obs_offset (int8, -100..+100: 障碍相对画面中心横向偏移)
-  [6]    obs_dist_cm (uint8, 0..255: 需地面标定后替换经验映射)
+  [5]    obs_offset (int8, -100..+100: 障碍相对同高度路径横向偏移)
+  [6]    obs_dist_cm (uint8, 0..255: 5..40 标定估计，41 远界外，255 无目标)
   [7]    obs_width_pct (uint8, 0..100)
   [8]    confidence (uint8, 0..100)
-  [9]    reserved (0x00)
+  [9]    track_id (1..255，0 无目标)
   [10..11] CRC16-CCITT (大端，校验字节 0..9)
 """
 
 import csv
+import json
+import re
 import os
 from pathlib import Path
 import struct
@@ -25,6 +28,10 @@ FLAG_OBS_VALID = 1 << 1
 FLAG_SHARP_CURVE = 1 << 2
 FLAG_STRAIGHT_AHEAD = 1 << 3
 FLAG_FINISH_T = 1 << 4
+FLAG_WARN = 1 << 5
+FLAG_UNCERTAIN = 1 << 6
+FLAG_V32 = 1 << 7
+VERSION = "3.2"
 
 # 中文注释：2026-12-08 调低俯角后实拍标定图 grid_calib_low_raw.jpg 拟合的安全走廊与距离映射（320x240）。
 CORRIDOR_LEFT_SLOPE = -0.3279
@@ -85,6 +92,7 @@ def pack_vision_frame(
     obs_dist_cm: int,
     obs_width_pct: int,
     confidence: int,
+    track_id: int = 0,
 ) -> bytes:
     curve = max(-100, min(100, int(curve_hint)))
     offset = max(-100, min(100, int(obs_offset)))
@@ -102,20 +110,10 @@ def pack_vision_frame(
         dist,
         width,
         conf,
-        0,
+        track_id,
     )
     crc = crc16_ccitt(payload)
     return payload + struct.pack(">H", crc)
-
-
-def prepare_record_dir(record_dir: str) -> Path:
-    """中文注释：每次新实测启动时清空旧帧与旧 CSV，仅保留本次实测数据。"""
-    target = Path(record_dir)
-    target.mkdir(parents=True, exist_ok=True)
-    for old_file in target.glob("frame_*.jpg"):
-        old_file.unlink(missing_ok=True)
-    (target / "vision_frames.csv").unlink(missing_ok=True)
-    return target
 
 
 class VisionTemporalFilter:
@@ -177,62 +175,198 @@ class VisionTemporalFilter:
         return conf, zigzag_count, temporal_jump
 
 
-def detect_corridor_obstacle(img, need_draw: bool) -> tuple[bool, int, int, int]:
-    """基于已标定车宽安全走廊的零训练通用障碍物检测。
+# 320×240 试验初值。颜色只生成候选，形状和填充率不能单独证明高度。
+COLORS = [(15, 72, 26, 127, -128, 127), (15, 72, -128, -26, -128, 127),
+          (15, 76, -128, 127, 26, 127), (15, 70, -128, 127, -128, -32)]
+REF_TTL_MS = 130
+TRACK_TTL_MS = 160
+MIN_SOLID_FILL = 62
+MIN_SOLID_HEIGHT_PCT = 38
+PATH_MARGIN_PCT = 5
 
-    只报告真正侵入车身安全走廊 [x_left(y_bot), x_right(y_bot)] 的障碍物，
-    摆在走廊外无关位置的物体会被自动忽略。
-    返回: (found, obs_offset, obs_dist_cm, obs_width_pct)
-    """
-    from maix import image
 
-    # 中文注释：在低俯角标定全前景区 y=15..230（5–40 cm）搜索高饱和度彩色立体块（过滤淡蓝地面阴影）。
-    obs_roi = [0, 15, 320, 215]
-    color_thresholds = [
-        (15, 82, 26, 127, -128, 127),   # 偏红/橙/粉障碍物
-        (15, 82, -128, -26, -128, 127), # 偏绿障碍物
-        (15, 82, -128, 127, 26, 127),   # 偏黄/棕/纸箱障碍物
-        (15, 78, -128, 127, -128, -32), # 深蓝/紫障碍物（避开淡蓝阴影）
-    ]
-    blobs = img.find_blobs(
-        color_thresholds,
-        roi=obs_roi,
-        pixels_threshold=900,
-        area_threshold=1000,
-        merge=True,
-    )
+def extract_candidates(img):
+    result = []
+    for b in img.find_blobs(COLORS, roi=[0, 0, 320, 240], pixels_threshold=60,
+                            area_threshold=72, merge=True):
+        x, y, w, h = b.x(), b.y(), b.w(), b.h()
+        bottom = y + h - 1
+        top, side = y <= 1, x <= 1 or x + w >= 319
+        fill = min(100, 100 * b.pixels() // max(1, w * h))
+        far = bottom < 45
+        reason = "candidate"
+        if (w < (8 if side else 12) or h < (5 if top else 9) or
+                b.pixels() < (70 if far else 160 if bottom < 90 else 260)):
+            reason = "small"
+        elif not (top or side or bottom >= 231) and (fill < 35 or 100*h < 22*w):
+            reason = "print_shape"
+        solid = fill >= MIN_SOLID_FILL and h >= 15 and (
+            h * 100 >= MIN_SOLID_HEIGHT_PCT * w or (top and h >= 26))
+        result.append(dict(x=x, y=y, w=w, h=h, bottom=bottom, top=top, side=side,
+                           code=b.code(), fill=fill, solid=solid, reason=reason,
+                           dist=41 if bottom < 16.5 else y_to_dist_cm(bottom)))
+    return result
 
-    best = None
-    best_y_bot = -1
-    for b in blobs:
-        if b.w() < 32 or b.h() < 42:
-            continue
-        y_bot = b.y() + b.h()
-        xl, xr = corridor_bounds(y_bot)
-        corridor_w = max(1, xr - xl)
-        # v2.1: 对全视野 obs_roi 内检测到的所有立体彩色障碍物均触发避障，不再限制必须侵入绿色安全走廊
-        if y_bot > best_y_bot:
-            best_y_bot = y_bot
-            dist_cm = y_to_dist_cm(y_bot)
-            width_pct = min(100, int((b.w() * 100) / corridor_w))
-            corridor_cx = (xl + xr) * 0.5
-            offset = max(-100, min(100, int(((b.cx() - corridor_cx) * 100.0) / max(1.0, corridor_w * 0.5))))
-            best = (b, offset, dist_cm, width_pct)
 
-    if best is None:
-        return False, 0, 255, 0, None
+def reference(points, y):
+    # 仅允许邻近行或短距离插值，避免把看见的另一段弯道直接搬到框底。
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        if y1 >= y >= y2 and y1 - y2 <= 46 and abs(x1 - x2) <= 60:
+            return x1 + (x2 - x1) * (y1 - y) // (y1 - y2)
+    if points:
+        x, row = min(points, key=lambda pt: abs(pt[1] - y))
+        if abs(row - y) <= 20:
+            return x
+    return None
 
-    b, offset, dist_cm, width_pct = best
-    obs_rect = (b.x(), b.y(), b.w(), b.h())
-    if need_draw:
-        img.draw_rect(b.x(), b.y(), b.w(), b.h(), image.Color.from_rgb(255, 0, 0), thickness=2)
-        img.draw_string(
-            b.x(),
-            max(16, b.y() - 12),
-            f"OBS {dist_cm}cm {offset:+d}",
-            image.Color.from_rgb(255, 60, 60),
-        )
-    return True, offset, dist_cm, width_pct, obs_rect
+
+class ObstacleTracker:
+    def __init__(self):
+        self.tracks = {}
+        self.serial = 0
+        self.last_path = []
+        self.path_ms = -1000
+
+    def select(self, items, points, confidence, ms, frame):
+        self.tracks = {i: t for i, t in self.tracks.items() if ms - t["ms"] <= TRACK_TTL_MS}
+        if confidence >= 60:
+            self.last_path, self.path_ms = points, ms
+        available = set(self.tracks)
+        threats = []
+        for c in sorted(items, key=lambda a: -a["w"] * a["h"]):
+            if c["reason"] != "candidate":
+                continue
+            x, w, bottom = c["x"], c["w"], c["bottom"]
+            cx = x + w // 2
+            # 颜色、框底、横向重叠和宽度必须连续。一个旧目标最多关联一次。
+            matches = []
+            for i in available:
+                t = self.tracks[i]
+                dx, dy = abs(t["cx"] - cx), bottom - t["bottom"]
+                if (c["code"] & t["code"] and dx <= (w + t["w"]) * 0.35
+                        and -18 <= dy <= 18 + bottom // 6
+                        and max(w, t["w"]) <= min(w, t["w"]) * 2):
+                    matches.append((dx + 2 * abs(dy), i))
+            if matches:
+                _, i = min(matches)
+                available.remove(i)
+            else:
+                for _ in range(255):
+                    self.serial = self.serial % 255 + 1
+                    if self.serial not in self.tracks:
+                        break
+                else:
+                    c["reason"] = "capacity"
+                    continue
+                i = self.serial
+            prev = self.tracks.get(i)
+            xl, xr = corridor_bounds(bottom)
+            span, center = xr - xl, (xl + xr) // 2
+            age = ms - self.path_ms
+            ref = reference(self.last_path, bottom) if age <= REF_TTL_MS else None
+            trusted = ref is not None
+            if ref is None and confidence >= 40:
+                ref = reference(points, bottom)
+                age = 0
+            # 预测路径与当前车身范围的并集，负 gap 表示已侵入。以整条框底保守估计。
+            path_x = center if ref is None else ref
+            margin = span * PATH_MARGIN_PCT // 100
+            lo = min(xl, path_x - span // 2) - margin
+            hi = max(xr, path_x + span // 2) + margin
+            gap = max(lo - (x + w - 1), x - hi)
+            offset = max(-100, min(100, (cx - path_x) * 200 // span))
+            c.update(id=i, frame=frame, ms=ms, cx=cx, ref=ref, age=age if ref is not None else -1,
+                     gap=gap, offset=offset, width=min(100, w * 100 // span), streak=0)
+            if gap > 0:
+                c["reason"] = "outside"
+            elif (not c["solid"] and not c["side"] and not c["top"]
+                  and bottom < 231 and (c["fill"] < 52 or c["h"] * 100 < 30*w)):
+                c["reason"] = "print_likely"
+            else:
+                if bottom >= 231 or bottom < 17:
+                    c["reason"] = "range"
+                elif not c["solid"] or c["width"] < 7:
+                    c["reason"] = "partial" if c["top"] or c["side"] else "weak_shape"
+                elif not trusted or abs(offset) < 4:
+                    c["reason"] = "path_unknown"
+                else:
+                    same = (prev and prev["frame"] == frame - 1 and prev["offset"] * offset > 0
+                            and abs(prev["offset"] - offset) <= 40)
+                    c["streak"] = (prev["streak"] if same else 0) + 1
+                    c["reason"] = "confirmed" if c["streak"] >= 2 else "first"
+                threats.append(c)
+            self.tracks[i] = c
+        if not threats:
+            return None
+        # 优先近处侵入者，同距离优先可靠目标。互相冲突时只允许刹车。
+        best = min(threats, key=lambda c: (c["dist"] // 3, -min(2, c["streak"]), c["gap"]))
+        best["selected"] = True
+        if any(t["offset"] * best["offset"] < 0 and t["dist"] <= best["dist"] + 5
+               and t["solid"] for t in threats):
+            best["reason"] = "both_sides"
+            best["streak"] = 0
+        return best
+
+
+class RunRecorder:
+    """按 Mac 请求录制，保留每次目录。90 秒和剩余空间双重限制。"""
+    def __init__(self, root):
+        self.root = Path(root) if root else None
+        self.path = self.file = None
+        if self.root:
+            self.root.mkdir(exist_ok=True, parents=True)
+
+    def close(self, reason):
+        path, stream = self.path, self.file
+        self.path = self.file = None
+        try:
+            if stream:
+                stream.close()
+            if path:
+                (path / "done").write_text(reason)
+        except OSError as exc:
+            print("record close", exc, flush=True)
+
+    def poll(self, ms):
+        if not self.root:
+            return
+        try:
+            if self.path and ((self.path / "stop").exists() or ms - self.start >= 90000):
+                self.close("stop" if ms - self.start < 90000 else "timeout")
+            request = self.root / "request"
+            if not self.path and request.exists():
+                name = request.read_text().strip()
+                request.unlink()
+                if not re.fullmatch(r"run_[0-9_]{8,40}", name):
+                    return
+                path = self.root / name
+                path.mkdir()
+                self.path, self.start = path, ms
+                self.file = (path / "vision_frames.csv").open("x", newline="")
+                self.writer = csv.writer(self.file)
+                self.writer.writerow(["fw","frame_idx","elapsed_ms","seq","flags","curve","line_conf",
+                                      "id","offset","dist","width","reason","tx_ms","points","candidates"])
+                self.file.flush()
+            if self.path:
+                stat = os.statvfs(self.root)
+                if stat.f_bavail * stat.f_frsize < 64 * 1024**2:
+                    self.close("low_space")
+        except OSError as exc:
+            print("record", exc, flush=True)
+            self.close("error")
+
+    def save(self, img, idx, kind, row=None):
+        if not self.path:
+            return
+        try:
+            img.save(str(self.path / f"{kind}_{idx:06d}.jpg"))
+            if row:
+                self.writer.writerow(row)
+                if idx % 10 == 0:
+                    self.file.flush()
+        except Exception as exc:
+            print("record frame", exc, flush=True)
+            self.close("error")
 
 
 def run_on_maixcam2(
@@ -255,18 +389,16 @@ def run_on_maixcam2(
             # 中文注释：桌面 launcher 占用 VO 时自动降级为无屏模式，不影响 UART4 发帧。
             print(f"[WARN] display init failed ({exc}), fallback to headless mode", flush=True)
             disp = None
+    if uart_dev == "/dev/ttyS4":
+        # 侧口第 5 脚连 PC11，显式映射，避免依赖桌面应用留下的复用状态。
+        from maix import pinmap
+        result = pinmap.set_pin_function("A21", "UART4_TX")
+        print(f"A21 UART4_TX result={result}", flush=True)
     serial_port = uart.UART(uart_dev, baud)
 
-    rec_path = prepare_record_dir(record_dir) if record_dir else None
-    csv_file = None
-    csv_writer = None
-    if rec_path is not None:
-        csv_file = (rec_path / "vision_frames.csv").open("w", encoding="utf-8", newline="")
-        csv_writer = csv.writer(csv_file)
-        csv_writer.writerow(
-            ["frame_idx", "elapsed_ms", "seq", "pts", "flags", "curve_hint", "confidence", "points"]
-        )
-        print(f"[INFO] recording cleared and started: {rec_path}", flush=True)
+    recorder = RunRecorder(record_dir)
+    tracker = ObstacleTracker()
+    print(f"MaixCAM2 v{VERSION} UART4 320x240", flush=True)
 
     # 中文注释：适配调低俯角后的 12 条前瞻行（覆盖车前 5–40 cm 全程，远端透视区加密）。
     scan_rows = (220, 198, 176, 154, 132, 112, 92, 74, 58, 44, 32, 22)
@@ -275,8 +407,6 @@ def run_on_maixcam2(
     crop_h = 212
     seq = 0
     frame_idx = 0
-    obs_confirm_cnt = 0
-    last_line_x = 160
     temporal_filter = VisionTemporalFilter()
     debug_saved = False
     t_start = time.monotonic()
@@ -293,16 +423,15 @@ def run_on_maixcam2(
             gray = img.crop(0, crop_y, 320, crop_h).to_format(image.Format.FMT_GRAYSCALE)
             points = []
             prev_cx = 160
+            recorder.poll(elapsed_ms)
             need_draw = (
                 (disp is not None)
-                or (rec_path is not None)
+                or (recorder.path is not None)
                 or (bool(save_debug_path) and not debug_saved and frame_idx >= 20)
             )
 
-            # 中文注释：先检测走廊内彩色障碍物红框，黑线扫描时屏蔽红框内部暗纹，防将盒子竖边/纹路误认成赛道。
-            obs_found, obs_offset, obs_dist_cm, obs_width_pct, obs_rect = detect_corridor_obstacle(
-                img, need_draw
-            )
+            items = extract_candidates(img)
+            masks = [c for c in items if c["solid"] and c["reason"] == "candidate"]
 
             for row_idx, y in enumerate(scan_rows):
                 local_y = y - crop_y
@@ -325,10 +454,9 @@ def run_on_maixcam2(
                     for b in blobs:
                         if not (4 <= b.w() <= 110):
                             continue
-                        if obs_rect is not None:
-                            ox, oy, ow, oh = obs_rect
-                            if (ox - 6) <= b.cx() <= (ox + ow + 6) and (oy - 4) <= y <= (oy + oh + 4):
-                                continue
+                        if any(c["x"]-4 <= b.cx() <= c["x"]+c["w"]+4 and
+                               c["y"]-3 <= y <= c["bottom"]+3 for c in masks):
+                            continue
                         candidates.append(b)
                     if candidates:
                         if not points:
@@ -342,28 +470,9 @@ def run_on_maixcam2(
                     cx = chosen.cx()
                     prev_cx = cx
                     points.append((cx, y))
-                    if need_draw:
-                        img.draw_circle(cx, y, 3, image.Color.from_rgb(0, 255, 0), thickness=2)
 
-            flags = 0
-            curve_hint = 0
-            confidence = 0
-            if obs_found and obs_rect is not None:
-                # 障碍物只在线一侧：优先取同高度最近黑线点，若被障碍遮挡则沿用上一帧 last_line_x，绝不退回画面中心
-                obs_cx = obs_rect[0] + obs_rect[2] * 0.5
-                obs_y_bot = obs_rect[1] + obs_rect[3]
-                if len(points) >= 1:
-                    ref_x = min(points, key=lambda pt: abs(pt[1] - obs_y_bot))[0]
-                    last_line_x = ref_x
-                else:
-                    ref_x = last_line_x
-                xl_ref, xr_ref = corridor_bounds(obs_y_bot)
-                obs_offset = max(
-                    -100,
-                    min(100, int(((obs_cx - ref_x) * 100.0) / max(1.0, (xr_ref - xl_ref) * 0.5))),
-                )
-            elif len(points) >= 2:
-                last_line_x = points[len(points) // 2][0]
+            flags = FLAG_V32
+            curve_hint = confidence = 0
             if len(points) >= 2:
                 flags |= FLAG_LINE_VALID
                 # 中文注释：远端黑线中心减近端中心，正值表示前方赛道向右弯，负值向左弯。
@@ -405,15 +514,16 @@ def run_on_maixcam2(
             if has_near_bar and mid_far_points == 0:
                 flags |= FLAG_FINISH_T
 
-            # 中文注释：仅当安全走廊内连续 3 帧检测到障碍物才置位 FLAG_OBS_VALID，防单帧误报。
-            if obs_found:
-                obs_confirm_cnt = min(10, obs_confirm_cnt + 1)
-            else:
-                obs_confirm_cnt = 0
-            if obs_confirm_cnt >= 3:
-                flags |= FLAG_OBS_VALID
-            else:
-                obs_offset, obs_dist_cm, obs_width_pct = 0, 255, 0
+            best = tracker.select(items, points, confidence, elapsed_ms, frame_idx)
+            obs_offset, obs_dist_cm, obs_width_pct, track_id = 0, 255, 0, 0
+            if best:
+                flags |= FLAG_WARN
+                obs_offset, obs_dist_cm = best["offset"], best["dist"]
+                obs_width_pct, track_id = best["width"], best["id"]
+                if best["reason"] == "confirmed":
+                    flags |= FLAG_OBS_VALID
+                elif best["reason"] != "first":
+                    flags |= FLAG_UNCERTAIN
 
             frame = pack_vision_frame(
                 seq=seq,
@@ -423,8 +533,12 @@ def run_on_maixcam2(
                 obs_dist_cm=obs_dist_cm,
                 obs_width_pct=obs_width_pct,
                 confidence=confidence,
+                track_id=track_id,
             )
-            serial_port.write(frame)
+            written = serial_port.write(frame)
+            if written != len(frame) and frame_idx % 30 == 1:
+                print(f"UART write {written}/{len(frame)}", flush=True)
+            tx_ms = int((time.monotonic() - t_start) * 1000)
             sent_seq = seq
             seq = (seq + 1) & 0xFF
 
@@ -439,6 +553,7 @@ def run_on_maixcam2(
                 fps_frames = 0
 
             if need_draw:
+                recorder.save(img, frame_idx, "raw")
                 # 中文注释：加粗叠加车身安全走廊射线（亮绿）与 5/10/20/30/40 cm 标定横线（亮黄），方便回看。
                 xl_top, xr_top = corridor_bounds(12)
                 xl_bot, xr_bot = corridor_bounds(239)
@@ -463,25 +578,18 @@ def run_on_maixcam2(
                     f"#{frame_idx} pts={len(points)} curve={curve_hint:+d} conf={confidence} flg=0x{flags:02X}",
                     image.Color.from_rgb(255, 255, 0),
                 )
+                if best:
+                    color = image.Color.from_rgb(255, 0 if flags & FLAG_OBS_VALID else 150, 0)
+                    img.draw_rect(best["x"], best["y"], best["w"], best["h"], color, thickness=2)
+                    img.draw_string(4, 20, f"ID{track_id} {obs_dist_cm}cm {obs_offset:+d} {best['reason']}", color)
                 if disp is not None:
                     disp.show(img)
-                if rec_path is not None:
-                    img.save(str(rec_path / f"frame_{frame_idx:06d}.jpg"))
-                    if csv_writer is not None:
-                        csv_writer.writerow(
-                            [
-                                frame_idx,
-                                elapsed_ms,
-                                sent_seq,
-                                len(points),
-                                f"0x{flags:02X}",
-                                curve_hint,
-                                confidence,
-                                ";".join(f"{x}:{y}" for x, y in points),
-                            ]
-                        )
-                        if frame_idx % 10 == 0 and csv_file is not None:
-                            csv_file.flush()
+                if recorder.path:
+                    recorder.save(img, frame_idx, "frame", [
+                        VERSION, frame_idx, elapsed_ms, sent_seq, flags, curve_hint, confidence,
+                        track_id, obs_offset, obs_dist_cm, obs_width_pct,
+                        best["reason"] if best else "clear", tx_ms, json.dumps(points),
+                        json.dumps(items, separators=(",", ":"))])
                 if save_debug_path and not debug_saved and frame_idx >= 20:
                     img.save(save_debug_path)
                     debug_saved = True
@@ -495,15 +603,13 @@ def run_on_maixcam2(
                 )
                 break
     finally:
-        if csv_file is not None:
-            csv_file.flush()
-            csv_file.close()
+        recorder.close("exit")
 
 
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="MaixCAM2 UART4 Vision V2")
+    parser = argparse.ArgumentParser(description="MaixCAM2 UART4 Vision v3.2")
     parser.add_argument("--uart", default="/dev/ttyS4")
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--no-display", action="store_true")
@@ -512,7 +618,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--record-dir",
         default="",
-        help="若指定目录（如 /tmp/last_run_frames），启动时清空旧帧并保存本次所有标注帧与 CSV",
+        help="若指定目录（如 /tmp/last_run_frames），按监控端请求分次录制原图、标注帧和 CSV",
     )
     args = parser.parse_args()
     run_on_maixcam2(

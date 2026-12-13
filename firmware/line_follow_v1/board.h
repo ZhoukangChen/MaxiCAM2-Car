@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 /* 中文注释：板级初始化、节拍、调试串口和 NUCLEO 用户按钮接口。 */
+uint32_t board_tx_drops(void);
 void board_init(void);
 uint32_t board_millis(void);
 void board_delay_ms(uint32_t duration_ms);

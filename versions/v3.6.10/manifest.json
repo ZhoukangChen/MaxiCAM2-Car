@@ -1,0 +1,29 @@
+{
+  "version": "3.6.7-a100",
+  "parent": "3.6.6",
+  "camera": "3.5",
+  "binary_sha256": "16fa1fc8b7eaa3dd829cd9dcc273424fa4174e5aa6c8ac63656991987de1049a",
+  "files": {
+    "flash_arc.py": "a9ec706ab15d8fa419589b719d03af442d00f702290beee02b3f0f60213cd8ce",
+    "README.md": "7fca600b9e64a36af9e5e7f7eb0882ba6276fd6e00606050f22a500eef2f5af8",
+    "firmware/line_follow_v1/vision_uart.c": "8df8d282061b26c397f867182456826146585785e52c4ec5a20dea06c6788767",
+    "firmware/line_follow_v1/config.h": "9c776762c504d4944cbe6553466590e5ba13179f4cf47efeba0eb0ef1662b5a8",
+    "firmware/line_follow_v1/encoder.c": "eff22c63ae178e94de3eb4c7377ef27e518ab32c9320682b5a7fd18414cc565e",
+    "firmware/line_follow_v1/motor_driver.h": "0bf61692561933ede595daed7be8da434b044c15a698046dcad4ec1875fcb2a0",
+    "firmware/line_follow_v1/obstacle.c": "e37acced0b35d12f7656ab06ebfaa34716435f69564dcb1ceffb3ed31eb03176",
+    "firmware/line_follow_v1/board.c": "88fa2f7bf935cb59b82a2a179117642103e9560142d9f392da7a523e087a35e5",
+    "firmware/line_follow_v1/startup.S": "f2443d43390864b9e333c981c575ca350e1f6a6c38400eefe0c7754963421e94",
+    "firmware/line_follow_v1/line_sensor.c": "2f14e81c0721e9f4633102def12157c2f98321263d00d6bad0148b347bc54c28",
+    "firmware/line_follow_v1/line_control.c": "dfb0ca9b505dbd452a18cc34bad1bda228c9579e8a7b36338e370084a3639fbf",
+    "firmware/line_follow_v1/build.sh": "7989c906064c1723f3477a7c3f808088d8dc89350ad3e3c9195c58e9bdc76fb3",
+    "firmware/line_follow_v1/main.c": "10f62373dc1deb568373d09f0e0902d4ac074bfe0bf29e413fcbd2f2113deba8",
+    "firmware/line_follow_v1/encoder.h": "76a128605271084ff1638212c07da03b64c49a588619841ab843ae2941ee1201",
+    "firmware/line_follow_v1/vision_uart.h": "953668da661b2266f57724f762e63af360d4273646e4c2207bebac8d2aadf365",
+    "firmware/line_follow_v1/board.h": "98eb01e86b54ef528c9edbd4f4eee680e9ab72c00e6e334cfd2aa20f86df3b5a",
+    "firmware/line_follow_v1/obstacle.h": "807208991dedfb0efb5e6e3a0b93ee00c44283f3474f884e968cf29cead37859",
+    "firmware/line_follow_v1/motor_driver.c": "6c1e4a13f43f546c5d5a1ba9ff59477e3160c807407117eb9be2ab601aba7b28",
+    "firmware/line_follow_v1/line_control.h": "909b690845eb3d59b359e60f34a166859fc7d056e0ce3b0b2c824197eef503a6",
+    "firmware/line_follow_v1/line_sensor.h": "61f7b4905a1ec050e6b1fc1932ef761f1458e333699e2b62d8fff347eb457311",
+    "firmware/uart_link_test/linker.ld": "5cb96cc747b36c392a04c17087c2ea074a0b46ade3277379000291c563a714cf"
+  }
+}

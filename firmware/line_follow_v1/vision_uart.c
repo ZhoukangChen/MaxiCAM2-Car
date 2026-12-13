@@ -1,4 +1,5 @@
 #include "vision_uart.h"
+#include "board.h"
 
 #include <stdint.h>
 
@@ -9,6 +10,7 @@
 
 #define GPIOC_MODER REG32(0x40020800U)
 #define GPIOC_PUPDR REG32(0x4002080CU)
+#define GPIOC_IDR REG32(0x40020810U)
 #define GPIOC_AFRH  REG32(0x40020824U)
 
 /* 中文注释：UART4 接收 MaixCAM2 侧口红线 TX -> NUCLEO CN7-2 / PC11 / UART4_RX (AF8)。 */
@@ -26,11 +28,31 @@
 #define UART_SR_PE   (1U << 0)
 
 #define VISION_FRAME_LEN 12U
-#define VISION_FRESH_TIMEOUT_MS 300U
+#define VISION_FRESH_TIMEOUT_MS 180U
 
 static uint8_t g_rx_buf[VISION_FRAME_LEN];
 static uint8_t g_rx_idx;
 static VisionTelemetry g_telemetry;
+
+/* 中断仅存字节和到达时刻。主循环解析，I²C 等待期间仍能接收。 */
+static volatile struct { uint32_t ms; uint8_t byte, error; } rx[256];
+static volatile uint32_t rx_in, rx_out, ore, framing, overflow, received;
+void UART4_IRQHandler(void)
+{
+    uint32_t sr = UART4_SR;
+    uint8_t byte = (uint8_t)UART4_DR;
+    uint32_t error = sr & (UART_SR_ORE | UART_SR_NF | UART_SR_FE | UART_SR_PE);
+    if (sr & UART_SR_ORE) ore++;
+    if (sr & (UART_SR_NF | UART_SR_FE | UART_SR_PE)) framing++;
+    if (!(sr & UART_SR_RXNE) && !error) return;
+    if (sr & UART_SR_RXNE) received++;
+    uint32_t next = (rx_in + 1U) & 255U;
+    if (next == rx_out) { overflow++; return; }
+    rx[rx_in].byte = byte;
+    rx[rx_in].error = (uint8_t)error;
+    rx[rx_in].ms = board_millis();
+    rx_in = next;
+}
 
 static uint16_t crc16_ccitt(const uint8_t *data, uint32_t length)
 {
@@ -67,7 +89,8 @@ void vision_uart_init(void)
     UART4_CR2 = 0U;
     UART4_CR3 = 0U;
     UART4_BRR = 139U;
-    UART4_CR1 = (1U << 13) | (1U << 2);
+    REG32(0xE000E104U) = 1U << (52 - 32);
+    UART4_CR1 = (1U << 13) | (1U << 5) | (1U << 2);
 
     g_rx_idx = 0U;
     g_telemetry.valid = 0U;
@@ -114,6 +137,29 @@ static void process_rx_byte(uint8_t byte, uint32_t now_ms)
         return;
     }
 
+    uint8_t flags = g_rx_buf[3];
+    int8_t curve = (int8_t)g_rx_buf[4], offset = (int8_t)g_rx_buf[5];
+    uint8_t warn = flags & VISION_FLAG_WARN;
+    if (!(flags & VISION_FLAG_V32) || curve < -100 || curve > 100 ||
+        offset < -100 || offset > 100 || g_rx_buf[7] > 100U || g_rx_buf[8] > 100U ||
+        (warn && (!g_rx_buf[7] || !g_rx_buf[9] || g_rx_buf[6] < 5U || g_rx_buf[6] > 41U)) ||
+        (!warn && ((flags & (VISION_FLAG_OBS_VALID | VISION_FLAG_UNCERTAIN)) ||
+                   offset || g_rx_buf[7] || g_rx_buf[9] || g_rx_buf[6] != 255U)) ||
+        ((flags & VISION_FLAG_OBS_VALID) && ((flags & VISION_FLAG_UNCERTAIN) || g_rx_buf[6] > 40U))) {
+        g_telemetry.invalid++;
+        return;
+    }
+    if (g_telemetry.valid) {
+        uint8_t jump = (uint8_t)(g_rx_buf[2] - g_telemetry.seq);
+        uint32_t dt = now_ms - g_telemetry.last_rx_ms;
+        if (jump == 0U && dt <= VISION_FRESH_TIMEOUT_MS) {
+            g_telemetry.duplicates++;
+            return;
+        }
+        if (jump > 1U) g_telemetry.gaps += jump - 1U;
+        if (dt > g_telemetry.max_gap_ms) g_telemetry.max_gap_ms = dt;
+    }
+    g_telemetry.track_id = g_rx_buf[9];
     g_telemetry.valid = 1U;
     g_telemetry.seq = g_rx_buf[2];
     g_telemetry.flags = g_rx_buf[3];
@@ -128,24 +174,32 @@ static void process_rx_byte(uint8_t byte, uint32_t now_ms)
 
 void vision_uart_poll(uint32_t now_ms)
 {
-    /* 中文注释：每次主循环最多排空 32 字节，防止异常数据阻塞 25ms 循线控制周期。 */
-    for (uint32_t count = 0U; count < 32U; count++) {
-        const uint32_t sr = UART4_SR;
-        if ((sr & (UART_SR_ORE | UART_SR_NF | UART_SR_FE | UART_SR_PE)) != 0U) {
-            (void)UART4_DR;
-            g_rx_idx = 0U;
-            continue;
-        }
-        if ((sr & UART_SR_RXNE) == 0U) {
-            break;
-        }
-        process_rx_byte((uint8_t)(UART4_DR & 0xFFU), now_ms);
+    (void)now_ms;
+    /* 主循环被动采样 CN7 两个信号脚，不改复用。变化计数只表示观察到的边沿。 */
+    static uint32_t prev;
+    static uint8_t sampled;
+    uint32_t pins = GPIOC_IDR;
+    if (sampled) {
+        if ((pins ^ prev) & (1U << 11)) g_telemetry.pc11_edges++;
+        if ((pins ^ prev) & (1U << 10)) g_telemetry.pc10_edges++;
     }
+    prev = pins;
+    sampled = 1U;
+    g_telemetry.bytes = received;
+    const uint32_t end = rx_in;
+    while (rx_out != end) {
+        if (rx[rx_out].error) g_rx_idx = 0U;
+        else process_rx_byte(rx[rx_out].byte, rx[rx_out].ms);
+        rx_out = (rx_out + 1U) & 255U;
+    }
+    g_telemetry.ore = ore;
+    g_telemetry.framing = framing;
+    g_telemetry.overflow = overflow;
 }
 
 const VisionTelemetry *vision_uart_get_state(uint32_t now_ms, uint8_t *is_fresh)
 {
-    /* 中文注释：串口打印期间也会轮询 UART4，可能出现 last_rx_ms 略大于主循环快照 now_ms，按 0ms 龄处理防止无符号下溢。 */
+    /* 中文注释：中断采样时可能出现 last_rx_ms 略大于主循环快照 now_ms，按 0ms 龄处理防止无符号下溢。 */
     if (g_telemetry.valid != 0U) {
         const int32_t diff_ms = (int32_t)(now_ms - g_telemetry.last_rx_ms);
         const uint32_t age_ms = (diff_ms <= 0) ? 0U : (uint32_t)diff_ms;

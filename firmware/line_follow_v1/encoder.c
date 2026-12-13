@@ -37,6 +37,13 @@
 #define ENC_RATIO_KD      2
 #define ENC_RATIO_I_LIMIT 3600
 
+static int16_t last_dl, last_dr;
+void encoder_delta(int16_t *left, int16_t *right)
+{
+    *left = last_dl;
+    *right = last_dr;
+}
+
 static uint16_t g_prev_l_cnt;
 static uint16_t g_prev_r_cnt;
 static int32_t g_seg_l;
@@ -104,6 +111,8 @@ void encoder_poll(void)
     const int16_t dr = (int16_t)(-(int16_t)(cur_r - g_prev_r_cnt));
     g_prev_l_cnt = cur_l;
     g_prev_r_cnt = cur_r;
+    last_dl = dl;
+    last_dr = dr;
     g_seg_l += dl;
     g_seg_r += dr;
 }

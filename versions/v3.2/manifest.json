@@ -1,0 +1,32 @@
+{
+  "version": "3.2",
+  "parent": "3.1",
+  "nucleo": "3.2",
+  "camera": "3.2",
+  "monitor": "3.2",
+  "nucleo_bin_sha256": "af674fa9a48271f9eaa8f4e0856ec607ec636b46f43f73ef1912bf7d86404cfe",
+  "files": {
+    "firmware/line_follow_v1/board.c": "88fa2f7bf935cb59b82a2a179117642103e9560142d9f392da7a523e087a35e5",
+    "firmware/line_follow_v1/board.h": "98eb01e86b54ef528c9edbd4f4eee680e9ab72c00e6e334cfd2aa20f86df3b5a",
+    "firmware/line_follow_v1/build.sh": "f656e12ce4e6ac229d44a3142cf6b8d899d6adf5026fd05114a2e57fab861bb0",
+    "firmware/line_follow_v1/config.h": "0cf3faa67a55c3b0518378c15aa6eaaee7bf12fcbe93d250c448874eee83a9d6",
+    "firmware/line_follow_v1/encoder.c": "c7203c0a72b7c205f225ed1baf9ca0a572e060725588527ba43e002d93699758",
+    "firmware/line_follow_v1/encoder.h": "595637220a5eab31d39f481e17baee372d86415be6ce35f690d72e4b66851150",
+    "firmware/line_follow_v1/line_control.c": "dfb0ca9b505dbd452a18cc34bad1bda228c9579e8a7b36338e370084a3639fbf",
+    "firmware/line_follow_v1/line_control.h": "909b690845eb3d59b359e60f34a166859fc7d056e0ce3b0b2c824197eef503a6",
+    "firmware/line_follow_v1/line_sensor.c": "2f14e81c0721e9f4633102def12157c2f98321263d00d6bad0148b347bc54c28",
+    "firmware/line_follow_v1/line_sensor.h": "61f7b4905a1ec050e6b1fc1932ef761f1458e333699e2b62d8fff347eb457311",
+    "firmware/line_follow_v1/main.c": "26927619482531fbf337a4fd317fa039c619b1623537bc38c9058a396b09a83a",
+    "firmware/line_follow_v1/motor_driver.c": "6c1e4a13f43f546c5d5a1ba9ff59477e3160c807407117eb9be2ab601aba7b28",
+    "firmware/line_follow_v1/motor_driver.h": "0bf61692561933ede595daed7be8da434b044c15a698046dcad4ec1875fcb2a0",
+    "firmware/line_follow_v1/obstacle.c": "5c3a522fc90bac5ab8d2d47e7fb44aa9cc1c40798d909d62a687f2b41529170e",
+    "firmware/line_follow_v1/obstacle.h": "f1d2c412c53f1b2e599e94a48360a74fd57631197846d9ad21b62762a1ca82de",
+    "firmware/line_follow_v1/startup.S": "f2443d43390864b9e333c981c575ca350e1f6a6c38400eefe0c7754963421e94",
+    "firmware/line_follow_v1/vision_uart.c": "8df8d282061b26c397f867182456826146585785e52c4ec5a20dea06c6788767",
+    "firmware/line_follow_v1/vision_uart.h": "953668da661b2266f57724f762e63af360d4273646e4c2207bebac8d2aadf365",
+    "firmware/uart_link_test/linker.ld": "5cb96cc747b36c392a04c17087c2ea074a0b46ade3277379000291c563a714cf",
+    "firmware/vision_uart_v2/maix_vision_uart4_v2.py": "7dffc7048cc586c9138d436a2d2ac1be1c70cc07769bcebcb71740ee9d2e9fc3",
+    "tools/monitor_line_follow.py": "d9ac6584646a224dfbd8751034be41f7bb1ad3f67087874a01e0f7bf9b92fb47",
+    "tools/tune_avoid_arc.py": "3d5f1ea3d7b99d2696c4ed5149fd33f25ce8842ceee5d78708eabb4c520450e7"
+  }
+}

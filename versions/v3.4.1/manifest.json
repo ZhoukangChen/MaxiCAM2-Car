@@ -1,0 +1,15 @@
+{
+  "version": "3.4.1",
+  "parent": "3.4",
+  "monitor_parent": "3.3",
+  "nucleo": "3.4",
+  "camera": "3.4.1",
+  "monitor": "3.4",
+  "model": "3.4",
+  "nucleo_bin_sha256": "4aeaa786438cc1e59a5370d30c452a39029a3f15473e9a5cfe421d060393274c",
+  "files": {
+    "firmware/vision_uart_v2/gold_v34.py": "ab563c57dfdac1bc6d0bf29e7142e57221d78b1132e3189daff9e7e4d5034607",
+    "firmware/vision_uart_v2/maix_vision_uart4_v2.py": "e3f0e4d561f1d66bc8ab4bec7a0eb4079f43c3a7e487d67bf7c7a0ed23129a48",
+    "firmware/vision_uart_v2/model_v34.json": "0593afb1c91cc03f4a7c0f26e6d134b6badea5acc1d188b2a1035a4696d75b84"
+  }
+}

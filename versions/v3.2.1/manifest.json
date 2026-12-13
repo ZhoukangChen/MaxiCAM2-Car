@@ -1,0 +1,13 @@
+{
+  "version": "3.2.1",
+  "parent": "3.2",
+  "scope": "host-tools",
+  "nucleo": "3.2",
+  "camera": "3.2",
+  "monitor": "3.2.1",
+  "tuner": "3.2.1",
+  "files": {
+    "tools/monitor_line_follow.py": "06eada50ec8de7736c4d622c906f117a91d7ded4b64fe22266958cd09643ca76",
+    "tools/tune_avoid_arc.py": "c30c16e442873c16b57621708137c8f7282a220bede6a523e092d99e0f91d489"
+  }
+}

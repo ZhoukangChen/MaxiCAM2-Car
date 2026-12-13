@@ -9,7 +9,14 @@
 #define VISION_FLAG_STRAIGHT_AHEAD (1U << 3)
 #define VISION_FLAG_FINISH_T       (1U << 4)
 
+#define VISION_FLAG_WARN          (1U << 5)
+#define VISION_FLAG_UNCERTAIN     (1U << 6)
+#define VISION_FLAG_V32           (1U << 7)
+
 typedef struct {
+    uint8_t track_id;
+    uint32_t bytes, pc11_edges, pc10_edges;
+    uint32_t gaps, duplicates, ore, framing, overflow, max_gap_ms, invalid;
     uint8_t valid;
     uint8_t seq;
     uint8_t flags;
