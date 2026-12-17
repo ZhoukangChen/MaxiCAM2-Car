@@ -1,0 +1,17 @@
+{
+  "run_id": "run_20261213_180009_138239",
+  "started_at": "2026-12-13T18:00:09.138239+08:00",
+  "scenario": "unspecified",
+  "monitor": "3.4",
+  "monitor_sha256": "8f19bde004bca4a8655e2776cb0881d80674b6c831dd73121b33942867c9045f",
+  "nucleo": "3.4.2",
+  "camera": "3.4.1",
+  "sync": "copied",
+  "status": "closed",
+  "warnings": [],
+  "mode": "active",
+  "snapshots": 77,
+  "camera_stop": "stop",
+  "paired_frames": 198,
+  "ended_at": "2026-12-13T18:00:26.027773+08:00"
+}

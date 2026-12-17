@@ -1,0 +1,17 @@
+{
+  "run_id": "run_20261213_181946_055769",
+  "started_at": "2026-12-13T18:19:46.055769+08:00",
+  "scenario": "empty-track",
+  "monitor": "3.4",
+  "monitor_sha256": "8f19bde004bca4a8655e2776cb0881d80674b6c831dd73121b33942867c9045f",
+  "nucleo": "3.3",
+  "camera": "unknown",
+  "sync": "incomplete",
+  "status": "closed",
+  "warnings": [
+    "camera 缺少本次版本证据"
+  ],
+  "mode": "shadow",
+  "snapshots": 47,
+  "ended_at": "2026-12-13T18:19:55.412246+08:00"
+}

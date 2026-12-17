@@ -1,0 +1,18 @@
+{
+  "run_id": "run_20261213_173327_936825",
+  "started_at": "2026-12-13T17:33:27.936825+08:00",
+  "scenario": "unspecified",
+  "monitor": "3.4",
+  "monitor_sha256": "8f19bde004bca4a8655e2776cb0881d80674b6c831dd73121b33942867c9045f",
+  "nucleo": "unknown",
+  "camera": "unknown",
+  "sync": "unconfirmed",
+  "status": "closed",
+  "warnings": [
+    "nucleo 缺少本次版本证据",
+    "camera 缺少本次版本证据"
+  ],
+  "mode": "unknown",
+  "snapshots": 70,
+  "ended_at": "2026-12-13T17:33:36.731944+08:00"
+}

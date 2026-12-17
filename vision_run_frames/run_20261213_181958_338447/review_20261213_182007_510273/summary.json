@@ -1,0 +1,31 @@
+{
+  "reviewer": "3.3",
+  "run": "run_20261213_181958_338447",
+  "scenario": "empty-track",
+  "nucleo": "3.3",
+  "camera": "3.2",
+  "monitor": "3.4",
+  "states": [
+    "START_SEEK_T",
+    "START_CLEAR_T",
+    "FOLLOW"
+  ],
+  "controls": 52,
+  "camera_rows": 127,
+  "matched": 52,
+  "route_samples": 26,
+  "ticks_per_cm": 87.0,
+  "estimated_cm": 4.28,
+  "decision_counts": {
+    "clear": 52
+  },
+  "stop_intervals": 0,
+  "reference_candidate": false,
+  "checks": [
+    "early_finish_check",
+    "incomplete_state_sequence",
+    "monitor_version_unknown",
+    "run_interrupted",
+    "version_mismatch"
+  ]
+}
