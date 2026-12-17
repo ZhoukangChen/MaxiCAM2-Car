@@ -4125,3 +4125,526 @@
 - **决定与改动**：保持 `.gitignore` 规则不变（避免后续新录制误入），使用 `git add -f vision_run_frames/` 将现有 `vision_run_frames/` 全部实测图片与遥测日志连同 `Log.md` 提交并推送至 `origin main`。
 - **验证与状态**：正在执行本地提交与远端推送。
 - **待完成**：等待远端推送结果确认。
+
+
+#### 09:33
+
+- **事项**：用户询问当前最新版本与各项速度参数，反馈避障表现不错但整体速度偏慢。本轮只读检查串口（未连线）与 `versions/v8.6/firmware/line_follow_v1/config.h`，未修改代码。
+- **决定与改动**：无代码改动；如实告知 NUCLEO 当前未插电脑 USB，最新构建版本为 **`v8.6`**，列出全部速度占空比（直道/基准 `750‰`、急弯 `600‰`、障碍预警 `480‰`、绕行全程 `500‰`、20 s 后终点区 `400‰`），并给出不牺牲避障稳定性的提速建议（新建 `v8.7` 将直道提至 `900‰`、急弯 `650‰`、绕行 `560‰`）。
+- **验证与状态**：只读参数核对完成（未改代码）。
+- **待完成**：等待用户确认目标速度档位后新建 `v8.7`。
+
+
+#### 09:36
+
+- **事项**：用户连上 NUCLEO 后要求重新核对板载实时版本与状态。本轮只读读取 `/dev/cu.usbmodem11303` 与 SWD Flash 读回比对，未改代码、未烧录。
+- **决定与改动**：无代码或硬件改动；实测确认——① 串口 `/dev/cu.usbmodem11303` 处于 `state=READY`，`visFresh=1`、`visErr=0`、`visBase=750`；② Flash 读回与 `versions/v8.6/firmware/line_follow_v1/build/nucleo_line_follow_v1.bin`（`12164 B`，SHA-256 `db2c72ce...b3bceb91`）逐字节完全一致，确认板载正是 **`v8.6`**（直道/基础 `750‰`、急弯 `600‰`、障碍预警 `480‰`、绕行全程 `500‰`、20 s 后终点区 `400‰`）。
+- **验证与状态**：只读串口与 Flash 逐字节比对确认（`v8.6` 运行正常）。
+- **待完成**：等待用户确认 `v8.7` 目标提速参数。
+
+
+#### 09:39
+
+- **事项**：用户指令将当前 `v8.6` 固定归档为 `v9.0-slow`，并基于 `v8.6` 开发高速版 `v9.0-fast`（直道/基础 `1000‰`、急弯 `750‰`、障碍预警 `600‰`、绕行 `750‰`、终点区 `600‰`，其余参数对应适配）。
+- **决定与改动**：按版本规范保留 `versions/v8.6/` 原封不动，新建两个独立版本目录：
+  - **`versions/v9.0-slow/`**（`LINE_FOLLOW_VERSION = "9.0-slow"`）：完整冻结 `v8.6` 全部逻辑与速度参数，交叉编译零警告通过（`12172 B`，SHA-256 `3c98f955af17040347fe1177d02f6e1368a5b6d60a596a59dbf09193ee240f85`）；
+  - **`versions/v9.0-fast/`**（`LINE_FOLLOW_VERSION = "9.0-fast"`）：`MOTOR_BASE_DUTY_PERMILLE = 1000U`、`VISION_STRAIGHT_BASE_DUTY_PERMILLE = 1000U`、`VISION_SHARP_CURVE_BASE_DUTY_PERMILLE = 750U`、`VISION_OBS_WARN_BASE_DUTY_PERMILLE = 600U`、`AVOID_SIN_BASE_PWM = 750`、`AVOID_SIN_REJOIN_END_PWM = 750`、`FINISH_APPROACH_BASE_DUTY_PERMILLE = 600U`；对应适配 `FINISH_APPROACH_AFTER_MS = 15000U`、`VISION_OBS_TRIGGER_DIST_CM = 26U`、`LINE_CONTROL_KD = 340`、`VISION_SPEED_SLEW_STEP_PERMILLE = 70U`、`ARC_SLEW_STEP = 110`，交叉编译零警告通过（`12128 B`，SHA-256 `ee5223987ff0431b3ecdb4a133ce159c4e26e795f168c01151c7a6b63ab9c063`）。
+- **验证与状态**：**`v9.0-slow` 与 `v9.0-fast` 均已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户按需运行 `python3 tools/flash_version.py 9.0-fast` 或 `python3 tools/flash_version.py 9.0-slow` 烧录上赛道实测。
+
+
+#### 09:44
+
+- **事项**：用户指令基于 `v9.0-fast` 放宽终点线检测门槛并将终点状态速度提至 `750‰`，新建 `v9.1-fast`。
+- **决定与改动**：按版本规范保留 `versions/v9.0-fast/` 原封不动，新建独立版本目录 `versions/v9.1-fast/`：
+  - `versions/v9.1-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.1-fast"`，`FINISH_APPROACH_BASE_DUTY_PERMILLE` 由 `600U` 提至 `750U`，`FINISH_APPROACH_MIN_RAW_BLACK` 与 `VISION_FINISH_T_SENSOR_MIN_RAW_BLACK` 由 `5U` 放宽至 `4U`，`LINE_FINISH_T_CONFIRM_SAMPLES` 由 `2U` 放宽至 `1U`（单帧立即锁刹防高速冲线）；
+  - 交叉编译零警告通过（`12040 B`，SHA-256 `f1982ec6914a7be879635454543705f54a231c692ea82b2afb759e5def63d45f`）。
+- **验证与状态**：**`v9.1-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.1-fast` 自行烧录并上赛道验证。
+
+
+#### 09:46
+
+- **事项**：用户指令将 `v9.1-fast` 进入终点区时间由 `15 s` 改为 `18 s`，新建 `v9.2-fast`。
+- **决定与改动**：按版本规范保留 `versions/v9.1-fast/` 原封不动，新建独立版本目录 `versions/v9.2-fast/`：
+  - `versions/v9.2-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.2-fast"`，`FINISH_APPROACH_AFTER_MS` 由 `15000U` 调至 `18000U`，其余不变；
+  - 交叉编译零警告通过（`12040 B`，SHA-256 `b1fe8bd0efda708bd39d7ab9f51be2b27fc35880562a5cb5e5031f25f616d21d`）。
+- **验证与状态**：**`v9.2-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.2-fast` 自行烧录并上赛道验证。
+
+
+#### 09:50
+
+- **事项**：用户明确指令修改 `v9.2-fast`，将避障触发距离由 `26 cm` 提前至 `28 cm`。
+- **决定与改动**：按用户当前轮明确指令更新 `versions/v9.2-fast/firmware/line_follow_v1/config.h`（`VISION_OBS_TRIGGER_DIST_CM`: `26U -> 28U`）与 `README.md`；交叉编译零警告通过（`12040 B`，SHA-256 `beb6fab7f7b09e6aea3bd8a48c45b3c125d1037b1d64adf14644e67e39d216a9`）。
+- **验证与状态**：**`v9.2-fast`（`28 cm` 触发）已重建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.2-fast` 自行烧录并上赛道验证。
+
+
+#### 09:55
+
+- **事项**：用户明确指令修改 `v9.2-fast`，将绕行弧度缩为原来的 `2/3`。
+- **决定与改动**：按用户当前轮明确指令更新 `versions/v9.2-fast/firmware/line_follow_v1/config.h`（`AVOID_SIN_MAX_DIFF_TICKS`: `850 -> 567`）与 `README.md`；交叉编译零警告通过（`12040 B`，SHA-256 `435512bbbb2f02b30c86008bbb134ff8b103868142b68c9166147190337f9b4e`）。
+- **验证与状态**：**`v9.2-fast`（`567` 弧度）已重建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.2-fast` 自行烧录并上赛道验证。
+
+
+#### 10:00
+
+- **事项**：用户指令将绕行幅度改回 `850`、绕行速度改为 `600‰`、障碍预警速度改为 `500‰`，新建 `v9.3-fast`。
+- **决定与改动**：按版本规范保留 `versions/v9.2-fast/` 原封不动，新建独立版本目录 `versions/v9.3-fast/`：
+  - `versions/v9.3-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.3-fast"`，`AVOID_SIN_MAX_DIFF_TICKS` 改回 `850`，`AVOID_SIN_BASE_PWM` 与 `AVOID_SIN_REJOIN_END_PWM` 设为 `600`，`VISION_OBS_WARN_BASE_DUTY_PERMILLE` 设为 `500U`，其余不变；
+  - 交叉编译零警告通过（`12040 B`，SHA-256 `cdb732caf6a7854563f4587eaca77f61b2a7db7ef6308ca7a44a9d02ed89f2a2`）。
+- **验证与状态**：**`v9.3-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.3-fast` 自行烧录并上赛道验证。
+
+
+#### 10:03
+
+- **事项**：用户明确指令将实测满意的 `v9.3-fast` 正式固定更新为 `v9.0-fast`。
+- **决定与改动**：按用户当前轮明确指令将 `v9.3-fast` 源码同步至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.3-fast` 原档不动），交叉编译零警告通过（`12040 B`，SHA-256 `384d1624c26001f37449a7a5de8da4b9e7a2b12c9c275a61b95c2431e37bacf6`）；与 `v9.0-slow` 共同组成比赛双档。
+- **验证与状态**：**`v9.0-fast` 正式版已冻结并构建通过（零警告，未烧录，交由用户自行烧录）**。
+- **待完成**：比赛时可随时通过 `python3 tools/flash_version.py 9.0-slow`（稳健保底）或 `python3 tools/flash_version.py 9.0-fast`（高速冲分）一键切换。
+
+
+#### 10:05
+
+- **事项**：用户反馈 `v9.0-fast` 直道经常摆头，指令继续调优。
+- **决定与改动**：按版本规范保留 `versions/v9.0-fast/` 原封不动，新建独立版本目录 `versions/v9.4-fast/`：
+  - `versions/v9.4-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.4-fast"`，`LINE_CONTROL_KP` 由 `340` 降至 `260`（减弱 `1000‰` 直道小偏差过纠），`LINE_CONTROL_KD` 由 `340` 提至 `420`（增强微分阻尼抑摆），其余参数不变；
+  - 交叉编译零警告通过（`12056 B`，SHA-256 `376dc213051f1e2ccbeaa8bcdc11c0b90ec4a4e5e793251ee28a07c83575c7fd`）。
+- **验证与状态**：**`v9.4-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.4-fast` 自行烧录并上赛道验证直道稳定性。
+
+
+#### 10:43
+
+- **事项**：用户明确指令将实测满意的 `v9.4-fast`（直道抑摆 `Kp=260, Kd=420`）正式固定更新为 `v9.0-fast`。
+- **决定与改动**：按用户当前轮明确指令将 `v9.4-fast` 配置同步至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.4-fast` 原档不动），交叉编译零警告通过（`12056 B`，SHA-256 `42d1d47ede20bec7434eb645e6534c41896203eb7a4b4bcf18ca84b781fa0d26`）。
+- **验证与状态**：**`v9.0-fast` 最终正式版已冻结并构建通过（零警告，未烧录，交由用户自行烧录）**。
+- **待完成**：比赛双档 `9.0-slow` 与 `9.0-fast` 均已就绪。
+
+
+#### 10:48
+
+- **事项**：用户反馈 `v9.0-fast` 直道已不再摆头，但因车速较快，在一些小拐弯处经常脱线导致整体变慢，要求继续优化。
+- **分析与改动**：排查 `line_control.c` 与 `config.h` 发现，全段统一将 `LINE_CONTROL_KP` 压到 `260` 且过弯降速步长 `LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR` 仅 `2%`/格，导致 `1000‰` 高速入小弯（`|err|=3..6`）时外轮饱和、差速不足而滑出黑线。基于 `v9.0-fast` 新建 `versions/v9.5-fast/`：
+  - `versions/v9.5-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.5-fast"`，新增 `LINE_CONTROL_CURVE_EXTRA_KP = 180`，并将 `LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR` 由 `2U` 提至 `5U`；
+  - `versions/v9.5-fast/firmware/line_follow_v1/line_control.c`：改为分段非线性比例项——`|err| <= 2` 仍保持 `Kp = 260` 抑直道摆头，`|err| >= 3` 对超出 2 的误差额外叠加 `180` 增益增强过弯抓线；
+  - 交叉编译零警告通过（`12176 B`，SHA-256 `03936bc09741fb941a7374de192f2f628e3c663cd19f4034f70bde3ad24866c4`）。
+- **验证与状态**：**`v9.5-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.5-fast` 自行烧录并上赛道验证小弯抓线与直道稳定性。
+
+
+#### 10:54
+
+- **事项**：用户要求将 `v9.5-fast` 的进入终点状态时间改为 17 s。
+- **决定与改动**：按版本留档规范由 `versions/v9.5-fast/` 派生新建 `versions/v9.6-fast/`：
+  - `versions/v9.6-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.6-fast"`，`FINISH_APPROACH_AFTER_MS` 由 `18000U`（18 s）改为 `17000U`（17 s），其余参数不变；
+  - 交叉编译零警告通过（`12176 B`，SHA-256 `2460795be4c2d69ae9a314b361e82b9675d1920742c489e2c36f423545853fce`）。
+- **验证与状态**：**`v9.6-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.6-fast` 自行烧录并上赛道验证。
+
+
+#### 10:57
+
+- **事项**：用户询问“为什么现在寻不到线会停一下”。
+- **分析与回答**：查阅 `versions/v9.6-fast/firmware/line_follow_v1/main.c`（L765–825）的丢线分支，向用户说明导致肉眼感觉“停一下/顿一下”的三个直接原因：
+  1. 车底丢线超 50 ms 且相机能看到线时，进入视觉领航分支，占空比直接从 `1000‰` 骤降到 `460‰`（右轮 `×80%`）；
+  2. 车底与视觉同时丢线超 300 ms（12 帧）时，进入 `STATE_RECOVER_REVERSE` 从正向高速直接切 `-320‰` 倒退，正反转切换瞬间会先刹停；
+  3. 若在绕障回线后 600 ms 内丢线 100 ms，会触发 `AVOID_OVERSHOOT` 主动 `motor_brake_hold()` 刹车进入三步兜底。
+- **验证与状态**：纯代码静态分析与问答，未修改代码或烧录。
+- **待完成**：等待用户确认是哪一种场景，决定是否调高视觉领航速度或调整丢线处理逻辑。
+
+
+#### 11:00
+
+- **事项**：用户询问慢速版（`v9.0-slow`）进入终点状态的时间。
+- **核对与回答**：核对 `versions/v9.0-slow/firmware/line_follow_v1/config.h`（L44–46），确认为 **`20 s`**（`FINISH_APPROACH_AFTER_MS = 20000U`），进入终点区后基础占空比降为 `400‰`，终点 T 判定门槛为 `>=5` 路黑，且仍允许避障。
+- **验证与状态**：纯配置核对与问答，未修改代码或烧录。
+- **待完成**：无。
+
+
+#### 11:02
+
+- **事项**：用户明确指令修改 `v9.0-slow`，将进入终点状态的时间改为 18 s。
+- **决定与改动**：按用户明确指令直接更新 `versions/v9.0-slow/firmware/line_follow_v1/config.h`：
+  - `FINISH_APPROACH_AFTER_MS`：`20000U`（20 s）→ `18000U`（18 s），其余参数不变；
+  - 交叉编译零警告通过（`12172 B`，SHA-256 `f2d7314ab2fac7705b70e27f8b5fa55cf540c485db5264bca5750705ef6e8648`）。
+- **验证与状态**：**`v9.0-slow` 已重新构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.0-slow` 自行烧录并上赛道验证。
+
+
+#### 11:07
+
+- **事项**：用户要求加强快速版的咬线能力，解决老是丢线减速的问题。
+- **决定与改动**：由 `versions/v9.6-fast/` 派生新建 `versions/v9.7-fast/`，做三处针对性强化：
+  - `versions/v9.7-fast/firmware/line_follow_v1/config.h` & `line_control.c`：分段咬线门槛从 `|err| >= 3` 提前到 `|err| >= 2`（仅中心 `|err| <= 1` 保持低 `Kp = 260` 抑直道摆头），额外增益 `LINE_CONTROL_CURVE_EXTRA_KP` 从 `180` 提至 `260`；同时将边缘急弯强拉门槛 `LINE_SHARP_CURVE_ERR_THRESHOLD` 从 `7` 降至 `6`，不等滑出探头边缘就提前大差速拉回；
+  - `versions/v9.7-fast/firmware/line_follow_v1/main.c`：车底短暂丢线、视觉接管领航时的基础占空比从 `460‰` 提至 `680‰`，消除丢线瞬间的明显降速顿挫；
+  - 交叉编译零警告通过（`12180 B`，SHA-256 `bcd8b5443a369f6e4a79dd838592a1d2947decd3742d2bf87bf644d47207af19`）。
+- **验证与状态**：**`v9.7-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.7-fast` 自行烧录并上赛道验证强咬线效果。
+
+
+#### 11:11（补记）
+
+- **事项**：用户烧录 `v9.7-fast` 后发车 1 s 即停机，贴出监控串口日志询问原因。
+- **分析与回答**：日志显示发车前 `11:10:15`–`11:10:39` 连续 24 秒报 `I2C_ERR stage=BUS_IDLE code=BUS_BUSY`，离开起点 T 后仅 0.23 s（`11:10:50.738`）即报 `I2C_ERR stage=ADDR_R code=NACK` 并触发 `STOP state=FAULT_SENSOR`。判断为车底八路循线板 I²C 线束接触不良，提醒用户先断电再重新拔插压紧 `VCC/GND/SDA/SCL` 四线。
+- **验证与状态**：纯日志诊断，未修改代码；用户随后反馈已修复接线。
+
+
+#### 11:14
+
+- **事项**：用户确认接线已修好，并反馈 `v9.7-fast` 绕行回线后会“顿一下”。
+- **分析与改动**：排查 `versions/v9.7-fast/firmware/line_follow_v1/main.c`（L613、L656），发现绕行全程速度为 `600‰`，但 `AVOID_DONE` 回线接管 `STATE_FOLLOW` 时硬编码将 `g_vision_base_duty` 压低到 `300U`（直接腰斩），随后再按每帧 `70‰` 爬坡，导致回线瞬间明显顿挫。基于 `v9.7-fast` 派生新建 `versions/v9.8-fast/`：
+  - `versions/v9.8-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.8-fast"`；
+  - `versions/v9.8-fast/firmware/line_follow_v1/main.c`：将两处回线接管的 `g_vision_base_duty` 从 `300U` 改为 `AVOID_SIN_BASE_PWM`（`600‰`），与绕行速度无缝衔接；
+  - 交叉编译零警告通过（`12180 B`，SHA-256 `dcf8c708fb014d76e199890d417616af40189b7cc1e0e5d62e7fba2173fd19e4`）。
+- **验证与状态**：**`v9.8-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.8-fast` 自行烧录并上赛道验证回线平顺度。
+
+
+#### 11:20
+
+- **事项**：用户反馈 `v9.8-fast` 在终点状态拐末尾 U 形弯时突然停下来。
+- **分析与回答**：核对 `versions/v9.8-fast/firmware/line_follow_v1/config.h`（L41–47）与 `main.c`（L508–525），原因为之前放宽终点门槛时把 `FINISH_APPROACH_MIN_RAW_BLACK` 降到了 `4U` 且 `LINE_FINISH_T_CONFIRM_SAMPLES` 降到了 `1U`（单帧即锁刹）。快速版 17 s 时车正在 U 形急弯里，斜压黑线很容易单帧（25 ms）同时触发 4 路黑，直接误判为终点横线锁刹停机。建议将门槛收紧回 `>=5` 路黑 + 连续 `2` 帧（50 ms）确认。
+- **验证与状态**：纯代码分析与问答，未修改代码或烧录。
+- **待完成**：等待用户确认是否按 `>=5` 路黑 + 连续 `2` 帧生成 `v9.9-fast`。
+
+
+#### 11:21
+
+- **事项**：用户确认按 `>=5` 路黑 + 连续 `2` 帧（50 ms）回调终点门槛，生成 `v9.9-fast`。
+- **决定与改动**：由 `versions/v9.8-fast/` 派生新建 `versions/v9.9-fast/`：
+  - `versions/v9.9-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.9-fast"`，`FINISH_APPROACH_MIN_RAW_BLACK` 与 `VISION_FINISH_T_SENSOR_MIN_RAW_BLACK` 由 `4U` 回调至 `5U`，`LINE_FINISH_T_CONFIRM_SAMPLES` 由 `1U` 回调至 `2U`，其余参数不变；
+  - 交叉编译零警告通过（`12268 B`，SHA-256 `b2a7a98dc107668410dc4b9f3e07459a3de79c623fcb849d70e00f82ef03eca9`）。
+- **验证与状态**：**`v9.9-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.9-fast` 自行烧录并上赛道验证 U 形弯与终点停车。
+
+
+#### 11:23
+
+- **事项**：用户反馈最新监控（`vision_run_frames/run_20261217_112205_188732`）中，绕行回线时仍然会顿一下、减速。
+- **分析与改动**：查阅 `vision_run_frames/run_20261217_112205_188732/nucleo_raw.log`（如 `11:22:09.826`、`11:22:17.388`），发现 `AVOID_DONE` 之后 `visBase` 立刻从 `600` 掉到 `460` 再压死在 `300` 持续约 0.45 s。根因在 `main.c` 的 `compute_vision_base_duty()`（L305–308）里还残留了 `AVOID_DONE` 后 450 ms 内强行压到 `target = 300U` 的限速。基于 `versions/v9.9-fast/` 派生新建 `versions/v9.10-fast/`：
+  - `versions/v9.10-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.10-fast"`；
+  - `versions/v9.10-fast/firmware/line_follow_v1/main.c`：`compute_vision_base_duty()` 中回线保护窗口改为前 300 ms 维持与绕行一致的 `AVOID_SIN_BASE_PWM`（`600‰`），之后平滑加速至 `1000‰`；
+  - 交叉编译零警告通过（`12268 B`，SHA-256 `27c4af2c9da11abea4571e433e6ebfc5b8636beeaea7687d5dba3f1126f8c280`）。
+- **验证与状态**：**`v9.10-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.10-fast` 自行烧录并上赛道验证回线完全无顿挫。
+
+
+#### 11:27
+
+- **事项**：用户反馈 `v9.10-fast` 回线 600‰ 后绕行变差，要求将 `compute_vision_base_duty()` 的前 300 ms 回线保护窗改为 `450‰`。
+- **决定与改动**：由 `versions/v9.10-fast/` 派生新建 `versions/v9.11-fast/`：
+  - `versions/v9.11-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.11-fast"`；
+  - `versions/v9.11-fast/firmware/line_follow_v1/main.c`：`compute_vision_base_duty()` 前 300 ms 回线保护窗目标与 `AVOID_DONE` 接管初速由 `600‰` 调整为 `450‰`（`450U`），其余参数不变；
+  - 交叉编译零警告通过（`12268 B`，SHA-256 `1f80d7bc23137272b9ad7df1df592ad0ed9cfd212aadf19ef782c1593e8f87c2`）。
+- **验证与状态**：**`v9.11-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.11-fast` 自行烧录并上赛道验证。
+
+
+#### 11:30
+
+- **事项**：用户明确指令将 `v9.11-fast` 固定为 `v9.0-fast`，并询问最新监控（`vision_run_frames/run_20261217_112911_947834`）中最后 U 形弯摆头很严重的原因。
+- **决定与改动**：
+  - 按用户明确指令将 `versions/v9.11-fast/` 同步固定至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.11-fast` 原档不动），交叉编译零警告通过（`12268 B`，SHA-256 `d4c1fd7139aa8303063cc77b5600ee27af40fa0592d3cc7160646ca6889c4b12`）；
+  - 查阅 `vision_run_frames/run_20261217_112911_947834/nucleo_raw.log`（`11:29:28.812`–`11:29:30.241`），确认末尾 U 形弯摆头原因为：`750‰–1000‰` 高速过弯 + 边缘急弯门槛降至 `|err| >= 6` 触发大差速开关式切换（`pos=+7` 时 `pwmL=562/pwmR=45` 猛右甩，直接甩过黑线到 `pos=-6` 触发 `pwmL=45/pwmR=562` 猛左甩），形成左右乒乓震荡。
+- **验证与状态**：**`v9.0-fast` 已更新固定并零警告编译通过（未烧录，交由用户按需烧录）**。
+- **待完成**：等待用户决定是否针对末尾 U 形弯继续微调（如回调急弯门槛或降低终点区速度）。
+
+
+#### 11:32
+
+- **事项**：用户要求将 `LINE_SHARP_CURVE_ERR_THRESHOLD` 回调回 `7`，让 `|err| = 6` 走平滑 PD 而不是硬切急弯大差速。
+- **决定与改动**：由 `versions/v9.0-fast/` 派生新建 `versions/v9.12-fast/`：
+  - `versions/v9.12-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.12-fast"`，`LINE_SHARP_CURVE_ERR_THRESHOLD` 由 `6` 回调至 `7`，其余参数不变；
+  - 交叉编译零警告通过（`12268 B`，SHA-256 `824a420ccbbf791b19c3e70605655bd7a39a13b699c703a7ecbc01a0f8129125`）。
+- **验证与状态**：**`v9.12-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.12-fast` 自行烧录并上赛道验证末尾 U 形弯平顺度。
+
+
+#### 11:39
+
+- **事项**：用户询问 `v9.0-fast` 终点状态速度，并贴出 `vision_run_frames/run_20261217_113808_875768` 监控结果，询问为什么后面那段仍然摆头很严重。
+- **核对与分析**：
+  - `v9.0-fast` 的终点状态速度为 **`750‰`**（`FINISH_APPROACH_BASE_DUTY_PERMILLE = 750U`，起跑 17 s 后进入）；
+  - 核对用户终端命令与 `vision_run_frames/run_20261217_113808_875768/nucleo_raw.log`（`11:38:26.895`–`11:38:30.878`）：用户在烧完 `9.12-fast` 后紧接着又烧回了 **`9.0-fast`**，因此这趟跑的是未回调门槛的 `9.0-fast`（`LINE_SHARP_CURVE_ERR_THRESHOLD = 6`），日志中 `pos = +6 / -6` 反复硬切 `562/45` 与 `45/562`（甚至 `750/60`）导致剧烈乒乓摆头。
+- **验证与状态**：纯配置核对与日志分析，未修改代码或烧录。
+- **待完成**：建议用户先直接烧录测试 `9.12-fast`（已把急弯门槛回调为 `7`），若仍觉末尾速度偏快可再把终点区速度从 `750‰` 降至 `600‰`。
+
+
+#### 11:41
+
+- **事项**：用户对比 `v9.12-fast`（`run_20261217_114013_089284`）与上一趟 `v9.0-fast`（`run_20261217_113808_875768`），询问为什么 `v9.12-fast` 到终点没有停下来。
+- **对比分析**：查阅 `vision_run_frames/run_20261217_114013_089284/nucleo_raw.log`（`11:40:31.756`–`11:40:31.959`）：
+  - 上一趟 `v9.0-fast` 跑了 18.45 s 才到终点，此时早已进入 17 s 终点区（`visBase = 750`），稳稳压到 `>=5` 路黑刹停；
+  - 这一趟 `v9.12-fast` 跑得更快，在 `11:40:31.858`（起跑约 **16.9 s**）就已经冲到终点横线，**早于 17 s 门槛约 0.1 s**，日志显示此时 `visBase` 仍是 `1000`（到 `11:40:31.959` 才降为 `750`），车以 `1000‰` 满速斜压 `rawCount = 4`（`black = 0x0F`）一闪而过，直接冲出终点线进入全白区。
+- **验证与状态**：纯日志对比分析，未修改代码或烧录。
+- **待完成**：建议将快速版终点区提前至 `15 s`（`15000U`），确保快速版无论跑多快都能提前进入终点区减速抓线。
+
+
+#### 11:42
+
+- **事项**：用户确认将快速版进入终点区时间提前到 15 s。
+- **决定与改动**：由 `versions/v9.12-fast/` 派生新建 `versions/v9.13-fast/`：
+  - `versions/v9.13-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.13-fast"`，`FINISH_APPROACH_AFTER_MS` 由 `17000U`（17 s）提前至 `15000U`（15 s），其余参数不变；
+  - 交叉编译零警告通过（`12268 B`，SHA-256 `7a0d2e113f6472eb298159d702b2a5625864b67bf6d0e7b0e4c4fc556283fc16`）。
+- **验证与状态**：**`v9.13-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.13-fast` 自行烧录并上赛道验证终点刹停与 U 形弯平顺度。
+
+
+#### 11:45
+
+- **事项**：用户明确指令将实测通过的 `v9.13-fast` 正式固定更新为 `v9.0-fast`。
+- **决定与改动**：按用户明确指令将 `versions/v9.13-fast/` 同步固定至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.13-fast` 原档不动），交叉编译零警告通过（`12268 B`，SHA-256 `cc94b91ee8c774e4955bb1fd2b8889aeac6a351ff374541dcf021df804cd245e`）。
+- **验证与状态**：**`v9.0-fast` 最终正式版已冻结并零警告编译通过（未烧录，交由用户按需烧录）**。
+- **待完成**：比赛双档 `9.0-slow`（18 s 终点区）与 `9.0-fast`（15 s 终点区、强咬线分段 PD、急弯门槛 7、回线 450‰ 保护窗）均已就绪。
+
+
+#### 11:46
+
+- **事项**：用户要求将快速版进入终点区时间调成 16 s，并询问还有哪些可以优化速度的地方。
+- **决定与改动**：
+  - 由 `versions/v9.0-fast/` 派生新建 `versions/v9.14-fast/`，将 `FINISH_APPROACH_AFTER_MS` 由 `15000U`（15 s）改为 `16000U`（16 s），交叉编译零警告通过（`12268 B`，SHA-256 `3c867f4b153db280545d3fd0f8fb3c9a5a3ca501abbc581a3a962dbafe8aff75`）；
+  - 梳理并向用户列出 4 个低风险提速空间：缩短起步斜坡（`900 ms -> 450 ms`）、收窄/提高障碍预警减速（`42 cm / 500‰ -> 36 cm / 650‰`）、加快出弯/回线提速斜坡（`70‰ -> 100‰/帧`）与缩短回线保护窗（`300 ms -> 200 ms`）、小幅提高急弯基准（`750‰ -> 800‰`）。
+- **验证与状态**：**`v9.14-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：等待用户确认是否先烧录 `9.14-fast` 或选择上述提速项合入下一版。
+
+
+#### 11:47
+
+- **事项**：用户确认实施前 3 项低风险提速优化。
+- **决定与改动**：由 `versions/v9.14-fast/`（16 s 终点区）派生新建 `versions/v9.15-fast/`：
+  - `versions/v9.15-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.15-fast"`，`MOTOR_START_RAMP_DURATION_MS` `900U -> 450U`，`VISION_OBS_WARN_DIST_CM` `42U -> 36U`，`VISION_OBS_WARN_BASE_DUTY_PERMILLE` `500U -> 650U`，`VISION_SPEED_SLEW_STEP_PERMILLE` `70U -> 100U`；
+  - `versions/v9.15-fast/firmware/line_follow_v1/main.c`：回线 `450‰` 保护窗时长由 `300 ms` 缩至 `200 ms`；
+  - 交叉编译零警告通过（`12264 B`，SHA-256 `f9c747b2a93ec1a1ebff53387fbba923a3a3c1cc6a3ec9149f7e7de1ee6210fb`）。
+- **验证与状态**：**`v9.15-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.15-fast` 自行烧录并上赛道验证提速效果与稳定性。
+
+
+#### 11:56
+
+- **事项**：用户贴出 `v9.15-fast` 实测监控（`vision_run_frames/run_20261217_115525_698007`，起跑至压终点约 17.17 s），询问还有哪些提速空间以及为什么最后没停下来。
+- **日志分析**：
+  - **为什么没停下来**：`11:55:44.515` 已进入 16 s 终点区（`visBase = 750`），且车底**实打实压到了 `rawCount = 6`（`black = 0x3F`）**并切到了 `pwmL=120, pwmR=120` 等待第 2 帧确认；但 `750‰` 车速过 `2 cm` 终点横线不到 `50 ms`（2 帧），下一帧就滑出横线变全白（`0xFF`），导致 `LINE_FINISH_T_CONFIRM_SAMPLES = 2U` 漏检。只需保留 `>=5` 路黑防 U 形弯误触发，同时把 `LINE_FINISH_T_CONFIRM_SAMPLES` 改回 `1U`（单帧即锁刹）即可彻底解决。
+  - **还能提速的地方**：本次最大耗时在绕障后冲出触发兜底（第 1 个障碍 `11:55:32.415–33.155` 倒车+旋转耗 0.74 s，第 3 个障碍耗 0.13 s，合计近 0.9 s）；此外 3 次绕行画弧共耗 3.8 s（`600‰`），若绕行提至 `680‰`、急弯提至 `820‰` 还能再省约 0.6–0.8 s。
+- **验证与状态**：纯日志分析，未修改代码或烧录。
+- **待完成**：等待用户确认是否先改 `>=5` 路黑单帧锁刹（必改）以及是否同步提高绕行/急弯速度。
+
+
+#### 11:58
+
+- **事项**：用户确认按建议生成 `v9.16-fast`（修复终点单帧锁刹并同步提速绕行与急弯）。
+- **决定与改动**：由 `versions/v9.15-fast/` 派生新建 `versions/v9.16-fast/`：
+  - `versions/v9.16-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.16-fast"`，`LINE_FINISH_T_CONFIRM_SAMPLES` 由 `2U` 改为 `1U`（保留 `>=5` 路黑门槛防 U 形弯误停），`FINISH_APPROACH_AFTER_MS` 设为 `15000U`（15 s，防提速后早于 16 s 冲过终点），`AVOID_SIN_BASE_PWM` / `AVOID_SIN_REJOIN_END_PWM` 由 `600` 提至 `680`，`VISION_SHARP_CURVE_BASE_DUTY_PERMILLE` 由 `750U` 提至 `820U`；
+  - `versions/v9.16-fast/firmware/line_follow_v1/main.c`：回线 `450‰` 保护窗微调为 `260 ms`；
+  - 交叉编译零警告通过（`12180 B`，SHA-256 `81c095deeecab2dbc4136f14ac0a958de6c484604bc38d7b2cddd70b095da6a1`）。
+- **验证与状态**：**`v9.16-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.16-fast` 自行烧录并上赛道验证。
+
+
+#### 12:01
+
+- **事项**：用户贴出 `v9.16-fast` 实测监控（`vision_run_frames/run_20261217_120015_988836`，起跑至终点锁刹 17.07 s），反馈三个问题：绕回黑线时冲出、有些避障没避到、最后 U 形弯摆头。
+- **分析与回答**：结合日志时间线给出明确结论：
+  - `v9.16-fast` 的 **`15 s` + `>=5` 路黑单帧锁刹** 生效良好，终点稳稳停住；
+  - 但绕行提到 `680‰`、急弯提到 `820‰`、预警提到 `36 cm / 650‰` 后，虽然单段更快，却导致第 1 个障碍冲线倒车耗掉 1.35 s、末尾 U 形弯脱线触发 `RECOVER_REV` 耗掉 0.41 s，稳定性下降且总时间反而没快；
+  - 建议回退到稳定底盘（`600‰` 绕行、`750‰` 急弯、`42 cm / 500‰` 预警、急弯门槛 `7`、`300 ms @ 450‰` 回线），仅保留 **起步 `450 ms`** 与 **`15 s` + `>=5` 路黑单帧锁刹**，打包为 `v9.17-fast`。
+- **验证与状态**：纯日志分析，未修改代码或烧录。
+- **待完成**：等待用户确认是否按该稳定组合生成 `v9.17-fast`。
+
+
+#### 12:03
+
+- **事项**：用户指示直接退回 `v9.15-fast` 的行驶与绕障参数，仅保留终点单帧锁刹修复，生成 `v9.17-fast`。
+- **决定与改动**：直接由 `versions/v9.15-fast/` 派生新建 `versions/v9.17-fast/`：
+  - `versions/v9.17-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.17-fast"`，`LINE_FINISH_T_CONFIRM_SAMPLES` 由 `2U` 改为 `1U`（保留 `>=5` 路黑），`FINISH_APPROACH_AFTER_MS` 由 `16000U` 改为 `15000U`（15 s），其余全部沿用 `v9.15-fast`（`600‰` 绕行、`750‰` 急弯、起步 `450 ms`、预警 `36 cm / 650‰`、提速 `100‰/帧`、回线 `200 ms @ 450‰`）；
+  - 交叉编译零警告通过（`12180 B`，SHA-256 `4b3348db6e4e7d8060503e7c4d1dcc01faa3d2d295952ea494b2e846e9d500eb`）。
+- **验证与状态**：**`v9.17-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.17-fast` 自行烧录并上赛道验证。
+
+
+#### 12:07
+
+- **事项**：用户贴出 `v9.17-fast` 监控（`vision_run_frames/run_20261217_120630_576751`），询问最后一个障碍物为什么没有避过去。
+- **日志分析**：查阅 `vision_run_frames/run_20261217_120630_576751/nucleo_raw.log`（`12:06:44.024`–`12:06:47.107`）：
+  - 最后一个障碍物其实在 `12:06:44.024` 已经触发了 `AVOID_START left w=61%`，但 `12:06:44.872` 回线后冲出黑线，触发 `AVOID_OVERSHOOT` 兜底（倒车+原地左转耗时 1.38 s），直到 `12:06:46.737` 才回到 `FOLLOW`；
+  - 此时因前面两处兜底耗掉了时间，`15 s` 终点区已经打开（`visBase = 750`），`AVOID_ALIGN done` 后仅过了 **307 ms**（刚超过 `300 ms` 终点冷却期），车头还没摆正就压到 `rawCount = 8`（`black = 0xFF`），被单帧锁刹直接判成 `FINISH_T(SENSOR)` 提前停在了第 4 个障碍物附近。
+- **验证与状态**：纯日志分析，未修改代码或烧录。
+- **待完成**：建议把 `finish_sensor_cooldown_clear`（绕障回线后屏蔽终点判定的冷却时间）从 `300 ms` 拉长到 `1200 ms`，避免刚绕完第 4 个障碍还没摆正车头就被误判成终点。
+
+
+#### 12:09
+
+- **事项**：用户明确指令固定更新为 `v9.0-fast`。
+- **决定与改动**：按用户明确指令将 `versions/v9.17-fast/` 同步固定至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.17-fast` 原档不动），并在 `versions/v9.0-fast/firmware/line_follow_v1/main.c`（L517）合入 `1200 ms` 绕障回线后终点屏蔽冷却期（`300U -> 1200U`），交叉编译零警告通过（`12228 B`，SHA-256 `ef6a335234d43c0c07513b369c36863fe4926869e4f3dc0f1361c60f3315794e`）。
+- **验证与状态**：**`v9.0-fast` 最终正式版已冻结并零警告编译通过（未烧录，交由用户按需烧录）**。
+- **待完成**：比赛双档 `9.0-slow`（18 s 终点区）与 `9.0-fast`（15 s 终点区 + `>=5` 路黑单帧锁刹 + `1200 ms` 绕障后终点冷却）均已就绪。
+
+
+#### 12:17
+
+- **事项**：用户贴出 `v9.0-fast` 实测监控（`vision_run_frames/run_20261217_121553_187504`，起跑至终点锁刹 17.88 s，4 个障碍全部绕过且终点稳停），反馈最后 U 形弯还是摆头严重。
+- **分析与回答**：确认 4 障碍与终点锁刹全部正常，末尾摆头是因为 15 s 进入终点区后仍维持 `750‰`（`FINISH_APPROACH_BASE_DUTY_PERMILLE = 750U`）叠加高咬线增益过 U 形弯。建议将终点区速度从 `750‰` 降至 `600‰`（仅影响最后约 2.5 s 的 U 形弯和进线，最多慢 ~0.3 s，但 U 形弯会稳很多且刹车更短）。
+- **验证与状态**：纯监控复盘与建议，未修改代码或烧录。
+- **待完成**：等待用户确认是否将 `v9.0-fast` 终点区速度调至 `600‰`。
+
+
+#### 12:18
+
+- **事项**：用户确认将 `v9.0-fast` 终点区速度从 `750‰` 降至 `600‰`。
+- **决定与改动**：按用户明确指令更新 `versions/v9.0-fast/firmware/line_follow_v1/config.h`（`FINISH_APPROACH_BASE_DUTY_PERMILLE` `750U -> 600U`）与 `versions/v9.0-fast/README.md`，交叉编译零警告通过（`12228 B`，SHA-256 `0d01a2e0e51c404cff84a1764a47f0143ec99f3230ac76f22d6174dd67fb66a4`）。
+- **验证与状态**：**`v9.0-fast` 已重新构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.0-fast` 自行烧录并上赛道验证末尾 U 形弯平顺度。
+
+
+#### 12:20
+
+- **事项**：用户反馈 `v9.0-fast` 实测（`vision_run_frames/run_20261217_121940_922238`）刚开始这段直接掉头。
+- **日志分析**：查阅 `vision_run_frames/run_20261217_121940_922238/nucleo_raw.log`（`12:19:45.571`–`12:19:48.163`）：
+  - 第 1 个障碍物在 `12:19:45.571` 已经正常回线（`AVOID_DONE`），随后正常循线 447 ms 并加速到 `1000‰`；
+  - `12:19:46.018` 高速过小弯短暂闪白 100 ms，因仍在 `600 ms` 的 `AVOID_OVERSHOOT` 判定窗内（`447 ms < 600 ms`），被误判成“垂直冲过黑线”，随后连续执行 `450 ms` 左拐 + `1000 ms` 倒车 + `1200 ms` 原地左转，把车直接转了 180° 掉头。
+- **验证与状态**：纯日志诊断，未修改代码或烧录。
+- **待完成**：建议将 `main.c`（L766）中 `AVOID_OVERSHOOT` 触发窗口由 `600 ms` 收窄至 `250 ms`（真正垂直冲线会在回线后 100–200 ms 内立刻全白，绝不会在正常循线半秒后才触发）。
+
+
+#### 12:22
+
+- **事项**：用户确认收窄 `AVOID_OVERSHOOT` 判定窗，并要求新建版本而非直接修改 `v9.0-fast`。
+- **决定与改动**：由 `versions/v9.0-fast/` 派生新建 `versions/v9.18-fast/`（保留 `v9.0-fast` 原样不动）：
+  - `versions/v9.18-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.18-fast"`；
+  - `versions/v9.18-fast/firmware/line_follow_v1/main.c`（L766）：`AVOID_OVERSHOOT` 冲线判定窗由 `600U`（600 ms）收窄至 `250U`（250 ms），其余参数不变；
+  - 交叉编译零警告通过（`12228 B`，SHA-256 `c20277a3f5eef6c19ea003b262818aa28a56ecbb956e2a5433f5880828be2cee`）。
+- **验证与状态**：**`v9.18-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.18-fast` 自行烧录并上赛道验证。
+
+
+#### 12:25
+
+- **事项**：用户明确指令将实测通过的 `v9.18-fast` 正式固定为 `v9.0`。
+- **决定与改动**：由 `versions/v9.18-fast/` 创建正式定型目录 `versions/v9.0/`（`LINE_FOLLOW_VERSION = "9.0"`，保留 `v9.18-fast`、`v9.0-fast`、`v9.0-slow` 原档不动），交叉编译零警告通过（`12220 B`，SHA-256 `c482d2f4272e90d00eefd863d5a32a1c91945a0354cd691ddacc68b5b18bea5d`）。
+- **验证与状态**：**`v9.0` 正式定型版已冻结并零警告编译通过（未烧录，交由用户按需烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.0` 即可烧录正式版（备用慢速档 `9.0-slow`）。
+
+
+#### 12:27
+
+- **事项**：用户贴出 `v9.18-fast` 监控（`vision_run_frames/run_20261217_122639_087129`），询问为什么绕第二个障碍物时冲出了黑线。
+- **日志分析**：查阅 `vision_run_frames/run_20261217_122639_087129/nucleo_raw.log`（`12:26:45.367`–`12:26:49.761`）：
+  - `12:26:46.814`（绕行 1.45 s）时车底其实**已经稳稳压回黑线**（`rawCount = 3, black = 0x0E, pos = +3, conf = 100`），且前视相机也报了 `LINE_VALID`（`visFlags = 0x85`），但该帧 `visConf = 21`，低于双重确认门槛 `AVOID_REJOIN_VIS_CONF_MIN = 40U`；
+  - 因此程序把真黑线当成“地面印刷字”拒收了，直接从黑线上冲了过去，在白区绕了 3 秒才撞回线触发 `AVOID_PERP`。
+- **验证与状态**：纯日志诊断，未修改代码或烧录。
+- **待完成**：建议将 `AVOID_REJOIN_VIS_CONF_MIN` 由 `40U` 降至 `15U`（仍保留 `LINE_VALID` 标志位过滤地面字），避免斜角回线时因视觉置信度略低而拒收真黑线。
+
+
+#### 12:28
+
+- **事项**：用户确认出 `v9.19-fast`，降低回线视觉置信度门槛。
+- **决定与改动**：由 `versions/v9.18-fast/` 派生新建 `versions/v9.19-fast/`：
+  - `versions/v9.19-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.19-fast"`，`AVOID_REJOIN_VIS_CONF_MIN` 由 `40U` 降至 `15U`（仍保留 `VISION_FLAG_LINE_VALID` 过滤地面印刷字），其余参数不变；
+  - 交叉编译零警告通过（`12228 B`，SHA-256 `6f6ee12cddab528ef9ba205e3d3debb558053d287999508091290be2c7cc392e`）。
+- **验证与状态**：**`v9.19-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.19-fast` 自行烧录并上赛道验证。
+
+
+#### 12:31
+
+- **事项**：用户明确指令将 `v9.19-fast` 固定到 `v9.0-fast`，并询问现在的避障触发距离。
+- **决定与改动**：按用户明确指令将 `versions/v9.19-fast/` 同步固定至 `versions/v9.0-fast/`（版本号保持 `"9.0-fast"`，保留 `v9.19-fast` 原档不动），交叉编译零警告通过（`12228 B`，SHA-256 `1ef9164d6acec16f067cb8f8c27635ee5882a425de0829c64d3bef174ca0ff07`）；向用户确认当前避障触发距离为 **`28 cm`**（`36 cm` 提前预警降速到 `650‰`）。
+- **验证与状态**：**`v9.0-fast` 最终正式版已冻结并零警告编译通过（未烧录，交由用户按需烧录）**。
+- **待完成**：用户可按需运行 `python3 tools/flash_version.py 9.0-fast` 烧录。
+
+
+#### 12:32
+
+- **事项**：用户要求将避障触发距离调到 30 cm，并在 36 cm 提前预警降速到 `600‰`。
+- **决定与改动**：由 `versions/v9.0-fast/` 派生新建 `versions/v9.20-fast/`：
+  - `versions/v9.20-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.20-fast"`，`VISION_OBS_TRIGGER_DIST_CM` `28U -> 30U`（30 cm），`VISION_OBS_WARN_BASE_DUTY_PERMILLE` `650U -> 600U`（保持 `VISION_OBS_WARN_DIST_CM = 36U`），其余参数不变；
+  - 交叉编译零警告通过（`12228 B`，SHA-256 `aa4df44d36f21ae1d2c90988c40ac90a4a42dce58a1e4c1f656c9bcf937f7efc`）。
+- **验证与状态**：**`v9.20-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.20-fast` 自行烧录并上赛道验证。
+
+
+#### 12:34
+
+- **事项**：用户明确指令将 `v9.20-fast` 固定到 `v9.0`，并要求开发下一版继续探索提速空间。
+- **决定与改动**：
+  - 按用户明确指令将 `versions/v9.20-fast/` 同步固定至 `versions/v9.0/`（版本号保持 `"9.0"`，保留 `v9.20-fast` 原档不动），交叉编译零警告通过（`12220 B`，SHA-256 `9feb53794d2560a100e9f3ba57e894604e70fb3aa1c71abf67b5cefb4f03e809`）；
+  - 由 `versions/v9.20-fast/` 派生新建精细提速试验版 `versions/v9.21-fast/`：
+    1. 绕行采用“绕出快、回线稳”：`AVOID_SIN_BASE_PWM = 650`，过弧顶后平滑降到 `AVOID_SIN_REJOIN_END_PWM = 580` 回线；
+    2. 回线保护窗由 `200 ms @ 450‰` 缩至 `150 ms @ 500‰`；
+    3. 小弯线性降速步长 `LINE_CURVE_SLOW_STEP_PERCENT_PER_ERR` 由 `5U` 降至 `3U`，急弯基准 `750‰ -> 780‰`（终点区保持 `600‰`）；
+    4. 起步斜坡 `MOTOR_START_RAMP_DURATION_MS` 由 `450 ms` 缩至 `300 ms`；
+    - 交叉编译零警告通过（`12264 B`，SHA-256 `fcc1f63ae858c5e7af3a7a5e02da3d12474d64dac2ebc2dbf69b238ca3b8ee15`）。
+- **验证与状态**：**`v9.0`（正式固定）与 `v9.21-fast`（提速试验）均已零警告编译通过（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.21-fast` 上赛道验证提速与稳定性。
+
+
+#### 12:36
+
+- **事项**：用户要求将绕出速度 `AVOID_SIN_BASE_PWM` 提高至 `900`，其余沿用 `v9.21-fast` 的提速方案。
+- **决定与改动**：由 `versions/v9.21-fast/` 派生新建 `versions/v9.22-fast/`：
+  - `versions/v9.22-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.22-fast"`，`AVOID_SIN_BASE_PWM` 由 `650` 提至 `900`（过弧顶后线性平滑降至 `AVOID_SIN_REJOIN_END_PWM = 580`），其余参数不变；
+  - 交叉编译零警告通过（`12256 B`，SHA-256 `776cad36ffa48a85d0cf846a8b08acb04665600e69ff1d91da6c4e457cb0ea48`）。
+- **验证与状态**：**`v9.22-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.22-fast` 自行烧录并上赛道验证极速绕出效果。
+
+
+#### 12:41
+
+- **事项**：用户烧录并实测 `v9.22-fast`（`vision_run_frames/run_20261217_124008_574044`），反馈绕过第一个障碍物后未回到黑线，要求排查日志定位原因。
+- **决定与改动**：无代码改动；查阅 `vision_run_frames/run_20261217_124008_574044/nucleo_raw.log` 精准定位根因：
+  - `12:40:12.331` 触发 `AVOID_START left w=33%`，随后 `12:40:12.422`–`12:40:12.830` 绕出阶段 `pwmL=640, pwmR=900`（外轮被 `base=900` 顶住，内轮只减了 `260` 差速，内外轮速比由 `600‰` 时的 `1:1.76` 退化为 `1:1.41`，转弯半径明显变大且速度为原来的 1.5 倍）；
+  - 紧接着 `12:40:13.034`–`12:40:13.851` 反切阶段也处于 `840–900‰` 高速，车体已冲出弯道/偏离黑线过远，导致 `12:40:12.626`–`12:40:15.996` 连续 3.4 秒全白（`raw=0xFF count=0`）完全错过黑线，直到 `12:40:16.034` 撞上大黑块（`count=8`）才触发 `AVOID_PERP brake+rev -> spin left`。
+- **验证与状态**：赛道日志诊断完成（无代码修改）；建议直接改测已编译好的 `v9.21-fast`（`650‰ -> 580‰`），或将绕出速度控制在 `650–720‰` 以保留足够差速转弯半径。
+- **待完成**：等待用户决定直接测 `v9.21-fast` 或另出折中速度版本。
+
+
+#### 12:44
+
+- **事项**：用户要求测试 `700‰` 绕出速度，并将避障触发距离再提高 `2 cm`（`30 cm -> 32 cm`）。
+- **决定与改动**：由 `versions/v9.21-fast/` 派生新建 `versions/v9.23-fast/`：
+  - `versions/v9.23-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.23-fast"`，`AVOID_SIN_BASE_PWM` 设为 `700`（过弧顶后线性平滑降至 `AVOID_SIN_REJOIN_END_PWM = 580`），`VISION_OBS_TRIGGER_DIST_CM` 由 `30U` 提至 `32U`（预警保持 `36 cm / 600‰`），其余提速参数沿用 `v9.21-fast`；
+  - 交叉编译零警告通过（`12256 B`，SHA-256 `99f6e048f6fda2cb0f32724e00d5d5dd039b394852ea5fb8e9ca456dde2ae8ae`）。
+- **验证与状态**：**`v9.23-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.23-fast` 自行烧录并上赛道验证。
+
+
+#### 12:51
+
+- **事项**：用户要求排查 `v9.0-fast` 实测日志（`vision_run_frames/run_20261217_124928_846879`）中的三个问题：① 避障第一个后循线不稳；② 最后一个障碍物蹭到；③ U 形弯持续摆头。
+- **决定与改动**：无代码改动；逐段排查 `vision_run_frames/run_20261217_124928_846879/nucleo_raw.log` 精准定位三项根因：
+  1. **避障 1 后循线不稳（`12:49:33.466`–`12:49:35.265`）**：`AVOID_DONE` 后回线保护窗仅 `200 ms @ 450‰`，车身尚未摆正速度就飙回 `750–1000‰`，导致在高速下反复丢线并触发 `750/60` 极限急转左右来回甩约 1.5 秒；
+  2. **第 4 个障碍物蹭到（`12:49:43.739`–`12:49:44.004`）**：`v9.0-fast` 仍为 `28 cm` 触发 + `650‰` 预警，入障前 `visBase` 刚从 `900‰` 降下，触发 `AVOID_START left` 时障碍物宽度已占 `w=56%`（偏近）；
+  3. **U 形弯持续摆头真凶（`12:49:46.392`–`12:49:48.432`）**：进入 `600‰` 终点区后，PD 仍沿用为 `1000‰` 设计的强咬线增益（`|err|>=2` 时等效 `Kp=520, Kd=420`），未随低速按比例衰减；导致 `600‰` 下 `pos=±5..±6` 直接打出 `748/120`–`810/120` 的超大差速（超基准速 50%），把车从 `pos=-6` 一脚踹过黑线到 `pos=+6`，再一脚踹回 `-6`，形成典型的高增益极限环震荡。
+- **验证与状态**：赛道日志诊断完成（无代码修改）；已向用户给出三项对应的治本修改方案，待用户确认后出新版。
+- **待完成**：等待用户确认是否按上述三项方案直接出新版（如 `v9.24-fast`）验证。
+
+
+#### 12:53
+
+- **事项**：用户确认按三项治本方案修改并构建新版 `v9.24-fast`。
+- **决定与改动**：由 `versions/v9.0/` 派生新建 `versions/v9.24-fast/`：
+  1. `versions/v9.24-fast/firmware/line_follow_v1/line_control.c`：将 PD 转向修正量 `correction` 按 `base_permille / MOTOR_BASE_DUTY_PERMILLE` 随基准速度等比例缩放（`1000‰` 保持 100% 强咬线，`600‰` 终点 U 形弯自动柔和至 60% 消除高增益摆头）；
+  2. `versions/v9.24-fast/firmware/line_follow_v1/main.c`：将绕障回线保护窗升级为自适应退出——最长 `450 ms @ 550‰` 稳住车身咬正黑线，一旦车底连续 3 帧（`75 ms`）稳居中 `|pos| <= 2` 立即提前解除保护窗恢复高速；
+  3. `versions/v9.24-fast/firmware/line_follow_v1/config.h`：版本号更新为 `"9.24-fast"`，`VISION_OBS_TRIGGER_DIST_CM` 提至 `32U`（预警保持 `36 cm / 600‰`，绕行 `600‰`）；
+  - 交叉编译零警告通过（`12308 B`，SHA-256 `db03bff1550ab093f7f8e7ea458c4bfbbca38ec88718a0d4398cfd76acfc81c9`）。
+- **验证与状态**：**`v9.24-fast` 已构建并通过零警告编译校验（未烧录，交由用户自行烧录）**。
+- **待完成**：用户运行 `python3 tools/flash_version.py 9.24-fast` 自行烧录并上赛道验证三项问题改善效果。
+
+
+#### 13:12
+
+- **事项**：用户明确指令将 `v9.24-fast` 固定为 `v9.0-fast`。
+- **决定与改动**：按用户明确指令将 `versions/v9.24-fast/` 同步固定至 `versions/v9.0-fast/`（保留 `versions/v9.24-fast/` 原档不动），`versions/v9.0-fast/firmware/line_follow_v1/config.h` 版本号更新为 `"9.0-fast"`，交叉编译零警告通过（`12308 B`，SHA-256 `b5f2eeb6504767c0ffa558a4c86302bcd6079dbf7c9aba75a29431cfc63e943f`）。
+- **验证与状态**：**正式版 `v9.0-fast` 已更新并零警告编译通过（未烧录，交由用户自行烧录）**。
+- **待完成**：需要烧录正式版时运行 `python3 tools/flash_version.py 9.0-fast`。
+
+
+#### 13:13
+
+- **事项**：用户明确要求提交并推送本阶段所有版本改动（`versions/v9.0-slow`、`versions/v9.0`、`versions/v9.0-fast` 及 `v9.1-fast`–`v9.24-fast` 迭代归档）与 `Log.md`。
+- **决定与改动**：核对 `git status`（仅含 `Log.md` 与 `versions/v9.*`）与 `main` 分支状态，暂存并提交后推送至 `origin main`。
+- **验证与状态**：提交前通过 `git diff --check Log.md` 校验，待推送结果确认。
+- **待完成**：等待下一轮赛道测试或比赛准备指令。
