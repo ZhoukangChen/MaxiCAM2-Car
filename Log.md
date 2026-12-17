@@ -4115,3 +4115,13 @@
 - **决定与改动**：检查 `git status` 与 `git diff --check Log.md` 无误后执行 `git add -A`、`git commit` 与 `git push origin main`。
 - **验证与状态**：执行本地提交与远端推送。
 - **待完成**：等待推送结果确认。
+
+
+### 2026-12-17
+
+#### 09:18
+
+- **事项**：用户明确指令将 `vision_run_frames/` 下的全部实测图片（共 `18674` 张 `.jpg`，总计约 `714 MB`，无单文件超过 `50 MB`）强制加入 Git 提交并推送至 `origin main`。
+- **决定与改动**：保持 `.gitignore` 规则不变（避免后续新录制误入），使用 `git add -f vision_run_frames/` 将现有 `vision_run_frames/` 全部实测图片与遥测日志连同 `Log.md` 提交并推送至 `origin main`。
+- **验证与状态**：正在执行本地提交与远端推送。
+- **待完成**：等待远端推送结果确认。
