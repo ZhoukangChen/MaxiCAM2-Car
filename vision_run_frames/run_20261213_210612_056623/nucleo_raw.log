@@ -1,0 +1,357 @@
+# run=run_20261213_210612_056623 monitor=3.5 scenario=obstacles
+[2026-12-13T21:06:12.860+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=57 visErr=0 visSeq=67 visFlags=0x85 visConf=95 visAge=23 visFresh=1 visCurve=88 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=1910 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=0 dl=0 dr=0 quiet=53 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=684 pc11=1904 pc10=0 txDrop=0
+[2026-12-13T21:06:12.959+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=1 pos=0 conf=85 pwmL=0 pwmR=0 visOk=60 visErr=0 visSeq=70 visFlags=0x85 visConf=95 visAge=22 visFresh=1 visCurve=88 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2010 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=0 dl=0 dr=0 quiet=57 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=720 pc11=1968 pc10=0 txDrop=0
+[21:06:12.963] 事件/原始行: START; seeking start T; finish detection disabled
+[2026-12-13T21:06:13.003+08:00] state=START_SEEK_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=1 pos=0 conf=85 pwmL=0 pwmR=0 visOk=61 visErr=0 visSeq=71 visFlags=0x85 visConf=95 visAge=15 visFresh=1 visCurve=87 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2035 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=0 dl=0 dr=0 quiet=58 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=732 pc11=2022 pc10=0 txDrop=0
+[21:06:13.006] 事件/原始行: START_T_SEEN; clearing start marker
+[2026-12-13T21:06:13.046+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=1 pos=0 conf=85 pwmL=23 pwmR=23 visOk=62 visErr=0 visSeq=72 visFlags=0x85 visConf=95 visAge=7 visFresh=1 visCurve=89 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2060 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=0 dl=0 dr=0 quiet=59 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=744 pc11=2022 pc10=0 txDrop=0
+tick 2085 START_CLEAR_T 72 133 0 255 0 32 clear 22 0 0 0 47 47 0 0 0
+tick 2110 START_CLEAR_T 73 133 0 255 0 23 clear 22 0 0 0 70 70 0 0 0
+tick 2135 START_CLEAR_T 74 133 0 255 0 15 clear 22 0 0 1 94 94 0 0 0
+[2026-12-13T21:06:13.110+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=118 pwmR=118 visOk=65 visErr=0 visSeq=75 visFlags=0x85 visConf=95 visAge=7 visFresh=1 visCurve=89 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2160 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=0 dl=1 dr=2 quiet=63 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=780 pc11=2128 pc10=0 txDrop=0
+tick 2185 START_CLEAR_T 75 133 0 255 0 32 clear 22 1 3 4 141 141 0 0 0
+tick 2210 START_CLEAR_T 76 133 0 255 0 23 clear 22 2 5 6 165 165 0 0 0
+tick 2235 START_CLEAR_T 77 133 0 255 0 15 clear 22 3 8 8 188 188 0 0 0
+[2026-12-13T21:06:13.210+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=212 pwmR=212 visOk=68 visErr=0 visSeq=78 visFlags=0x85 visConf=95 visAge=7 visFresh=1 visCurve=81 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2260 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=4 dl=11 dr=12 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=816 pc11=2232 pc10=0 txDrop=0
+tick 2285 START_CLEAR_T 78 133 0 255 0 32 clear 22 5 15 14 236 236 0 0 0
+tick 2310 START_CLEAR_T 79 133 0 255 0 23 clear 22 7 18 17 259 259 0 0 0
+tick 2335 START_CLEAR_T 80 133 0 255 0 15 clear 22 8 22 21 283 283 0 0 0
+[2026-12-13T21:06:13.310+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=306 pwmR=306 visOk=71 visErr=0 visSeq=81 visFlags=0x85 visConf=95 visAge=7 visFresh=1 visCurve=90 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2360 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=10 dl=26 dr=24 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=852 pc11=2338 pc10=0 txDrop=0
+tick 2385 START_CLEAR_T 81 133 0 255 0 32 clear 22 12 30 28 120 523 15 0 0
+tick 2410 START_CLEAR_T 82 133 0 255 0 24 clear 22 13 29 35 221 401 143 0 0
+[21:06:13.348] 事件/原始行: START_T_CLEARED; finish detection armed
+[2026-12-13T21:06:13.388+08:00] state=FOLLOW raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=164 pwmR=468 visOk=73 visErr=0 visSeq=83 visFlags=0x85 visConf=95 visAge=15 visFresh=1 visCurve=99 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=2435 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=15 dl=30 dr=42 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=876 pc11=2436 pc10=0 txDrop=0
+tick 2460 FOLLOW 84 133 0 255 0 7 clear 22 16 30 44 184 488 159 0 0
+tick 2485 FOLLOW 84 133 0 255 0 32 clear 22 17 31 49 362 420 207 0 0
+tick 2510 FOLLOW 85 229 101 41 -15 19 approach 22 18 34 51 330 480 255 0 0
+[2026-12-13T21:06:13.485+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=336 pwmR=480 visOk=76 visErr=0 visSeq=86 visFlags=0xE5 visConf=95 visAge=11 visFresh=1 visCurve=94 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=2535 obsId=101 dist=41 width=34 offset=-15 votes=2 slow=1 limit=22 speed=20 dl=39 dr=53 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=912 pc11=2572 pc10=0 txDrop=0
+tick 2560 FOLLOW 87 229 101 41 -45 3 approach 22 21 41 54 480 151 255 0 0
+tick 2585 FOLLOW 87 229 101 41 -45 28 approach 24 22 47 51 480 151 255 0 0
+tick 2610 FOLLOW 88 229 101 41 -50 20 approach 22 21 52 42 480 151 255 0 0
+[2026-12-13T21:06:13.585+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=480 pwmR=151 visOk=79 visErr=0 visSeq=89 visFlags=0xE5 visConf=95 visAge=11 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=2635 obsId=101 dist=41 width=37 offset=-48 votes=5 slow=1 limit=22 speed=21 dl=56 dr=37 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=43 rxBytes=948 pc11=2706 pc10=0 txDrop=0
+tick 2660 FOLLOW 89 229 101 41 -48 36 approach 23 21 58 34 480 151 255 0 0
+tick 2685 FOLLOW 90 229 101 41 -29 17 approach 22 21 61 32 480 151 255 0 0
+tick 2710 FOLLOW 91 229 101 41 -30 7 approach 22 21 62 31 480 151 255 0 0
+[2026-12-13T21:06:13.685+08:00] state=FOLLOW raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=223 pwmR=480 visOk=82 visErr=0 visSeq=92 visFlags=0xE5 visConf=89 visAge=0 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=2735 obsId=101 dist=41 width=39 offset=-39 votes=8 slow=1 limit=22 speed=21 dl=63 dr=30 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=984 pc11=2776 pc10=0 txDrop=0
+tick 2760 FOLLOW 92 229 101 41 -39 25 approach 23 22 59 38 136 480 63 0 0
+tick 2785 FOLLOW 93 165 101 40 -53 19 approach 23 22 50 48 176 480 63 0 0
+tick 2810 FOLLOW 94 167 101 40 -55 12 approach 23 22 46 51 176 480 63 0 0
+[2026-12-13T21:06:13.785+08:00] state=FOLLOW raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=176 pwmR=480 visOk=85 visErr=0 visSeq=95 visFlags=0xA7 visConf=95 visAge=4 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=2835 obsId=101 dist=40 width=38 offset=-55 votes=11 slow=1 limit=23 speed=22 dl=43 dr=55 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1020 pc11=2914 pc10=0 txDrop=0
+tick 2860 FOLLOW 95 167 101 40 -55 29 approach 24 22 40 58 176 480 63 0 0
+tick 2885 FOLLOW 96 167 101 39 -57 22 approach 23 22 36 60 247 480 31 0 0
+tick 2910 FOLLOW 97 167 101 39 -58 15 approach 23 22 36 61 297 480 159 0 0
+[2026-12-13T21:06:13.885+08:00] state=FOLLOW raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=217 pwmR=480 visOk=88 visErr=0 visSeq=98 visFlags=0xA7 visConf=95 visAge=8 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=2935 obsId=101 dist=38 width=38 offset=-58 votes=14 slow=1 limit=23 speed=23 dl=38 dr=63 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1056 pc11=3050 pc10=0 txDrop=0
+tick 2960 FOLLOW 99 167 101 38 -60 1 approach 23 22 37 63 412 470 207 0 0
+tick 2985 FOLLOW 99 167 101 38 -60 26 approach 24 23 41 65 446 474 239 0 0
+tick 3010 FOLLOW 100 167 101 36 -61 19 approach 24 24 47 65 480 436 231 0 0
+[2026-12-13T21:06:13.985+08:00] state=FOLLOW raw=0xE7 black=0x18 l2fix=0 count=2 rawCount=2 b1=0 pos=0 conf=100 pwmL=480 pwmR=480 visOk=91 visErr=0 visSeq=101 visFlags=0xA7 visConf=89 visAge=11 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=3035 obsId=101 dist=36 width=43 offset=-56 votes=17 slow=1 limit=23 speed=26 dl=52 dr=67 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1092 pc11=3184 pc10=0 txDrop=0
+tick 3060 FOLLOW 102 229 101 34 100 3 approach 23 27 56 68 480 270 243 0 0
+tick 3085 FOLLOW 102 229 101 34 100 28 approach 24 28 58 64 480 338 243 0 0
+tick 3110 FOLLOW 103 229 101 33 100 21 approach 24 27 61 60 480 338 243 0 0
+[2026-12-13T21:06:14.084+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=480 pwmR=244 visOk=94 visErr=0 visSeq=104 visFlags=0x85 visConf=65 visAge=12 visFresh=1 visCurve=83 visBase=480 fw=3.6.11-a100 mode=active decision=hold ms=3135 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=24 speed=28 dl=63 dr=61 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1128 pc11=3298 pc10=0 txDrop=0
+tick 3160 FOLLOW 105 133 0 255 0 4 hold 23 28 64 58 480 189 249 0 0
+tick 3185 FOLLOW 105 133 0 255 0 29 hold 24 27 64 52 480 217 249 0 0
+tick 3210 FOLLOW 106 133 0 255 0 21 hold 24 26 66 49 480 217 249 0 0
+[2026-12-13T21:06:14.184+08:00] state=FOLLOW raw=0xFB black=0x04 l2fix=0 count=1 rawCount=1 b1=0 pos=3 conf=70 pwmL=480 pwmR=311 visOk=97 visErr=0 visSeq=107 visFlags=0x85 visConf=59 visAge=12 visFresh=1 visCurve=65 visBase=480 fw=3.6.11-a100 mode=active decision=hold ms=3235 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=23 speed=25 dl=66 dr=45 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1164 pc11=3396 pc10=0 txDrop=0
+tick 3260 FOLLOW 108 133 0 255 0 4 hold 23 25 66 46 480 275 255 0 0
+tick 3285 FOLLOW 108 133 0 255 0 29 hold 24 25 67 46 480 275 255 0 0
+tick 3310 FOLLOW 109 133 0 255 0 21 clear 24 25 69 44 420 420 255 0 0
+[2026-12-13T21:06:14.284+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=420 pwmR=420 visOk=100 visErr=0 visSeq=110 visFlags=0x85 visConf=59 visAge=13 visFresh=1 visCurve=73 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=3335 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=24 speed=26 dl=68 dr=48 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1200 pc11=3502 pc10=0 txDrop=0
+tick 3360 FOLLOW 111 229 101 28 100 4 approach 23 27 67 51 420 420 255 0 0
+tick 3385 FOLLOW 111 229 101 28 100 29 approach 24 27 65 53 420 420 255 0 0
+tick 3410 FOLLOW 112 229 101 27 100 21 approach 24 27 66 54 420 420 255 0 0
+[2026-12-13T21:06:14.385+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=420 pwmR=420 visOk=103 visErr=0 visSeq=113 visFlags=0xE5 visConf=59 visAge=12 visFresh=1 visCurve=77 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=3435 obsId=101 dist=27 width=40 offset=100 votes=3 slow=1 limit=24 speed=27 dl=65 dr=56 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1236 pc11=3640 pc10=0 txDrop=0
+tick 3460 FOLLOW 114 229 101 26 100 5 approach 23 27 66 55 420 420 255 0 0
+tick 3485 FOLLOW 114 229 101 26 100 30 approach 24 28 66 57 420 420 255 0 0
+tick 3510 FOLLOW 115 229 101 26 100 21 approach 24 28 67 58 420 420 255 0 0
+[2026-12-13T21:06:14.485+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=405 pwmR=95 visOk=106 visErr=0 visSeq=116 visFlags=0xE5 visConf=59 visAge=13 visFresh=1 visCurve=70 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=3535 obsId=101 dist=25 width=47 offset=100 votes=6 slow=1 limit=24 speed=28 dl=66 dr=59 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1272 pc11=3784 pc10=0 txDrop=0
+tick 3560 FOLLOW 117 229 101 24 100 4 approach 23 27 66 52 405 95 255 0 0
+tick 3585 FOLLOW 117 229 101 24 100 29 verify 24 25 65 43 451 469 247 0 0
+tick 3610 FOLLOW 118 229 101 23 100 21 verify 24 25 64 46 480 406 247 0 0
+[2026-12-13T21:06:14.585+08:00] state=FOLLOW raw=0xF7 black=0x08 l2fix=0 count=1 rawCount=1 b1=0 pos=1 conf=70 pwmL=480 pwmR=406 visOk=109 visErr=0 visSeq=119 visFlags=0xE5 visConf=53 visAge=12 visFresh=1 visCurve=50 visBase=480 fw=3.6.11-a100 mode=active decision=verify ms=3635 obsId=101 dist=22 width=51 offset=99 votes=9 slow=1 limit=24 speed=26 dl=65 dr=52 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1308 pc11=3920 pc10=0 txDrop=0
+tick 3660 FOLLOW 120 229 101 21 93 3 verify 23 27 67 54 480 406 247 0 0
+tick 3685 FOLLOW 120 229 101 21 93 28 verify 24 28 69 56 480 304 243 0 0
+tick 3710 FOLLOW 121 165 101 21 -60 20 verify 24 29 71 56 480 244 251 0 0
+[2026-12-13T21:06:14.685+08:00] state=OBS_BRAKE raw=0xF3 black=0x0C l2fix=0 count=2 rawCount=2 b1=0 pos=2 conf=100 pwmL=0 pwmR=0 visOk=112 visErr=0 visSeq=122 visFlags=0xA7 visConf=71 visAge=12 visFresh=1 visCurve=44 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=3735 obsId=101 dist=20 width=54 offset=-62 votes=12 slow=1 limit=24 speed=28 dl=70 dr=51 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1344 pc11=4056 pc10=0 txDrop=0
+tick 3760 OBS_BRAKE 123 167 101 19 -63 3 settle 23 25 60 43 0 0 241 0 0
+tick 3785 OBS_BRAKE 123 167 101 19 -63 28 settle 22 20 43 31 0 0 241 0 0
+tick 3810 OBS_BRAKE 124 167 101 19 -67 20 settle 22 15 34 21 0 0 241 0 0
+[2026-12-13T21:06:14.785+08:00] state=OBS_BRAKE raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=0 pwmR=0 visOk=115 visErr=0 visSeq=125 visFlags=0xA3 visConf=71 visAge=11 visFresh=1 visCurve=26 visBase=480 fw=3.6.11-a100 mode=active decision=settle ms=3835 obsId=101 dist=19 width=55 offset=-69 votes=15 slow=1 limit=22 speed=11 dl=24 dr=16 quiet=0 brakeL=161 brakeR=111 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1380 pc11=4178 pc10=0 txDrop=0
+tick 3860 OBS_BRAKE 126 163 101 18 -70 3 settle 22 8 17 11 0 0 241 0 0
+tick 3885 OBS_BRAKE 126 163 101 18 -70 28 settle 22 5 10 7 0 0 241 0 0
+tick 3910 OBS_BRAKE 127 163 101 18 -71 19 settle 22 3 6 4 0 0 241 0 0
+[2026-12-13T21:06:14.885+08:00] state=OBS_BRAKE raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=0 pwmR=0 visOk=118 visErr=0 visSeq=128 visFlags=0xA3 visConf=71 visAge=11 visFresh=1 visCurve=13 visBase=480 fw=3.6.11-a100 mode=active decision=settle ms=3935 obsId=101 dist=18 width=54 offset=-72 votes=18 slow=1 limit=22 speed=2 dl=4 dr=2 quiet=0 brakeL=198 brakeR=135 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1416 pc11=4300 pc10=0 txDrop=0
+tick 3960 OBS_BRAKE 129 163 101 18 -73 3 settle 22 1 0 0 0 0 241 0 0
+tick 3985 OBS_BRAKE 129 163 101 18 -73 28 settle 22 0 0 0 0 0 241 0 0
+tick 4010 OBS_BRAKE 130 163 101 18 -72 19 recheck 22 0 0 0 0 0 241 0 0
+[21:06:14.946] 事件/原始行: AVOID_START right
+[2026-12-13T21:06:14.986+08:00] state=AVOID_OUT raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=0 pwmR=0 visOk=121 visErr=0 visSeq=131 visFlags=0xA3 visConf=71 visAge=12 visFresh=1 visCurve=11 visBase=480 fw=3.6.11-a100 mode=active decision=turn ms=4035 obsId=101 dist=17 width=55 offset=-72 votes=21 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=4 brakeL=198 brakeR=135 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1452 pc11=4420 pc10=0 txDrop=0
+tick 4060 AVOID_OUT 132 163 101 18 -72 3 brake 22 0 0 0 100 100 241 0 0
+tick 4085 AVOID_OUT 132 163 101 18 -72 28 brake 22 0 1 3 200 200 241 0 0
+tick 4110 AVOID_OUT 133 163 101 18 -73 20 brake 22 1 5 7 300 300 241 1 0
+[2026-12-13T21:06:15.085+08:00] state=AVOID_OUT raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=400 pwmR=400 visOk=124 visErr=0 visSeq=134 visFlags=0xA3 visConf=71 visAge=11 visFresh=1 visCurve=11 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=4135 obsId=101 dist=18 width=55 offset=-73 votes=24 slow=1 limit=22 speed=4 dl=12 dr=14 quiet=0 brakeL=198 brakeR=135 arc=3 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1488 pc11=4540 pc10=0 txDrop=0
+tick 4160 AVOID_OUT 135 171 101 18 -72 3 brake 22 8 22 24 500 411 249 7 0
+tick 4185 AVOID_OUT 135 171 101 18 -72 28 brake 22 12 32 33 600 311 248 13 0
+tick 4210 AVOID_OUT 136 171 101 17 -73 20 brake 22 17 47 38 700 250 248 21 0
+[2026-12-13T21:06:15.185+08:00] state=AVOID_OUT raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=800 pwmR=250 visOk=127 visErr=0 visSeq=137 visFlags=0xAB visConf=71 visAge=11 visFresh=1 visCurve=3 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=4235 obsId=101 dist=17 width=54 offset=-74 votes=27 slow=1 limit=22 speed=20 dl=59 dr=39 quiet=0 brakeL=198 brakeR=135 arc=30 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1524 pc11=4666 pc10=0 txDrop=0
+tick 4260 AVOID_OUT 138 171 101 17 -74 2 brake 23 23 73 40 900 250 248 40 0
+tick 4285 AVOID_OUT 138 171 101 17 -74 27 brake 24 26 85 41 900 250 248 51 0
+tick 4310 AVOID_OUT 139 163 101 16 -72 19 brake 24 29 97 42 900 250 241 63 0
+[2026-12-13T21:06:15.285+08:00] state=AVOID_OUT raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=900 pwmR=250 visOk=130 visErr=0 visSeq=140 visFlags=0xA3 visConf=65 visAge=11 visFresh=1 visCurve=4 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=4335 obsId=101 dist=15 width=57 offset=-73 votes=30 slow=1 limit=25 speed=32 dl=106 dr=42 quiet=0 brakeL=198 brakeR=135 arc=76 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1560 pc11=4776 pc10=0 txDrop=0
+tick 4360 AVOID_OUT 141 163 101 14 -73 2 brake 25 34 113 43 900 250 243 90 0
+tick 4385 AVOID_OUT 141 163 101 14 -73 27 brake 26 36 119 42 879 281 231 105 0
+tick 4410 AVOID_OUT 142 171 101 13 -76 18 brake 26 37 120 44 806 354 207 119 0
+[2026-12-13T21:06:15.386+08:00] state=AVOID_OUT raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=754 pwmR=406 visOk=133 visErr=0 visSeq=143 visFlags=0xAB visConf=71 visAge=7 visFresh=1 visCurve=-7 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=4435 obsId=101 dist=11 width=62 offset=-81 votes=33 slow=1 limit=26 speed=38 dl=121 dr=48 quiet=0 brakeL=198 brakeR=135 arc=135 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1596 pc11=4838 pc10=0 txDrop=0
+tick 4460 AVOID_OUT 143 171 101 11 -81 32 brake 27 39 120 53 691 469 63 150 0
+tick 4485 AVOID_OUT 144 163 101 9 -84 16 brake 27 40 118 60 654 506 127 166 0
+tick 4510 AVOID_OUT 144 163 101 9 -84 41 brake 28 41 114 65 622 538 255 182 1
+[2026-12-13T21:06:15.485+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=578 pwmR=582 visOk=135 visErr=0 visSeq=145 visFlags=0xA3 visConf=71 visAge=22 visFresh=1 visCurve=-13 visBase=480 fw=3.6.11-a100 mode=active decision=brake ms=4535 obsId=101 dist=8 width=41 offset=-71 votes=35 slow=1 limit=27 speed=41 dl=112 dr=70 quiet=0 brakeL=198 brakeR=135 arc=198 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1620 pc11=4968 pc10=0 txDrop=0
+tick 4560 AVOID_OUT 146 163 101 6 -58 13 brake 27 41 109 72 536 624 255 214 1
+tick 4585 AVOID_OUT 147 229 105 5 -70 7 urgent 26 41 105 77 477 683 255 230 1
+tick 4610 AVOID_OUT 148 133 0 255 0 6 hold 26 41 100 80 450 710 255 246 1
+[2026-12-13T21:06:15.585+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=401 pwmR=759 visOk=139 visErr=0 visSeq=149 visFlags=0x81 visConf=47 visAge=6 visFresh=1 visCurve=-5 visBase=480 fw=3.6.11-a100 mode=active decision=hold ms=4635 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=26 speed=41 dl=96 dr=85 quiet=0 brakeL=198 brakeR=135 arc=263 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1668 pc11=5030 pc10=0 txDrop=0
+tick 4660 AVOID_OUT 150 128 0 255 0 9 hold 27 41 91 89 377 783 255 279 1
+tick 4685 AVOID_OUT 151 129 0 255 0 3 hold 26 41 87 95 328 832 255 295 1
+tick 4710 AVOID_OUT 151 129 0 255 0 28 hold 27 41 81 101 341 819 255 311 1
+[2026-12-13T21:06:15.685+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=291 pwmR=869 visOk=142 visErr=0 visSeq=152 visFlags=0x80 visConf=0 visAge=21 visFresh=1 visCurve=0 visBase=480 fw=3.6.11-a100 mode=active decision=hold ms=4735 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=27 speed=41 dl=77 dr=105 quiet=0 brakeL=198 brakeR=135 arc=328 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1704 pc11=5070 pc10=0 txDrop=0
+tick 4760 AVOID_OUT 153 129 0 255 0 10 hold 27 42 73 110 314 846 255 344 1
+tick 4785 AVOID_OUT 154 128 0 255 0 3 clear 26 41 68 113 283 877 255 360 1
+tick 4810 AVOID_OUT 154 128 0 255 0 28 clear 27 41 65 116 286 858 255 376 1
+[2026-12-13T21:06:15.785+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=252 pwmR=876 visOk=145 visErr=0 visSeq=155 visFlags=0x81 visConf=35 visAge=19 visFresh=1 visCurve=0 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=4835 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=41 dl=63 dr=119 quiet=0 brakeL=198 brakeR=135 arc=392 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1740 pc11=5138 pc10=0 txDrop=0
+tick 4860 AVOID_OUT 156 133 0 255 0 12 clear 27 41 59 122 238 874 255 409 1
+tick 4885 AVOID_OUT 157 133 0 255 0 3 clear 26 41 58 124 219 877 255 425 1
+tick 4910 AVOID_OUT 157 133 0 255 0 28 clear 27 41 55 125 210 870 255 441 1
+[2026-12-13T21:06:15.885+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=232 pwmR=834 visOk=148 visErr=0 visSeq=158 visFlags=0x85 visConf=0 visAge=19 visFresh=1 visCurve=-80 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=4935 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=40 dl=51 dr=123 quiet=0 brakeL=198 brakeR=135 arc=455 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1776 pc11=5234 pc10=0 txDrop=0
+tick 4960 AVOID_OUT 159 133 0 255 0 11 clear 26 39 49 122 294 760 255 467 1
+tick 4985 AVOID_OUT 160 133 0 255 0 3 clear 26 39 50 120 363 681 255 477 1
+tick 5010 AVOID_OUT 160 133 0 255 0 28 clear 27 38 54 115 423 613 255 485 1
+[2026-12-13T21:06:15.985+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=496 pwmR=534 visOk=151 visErr=0 visSeq=161 visFlags=0x81 visConf=6 visAge=20 visFresh=1 visCurve=-5 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=5035 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=38 dl=57 dr=109 quiet=0 brakeL=198 brakeR=135 arc=491 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1812 pc11=5334 pc10=0 txDrop=0
+tick 5060 AVOID_OUT 162 133 0 255 0 11 clear 25 37 61 104 535 489 255 496 1
+tick 5085 AVOID_OUT 163 133 0 255 0 1 clear 25 37 66 99 594 428 127 499 1
+tick 5110 AVOID_OUT 163 133 0 255 0 26 clear 26 37 71 93 642 378 63 500 1
+[2026-12-13T21:06:16.085+08:00] state=AVOID_OUT raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=670 pwmR=350 visOk=154 visErr=0 visSeq=164 visFlags=0x85 visConf=95 visAge=18 visFresh=1 visCurve=-40 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=5135 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=37 dl=76 dr=88 quiet=0 brakeL=198 brakeR=135 arc=500 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1848 pc11=5436 pc10=0 txDrop=0
+tick 5160 AVOID_OUT 165 129 0 255 0 10 clear 25 37 81 81 649 371 63 500 1
+tick 5185 AVOID_OUT 166 129 0 255 0 1 clear 25 36 83 76 616 404 63 500 1
+tick 5210 AVOID_OUT 166 129 0 255 0 26 clear 26 35 83 73 581 439 63 500 1
+[2026-12-13T21:06:16.185+08:00] state=AVOID_OUT raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=563 pwmR=457 visOk=157 visErr=0 visSeq=167 visFlags=0x89 visConf=95 visAge=17 visFresh=1 visCurve=-5 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=5235 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=34 dl=80 dr=72 quiet=0 brakeL=198 brakeR=135 arc=500 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1884 pc11=5494 pc10=0 txDrop=0
+tick 5260 AVOID_OUT 168 137 0 255 0 9 clear 25 35 82 72 530 490 63 500 1
+tick 5285 AVOID_OUT 169 137 0 255 0 1 clear 25 36 83 74 505 515 63 500 1
+tick 5310 AVOID_OUT 169 137 0 255 0 26 clear 26 36 83 74 478 542 127 500 1
+[2026-12-13T21:06:16.285+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=451 pwmR=569 visOk=160 visErr=0 visSeq=170 visFlags=0x85 visConf=60 visAge=17 visFresh=1 visCurve=53 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=5335 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=36 dl=82 dr=77 quiet=0 brakeL=198 brakeR=135 arc=501 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1920 pc11=5550 pc10=0 txDrop=0
+tick 5360 AVOID_OUT 171 133 0 255 0 10 clear 25 36 80 78 412 606 255 503 1
+tick 5385 AVOID_OUT 172 133 0 255 0 1 clear 25 36 77 81 330 682 255 508 1
+tick 5410 AVOID_OUT 172 133 0 255 0 26 clear 26 36 73 84 269 737 255 514 1
+[2026-12-13T21:06:16.385+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=231 pwmR=769 visOk=163 visErr=0 visSeq=173 visFlags=0x85 visConf=95 visAge=18 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=clear ms=5435 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=35 dl=67 dr=87 quiet=0 brakeL=198 brakeR=135 arc=521 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1956 pc11=5634 pc10=0 txDrop=0
+tick 5460 AVOID_OUT 174 229 106 41 63 6 approach 25 34 59 91 196 794 255 530 1
+tick 5485 AVOID_OUT 174 229 106 41 63 31 approach 26 33 53 94 179 801 255 540 1
+tick 5510 AVOID_OUT 175 229 106 41 60 21 approach 25 33 48 98 178 792 255 551 1
+[2026-12-13T21:06:16.485+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=165 pwmR=793 visOk=166 visErr=0 visSeq=176 visFlags=0xE5 visConf=89 visAge=13 visFresh=1 visCurve=100 visBase=480 fw=3.6.11-a100 mode=active decision=approach ms=5535 obsId=106 dist=41 width=20 offset=56 votes=3 slow=1 limit=25 speed=32 dl=43 dr=98 quiet=0 brakeL=198 brakeR=135 arc=563 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=1992 pc11=5778 pc10=0 txDrop=0
+tick 5560 AVOID_OUT 177 229 106 41 51 5 approach 25 31 39 100 203 743 255 575 1
+tick 5585 AVOID_OUT 177 229 106 41 51 30 approach 25 31 36 100 241 693 255 587 1
+tick 5610 AVOID_OUT 178 229 106 41 46 21 approach 24 30 35 98 277 645 127 599 1
+[21:06:16.548] 事件/原始行: AVOID_DONE(smooth arc); back to FOLLOW
+[2026-12-13T21:06:16.589+08:00] state=FOLLOW raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=120 pwmR=456 visOk=169 visErr=0 visSeq=179 visFlags=0xE5 visConf=95 visAge=9 visFresh=1 visCurve=100 visBase=300 fw=3.6.11-a100 mode=active decision=approach ms=5635 obsId=106 dist=41 width=24 offset=44 votes=6 slow=1 limit=24 speed=29 dl=35 dr=94 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2028 pc11=5842 pc10=0 txDrop=0
+tick 5660 FOLLOW 179 229 106 41 44 34 approach 24 27 30 87 120 406 31 611 1
+tick 5685 FOLLOW 180 165 106 39 42 21 approach 24 25 27 78 124 380 159 611 1
+tick 5710 FOLLOW 181 167 106 37 45 12 approach 23 22 23 72 174 354 223 611 1
+[2026-12-13T21:06:16.685+08:00] state=FOLLOW raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=297 pwmR=279 visOk=172 visErr=0 visSeq=182 visFlags=0xA5 visConf=95 visAge=4 visFresh=1 visCurve=100 visBase=300 fw=3.6.11-a100 mode=active decision=approach ms=5735 obsId=107 dist=36 width=10 offset=29 votes=1 slow=1 limit=22 speed=20 dl=21 dr=65 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2064 pc11=5984 pc10=0 txDrop=0
+tick 5760 FOLLOW 182 165 107 36 29 29 approach 22 19 22 57 250 326 255 611 1
+tick 5785 FOLLOW 183 133 0 255 0 22 hold 22 17 23 50 250 326 255 611 1
+tick 5810 FOLLOW 184 133 0 255 0 17 hold 22 16 23 47 378 150 251 611 1
+[2026-12-13T21:06:16.785+08:00] state=FOLLOW raw=0xF9 black=0x06 l2fix=0 count=2 rawCount=2 b1=0 pos=4 conf=100 pwmL=427 pwmR=120 visOk=175 visErr=0 visSeq=185 visFlags=0x85 visConf=71 visAge=12 visFresh=1 visCurve=100 visBase=300 fw=3.6.11-a100 mode=active decision=hold ms=5835 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=22 speed=15 dl=28 dr=41 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2100 pc11=6142 pc10=0 txDrop=0
+tick 5860 FOLLOW 186 133 0 255 0 6 hold 22 14 33 32 404 120 249 611 1
+tick 5885 FOLLOW 186 133 0 255 0 31 hold 22 14 37 27 354 174 251 611 1
+tick 5910 FOLLOW 187 133 0 255 0 22 hold 22 14 40 23 378 150 251 611 1
+[2026-12-13T21:06:16.884+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=378 pwmR=150 visOk=178 visErr=0 visSeq=188 visFlags=0x85 visConf=65 visAge=13 visFresh=1 visCurve=100 visBase=300 fw=3.6.11-a100 mode=active decision=hold ms=5935 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=22 speed=14 dl=42 dr=21 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2136 pc11=6240 pc10=0 txDrop=0
+tick 5960 FOLLOW 189 133 0 255 0 7 clear 22 14 45 19 378 150 255 611 1
+tick 5985 FOLLOW 189 133 0 255 0 32 clear 22 14 47 18 250 326 239 611 1
+tick 6010 FOLLOW 190 133 0 255 0 23 clear 22 15 46 22 120 425 223 611 1
+[2026-12-13T21:06:16.985+08:00] state=FOLLOW raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=120 pwmR=427 visOk=181 visErr=0 visSeq=191 visFlags=0x85 visConf=65 visAge=15 visFresh=1 visCurve=100 visBase=300 fw=3.6.11-a100 mode=active decision=clear ms=6035 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=15 dl=41 dr=28 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2172 pc11=6336 pc10=0 txDrop=0
+tick 6060 FOLLOW 192 133 0 255 0 7 clear 22 16 36 37 120 404 159 611 1
+tick 6085 FOLLOW 192 133 0 255 0 32 clear 22 17 34 40 142 446 159 611 1
+tick 6110 FOLLOW 193 133 0 255 0 24 clear 22 16 30 43 184 488 159 611 1
+[2026-12-13T21:06:17.085+08:00] state=FOLLOW raw=0x9F black=0x60 l2fix=0 count=2 rawCount=2 b1=0 pos=-4 conf=100 pwmL=226 pwmR=530 visOk=184 visErr=0 visSeq=194 visFlags=0x85 visConf=65 visAge=15 visFresh=1 visCurve=100 visBase=450 fw=3.6.11-a100 mode=active decision=clear ms=6135 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=22 speed=17 dl=30 dr=48 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2208 pc11=6436 pc10=0 txDrop=0
+tick 6160 FOLLOW 195 133 0 255 0 7 clear 22 18 30 53 350 530 223 611 1
+tick 6185 FOLLOW 195 133 0 255 0 32 clear 22 19 34 57 537 519 239 611 1
+tick 6210 FOLLOW 196 133 0 255 0 24 clear 23 22 44 59 538 614 255 611 1
+[2026-12-13T21:06:17.185+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=586 pwmR=662 visOk=187 visErr=0 visSeq=197 visFlags=0x85 visConf=59 visAge=15 visFresh=1 visCurve=100 visBase=650 fw=3.6.11-a100 mode=active decision=clear ms=6235 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=23 speed=25 dl=53 dr=65 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2244 pc11=6536 pc10=0 txDrop=0
+tick 6260 FOLLOW 198 133 0 255 0 7 clear 24 28 61 71 420 420 255 611 1
+tick 6285 FOLLOW 198 133 0 255 0 32 clear 24 30 65 71 757 587 247 611 1
+tick 6310 FOLLOW 199 133 0 255 0 23 clear 25 32 74 72 789 591 243 611 1
+[2026-12-13T21:06:17.285+08:00] state=FOLLOW raw=0xF3 black=0x0C l2fix=0 count=2 rawCount=2 b1=0 pos=2 conf=100 pwmL=812 pwmR=660 visOk=190 visErr=0 visSeq=200 visFlags=0x85 visConf=12 visAge=15 visFresh=1 visCurve=67 visBase=800 fw=3.6.11-a100 mode=active decision=clear ms=6335 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=35 dl=83 dr=76 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2280 pc11=6632 pc10=0 txDrop=0
+tick 6360 FOLLOW 201 133 0 255 0 7 clear 26 38 91 79 745 347 249 611 1
+tick 6385 FOLLOW 201 133 0 255 0 32 clear 27 39 99 78 698 394 249 611 1
+tick 6410 FOLLOW 202 133 0 255 0 24 clear 27 40 101 75 733 307 248 611 1
+[2026-12-13T21:06:17.385+08:00] state=FOLLOW raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=710 pwmR=330 visOk=193 visErr=0 visSeq=203 visFlags=0x81 visConf=6 visAge=16 visFresh=1 visCurve=18 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=6435 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=40 dl=104 dr=72 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2316 pc11=6738 pc10=0 txDrop=0
+tick 6460 FOLLOW 204 129 0 255 0 8 clear 26 39 104 67 710 330 248 611 1
+tick 6485 FOLLOW 205 133 0 255 0 5 clear 26 39 104 66 710 330 248 611 1
+tick 6510 FOLLOW 205 133 0 255 0 30 clear 27 38 105 64 710 330 248 611 1
+[2026-12-13T21:06:17.485+08:00] state=FOLLOW raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=710 pwmR=330 visOk=196 visErr=0 visSeq=206 visFlags=0x85 visConf=41 visAge=22 visFresh=1 visCurve=-60 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=6535 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=38 dl=107 dr=62 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2352 pc11=6786 pc10=0 txDrop=0
+tick 6560 FOLLOW 207 133 0 255 0 14 clear 27 38 107 60 710 330 248 611 1
+tick 6585 FOLLOW 208 133 0 255 0 5 clear 26 38 108 59 710 330 248 611 1
+tick 6610 FOLLOW 208 133 0 255 0 30 clear 27 38 108 58 710 330 248 611 1
+[2026-12-13T21:06:17.585+08:00] state=FOLLOW raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=710 pwmR=330 visOk=199 visErr=0 visSeq=209 visFlags=0x85 visConf=47 visAge=21 visFresh=1 visCurve=80 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=6635 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=38 dl=109 dr=59 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2388 pc11=6882 pc10=0 txDrop=0
+tick 6660 FOLLOW 210 133 0 255 0 12 clear 26 38 110 57 710 330 248 611 1
+tick 6685 FOLLOW 211 133 0 255 0 4 clear 26 38 109 57 710 330 248 611 1
+tick 6710 FOLLOW 211 133 0 255 0 29 clear 27 38 110 58 710 330 248 611 1
+[2026-12-13T21:06:17.685+08:00] state=FOLLOW raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=710 pwmR=330 visOk=202 visErr=0 visSeq=212 visFlags=0x85 visConf=59 visAge=20 visFresh=1 visCurve=-78 visBase=850 fw=3.6.11-a100 mode=active decision=clear ms=6735 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=38 dl=110 dr=57 quiet=0 brakeL=198 brakeR=135 arc=611 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2424 pc11=6982 pc10=0 txDrop=0
+tick 6760 FOLLOW 213 133 0 255 0 11 clear 26 38 112 56 710 330 248 611 1
+tick 6785 FOLLOW 213 133 0 255 0 36 clear 27 39 113 57 710 330 248 611 1
+[2026-12-13T21:06:17.760+08:00] state=OBS_BRAKE raw=0xF8 black=0x07 l2fix=0 count=3 rawCount=3 b1=0 pos=5 conf=100 pwmL=0 pwmR=0 visOk=204 visErr=0 visSeq=214 visFlags=0xA5 visConf=77 visAge=23 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=urgent ms=6810 obsId=108 dist=15 width=10 offset=23 votes=1 slow=1 limit=27 speed=38 dl=112 dr=56 quiet=0 brakeL=0 brakeR=0 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2448 pc11=7100 pc10=0 txDrop=0
+tick 6835 OBS_BRAKE 215 167 108 13 30 13 settle 25 35 98 47 0 0 241 0 0
+tick 6860 OBS_BRAKE 216 167 108 13 41 1 settle 23 28 73 34 0 0 243 0 0
+tick 6885 OBS_BRAKE 216 167 108 13 41 26 settle 22 21 55 23 0 0 255 0 0
+[2026-12-13T21:06:17.860+08:00] state=OBS_BRAKE raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=207 visErr=0 visSeq=217 visFlags=0xA7 visConf=59 visAge=15 visFresh=1 visCurve=-62 visBase=750 fw=3.6.11-a100 mode=active decision=settle ms=6910 obsId=108 dist=12 width=38 offset=26 votes=4 slow=1 limit=22 speed=16 dl=41 dr=17 quiet=0 brakeL=267 brakeR=121 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2484 pc11=7218 pc10=0 txDrop=0
+tick 6935 OBS_BRAKE 218 167 108 11 62 7 settle 22 12 32 12 0 0 255 0 0
+tick 6960 OBS_BRAKE 218 167 108 11 62 32 settle 22 8 22 8 0 0 255 0 0
+tick 6985 OBS_BRAKE 219 167 108 10 44 24 settle 22 5 14 5 0 0 239 0 0
+[2026-12-13T21:06:17.960+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=210 visErr=0 visSeq=220 visFlags=0xA7 visConf=59 visAge=14 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=settle ms=7010 obsId=108 dist=10 width=43 offset=29 votes=7 slow=1 limit=22 speed=3 dl=9 dr=1 quiet=0 brakeL=344 brakeR=147 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2520 pc11=7350 pc10=0 txDrop=0
+tick 7035 OBS_BRAKE 221 167 108 10 20 5 settle 22 2 4 1 0 0 239 0 0
+tick 7060 OBS_BRAKE 221 167 108 10 20 30 settle 22 1 1 0 0 0 239 0 0
+tick 7085 OBS_BRAKE 222 229 108 10 58 21 settle 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.060+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=213 visErr=0 visSeq=223 visFlags=0xE5 visConf=53 visAge=12 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7110 obsId=108 dist=10 width=39 offset=59 votes=10 slow=1 limit=22 speed=0 dl=-1 dr=0 quiet=3 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2556 pc11=7478 pc10=0 txDrop=0
+tick 7135 OBS_BRAKE 224 229 108 9 57 3 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7160 OBS_BRAKE 224 229 108 9 57 28 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7185 OBS_BRAKE 225 229 108 9 57 18 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.160+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=216 visErr=0 visSeq=226 visFlags=0xE5 visConf=53 visAge=10 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7210 obsId=108 dist=9 width=39 offset=56 votes=13 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=7 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2592 pc11=7568 pc10=0 txDrop=0
+tick 7235 OBS_BRAKE 227 229 108 10 57 1 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7260 OBS_BRAKE 227 229 108 10 57 26 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7285 OBS_BRAKE 228 229 108 9 57 13 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.260+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=219 visErr=0 visSeq=229 visFlags=0xE5 visConf=53 visAge=1 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7310 obsId=108 dist=10 width=39 offset=57 votes=16 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=11 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2628 pc11=7628 pc10=0 txDrop=0
+tick 7335 OBS_BRAKE 229 229 108 10 57 26 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7360 OBS_BRAKE 230 229 108 10 57 17 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7385 OBS_BRAKE 231 229 108 9 57 9 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.360+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=222 visErr=0 visSeq=232 visFlags=0xE5 visConf=53 visAge=1 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7410 obsId=108 dist=9 width=39 offset=57 votes=19 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=15 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2664 pc11=7690 pc10=0 txDrop=0
+tick 7435 OBS_BRAKE 232 229 108 9 57 26 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7460 OBS_BRAKE 233 229 108 9 56 17 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7485 OBS_BRAKE 234 229 108 9 56 5 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.460+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=224 visErr=0 visSeq=234 visFlags=0xE5 visConf=53 visAge=30 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7510 obsId=108 dist=9 width=39 offset=56 votes=21 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=19 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2688 pc11=7750 pc10=0 txDrop=0
+tick 7535 OBS_BRAKE 235 229 108 9 57 20 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7560 OBS_BRAKE 236 229 108 9 57 11 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7585 OBS_BRAKE 237 229 108 10 57 2 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.560+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=227 visErr=0 visSeq=237 visFlags=0xE5 visConf=53 visAge=27 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7610 obsId=108 dist=10 width=39 offset=57 votes=24 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=23 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2724 pc11=7878 pc10=0 txDrop=0
+tick 7635 OBS_BRAKE 238 229 108 10 57 8 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7660 OBS_BRAKE 238 229 108 10 57 33 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7685 OBS_BRAKE 239 229 108 10 57 15 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.660+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=229 visErr=0 visSeq=239 visFlags=0xE5 visConf=53 visAge=40 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7710 obsId=108 dist=10 width=39 offset=57 votes=26 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=27 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2748 pc11=7940 pc10=0 txDrop=0
+tick 7735 OBS_BRAKE 240 229 108 10 57 23 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7760 OBS_BRAKE 241 229 108 10 57 5 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7785 OBS_BRAKE 241 229 108 10 57 30 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.760+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=232 visErr=0 visSeq=242 visFlags=0xE5 visConf=53 visAge=16 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7810 obsId=108 dist=10 width=39 offset=57 votes=29 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=31 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2784 pc11=8050 pc10=0 txDrop=0
+tick 7835 OBS_BRAKE 243 229 108 10 57 6 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7860 OBS_BRAKE 243 229 108 10 57 31 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7885 OBS_BRAKE 244 229 108 10 57 17 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.860+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=235 visErr=0 visSeq=245 visFlags=0xE5 visConf=53 visAge=7 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=7910 obsId=108 dist=10 width=39 offset=57 votes=32 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=35 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2820 pc11=8116 pc10=0 txDrop=0
+tick 7935 OBS_BRAKE 245 229 108 10 57 32 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7960 OBS_BRAKE 246 229 108 10 57 23 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 7985 OBS_BRAKE 247 229 108 10 57 14 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:18.960+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=237 visErr=0 visSeq=247 visFlags=0xE5 visConf=53 visAge=39 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=8010 obsId=108 dist=10 width=39 offset=57 votes=34 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=39 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=44 rxBytes=2844 pc11=8244 pc10=0 txDrop=0
+tick 8035 OBS_BRAKE 248 229 108 10 57 20 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8060 OBS_BRAKE 249 229 108 10 57 4 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8085 OBS_BRAKE 249 229 108 10 57 29 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:19.060+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=240 visErr=0 visSeq=250 visFlags=0xE5 visConf=53 visAge=8 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=8110 obsId=108 dist=10 width=38 offset=56 votes=37 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=43 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=2880 pc11=8304 pc10=0 txDrop=0
+tick 8135 OBS_BRAKE 250 229 108 10 56 33 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8160 OBS_BRAKE 251 229 108 10 57 20 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8185 OBS_BRAKE 252 229 108 10 57 10 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:19.160+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=242 visErr=0 visSeq=252 visFlags=0xE5 visConf=53 visAge=35 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=8210 obsId=108 dist=10 width=39 offset=57 votes=39 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=47 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=2904 pc11=8410 pc10=0 txDrop=0
+tick 8235 OBS_BRAKE 253 229 108 10 57 22 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8260 OBS_BRAKE 254 229 108 10 29 4 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8285 OBS_BRAKE 254 229 108 10 29 29 unconfirmed 22 0 0 0 0 0 239 0 0
+[2026-12-13T21:06:19.260+08:00] state=OBS_BRAKE raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=245 visErr=0 visSeq=255 visFlags=0xE5 visConf=53 visAge=14 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=8310 obsId=108 dist=10 width=39 offset=57 votes=42 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=51 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=2940 pc11=8530 pc10=0 txDrop=0
+tick 8335 OBS_BRAKE 255 229 108 10 57 39 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8360 OBS_BRAKE 0 229 108 10 57 21 unconfirmed 22 0 0 0 0 0 239 0 0
+tick 8385 OBS_BRAKE 0 229 108 10 57 46 unconfirmed 22 0 0 0 0 0 239 0 0
+[21:06:19.321] 事件/原始行: AVOID_START(timeout) left
+[2026-12-13T21:06:19.362+08:00] state=AVOID_OUT raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=0 pwmR=0 visOk=247 visErr=0 visSeq=1 visFlags=0xE5 visConf=53 visAge=25 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=unconfirmed ms=8410 obsId=108 dist=10 width=39 offset=57 votes=44 slow=1 limit=22 speed=0 dl=0 dr=0 quiet=55 brakeL=348 brakeR=148 arc=0 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=2964 pc11=8602 pc10=0 txDrop=0
+tick 8435 AVOID_OUT 2 229 108 10 57 9 urgent 22 0 0 0 100 100 239 0 0
+tick 8460 AVOID_OUT 2 229 108 10 57 34 urgent 22 1 2 3 200 200 239 0 0
+tick 8485 AVOID_OUT 3 229 108 10 57 14 urgent 22 2 5 6 300 300 239 1 0
+[2026-12-13T21:06:19.460+08:00] state=AVOID_OUT raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=400 pwmR=400 visOk=249 visErr=0 visSeq=3 visFlags=0xE5 visConf=53 visAge=39 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=urgent ms=8510 obsId=108 dist=10 width=39 offset=57 votes=46 slow=1 limit=22 speed=4 dl=12 dr=14 quiet=0 brakeL=348 brakeR=148 arc=3 away=0 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=2988 pc11=8666 pc10=0 txDrop=0
+tick 8535 AVOID_OUT 4 229 108 10 57 24 urgent 22 8 21 23 462 500 255 7 1
+tick 8560 AVOID_OUT 5 229 108 10 57 9 urgent 22 12 32 33 362 600 255 13 1
+tick 8585 AVOID_OUT 5 229 108 10 57 34 urgent 22 17 39 46 262 700 255 21 1
+[2026-12-13T21:06:19.560+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=250 pwmR=800 visOk=252 visErr=0 visSeq=6 visFlags=0xE5 visConf=53 visAge=24 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=urgent ms=8610 obsId=108 dist=9 width=39 offset=57 votes=49 slow=1 limit=22 speed=20 dl=41 dr=58 quiet=0 brakeL=348 brakeR=148 arc=29 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3024 pc11=8692 pc10=0 txDrop=0
+tick 8635 AVOID_OUT 7 229 108 9 57 16 urgent 23 23 42 71 250 900 247 40 1
+tick 8660 AVOID_OUT 7 229 108 9 57 41 urgent 24 26 43 82 250 900 249 51 1
+tick 8685 AVOID_OUT 8 229 108 9 58 25 urgent 24 29 43 92 250 900 248 63 1
+[2026-12-13T21:06:19.660+08:00] state=AVOID_OUT raw=0xFC black=0x03 l2fix=0 count=2 rawCount=2 b1=0 pos=6 conf=100 pwmL=250 pwmR=900 visOk=255 visErr=0 visSeq=9 visFlags=0xE5 visConf=53 visAge=15 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=urgent ms=8710 obsId=108 dist=7 width=41 offset=58 votes=52 slow=1 limit=25 speed=31 dl=43 dr=99 quiet=0 brakeL=348 brakeR=148 arc=75 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3060 pc11=8822 pc10=0 txDrop=0
+tick 8735 AVOID_OUT 10 229 108 6 58 5 urgent 25 33 44 108 250 900 254 89 1
+tick 8760 AVOID_OUT 10 229 108 6 58 30 urgent 26 34 44 111 250 900 255 103 1
+tick 8785 AVOID_OUT 11 225 108 5 65 20 urgent 25 35 43 117 289 871 255 117 1
+[2026-12-13T21:06:19.760+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=361 pwmR=799 visOk=258 visErr=0 visSeq=12 visFlags=0xF5 visConf=41 visAge=12 visFresh=1 visCurve=-47 visBase=750 fw=3.6.11-a100 mode=active decision=urgent ms=8810 obsId=108 dist=5 width=23 offset=60 votes=55 slow=1 limit=25 speed=36 dl=45 dr=120 quiet=0 brakeL=348 brakeR=148 arc=132 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3096 pc11=8938 pc10=0 txDrop=0
+tick 8835 AVOID_OUT 13 225 118 5 92 7 urgent 25 37 48 121 441 719 255 147 1
+tick 8860 AVOID_OUT 14 129 0 255 0 8 hold 26 38 54 119 502 658 255 162 1
+tick 8885 AVOID_OUT 15 129 0 255 0 4 hold 26 39 59 115 556 604 255 178 1
+[2026-12-13T21:06:19.859+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=591 pwmR=569 visOk=261 visErr=0 visSeq=15 visFlags=0x81 visConf=3 visAge=29 visFresh=1 visCurve=22 visBase=750 fw=3.6.11-a100 mode=active decision=hold ms=8910 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=27 speed=40 dl=65 dr=110 quiet=0 brakeL=348 brakeR=148 arc=193 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3132 pc11=8938 pc10=0 txDrop=0
+tick 8935 AVOID_OUT 16 133 0 255 0 21 hold 27 40 70 108 636 524 255 209 1
+tick 8960 AVOID_OUT 17 149 0 255 0 13 hold 27 41 76 104 667 493 255 225 1
+tick 8985 AVOID_OUT 18 133 0 255 0 5 hold 26 41 80 100 705 455 255 241 1
+[2026-12-13T21:06:19.959+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=718 pwmR=442 visOk=264 visErr=0 visSeq=18 visFlags=0x85 visConf=18 visAge=30 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=hold ms=9010 obsId=0 dist=255 width=0 offset=0 votes=0 slow=1 limit=27 speed=41 dl=87 dr=95 quiet=0 brakeL=348 brakeR=148 arc=258 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3168 pc11=9028 pc10=0 txDrop=0
+tick 9035 AVOID_OUT 19 133 0 255 0 20 clear 27 42 92 91 736 424 255 274 1
+tick 9060 AVOID_OUT 20 133 0 255 0 12 clear 27 41 96 86 756 404 255 290 1
+tick 9085 AVOID_OUT 21 133 0 255 0 4 clear 26 42 101 83 777 383 255 307 1
+[2026-12-13T21:06:20.060+08:00] state=AVOID_OUT raw=0xFE black=0x01 l2fix=0 count=1 rawCount=1 b1=0 pos=7 conf=70 pwmL=798 pwmR=362 visOk=267 visErr=0 visSeq=21 visFlags=0x85 visConf=89 visAge=29 visFresh=1 visCurve=-100 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9110 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=41 dl=104 dr=78 quiet=0 brakeL=348 brakeR=148 arc=323 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3204 pc11=9130 pc10=0 txDrop=0
+tick 9135 AVOID_OUT 22 133 0 255 0 20 clear 27 41 108 73 799 361 248 339 1
+tick 9160 AVOID_OUT 23 133 0 255 0 13 clear 27 41 112 69 812 348 128 355 1
+tick 9185 AVOID_OUT 24 128 0 255 0 8 clear 26 41 113 69 844 304 15 372 1
+[2026-12-13T21:06:20.159+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=858 pwmR=274 visOk=270 visErr=0 visSeq=24 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9210 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=28 speed=42 dl=117 dr=66 quiet=0 brakeL=348 brakeR=148 arc=388 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3248 pc11=9229 pc10=0 txDrop=0
+tick 9235 AVOID_OUT 25 128 0 255 0 25 clear 27 42 119 64 865 251 255 404 1
+tick 9260 AVOID_OUT 26 128 0 255 0 16 clear 27 41 122 59 871 229 255 420 1
+tick 9285 AVOID_OUT 27 128 0 255 0 8 clear 26 41 123 57 872 212 255 436 1
+[2026-12-13T21:06:20.259+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=864 pwmR=204 visOk=273 visErr=0 visSeq=27 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9310 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=28 speed=41 dl=126 dr=53 quiet=0 brakeL=348 brakeR=148 arc=452 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3278 pc11=9271 pc10=0 txDrop=0
+tick 9335 AVOID_OUT 28 128 0 255 0 24 clear 27 40 126 49 764 296 255 464 1
+tick 9360 AVOID_OUT 29 128 0 255 0 16 clear 27 40 125 50 690 356 255 475 1
+tick 9385 AVOID_OUT 30 128 0 255 0 8 clear 26 39 121 52 600 436 255 484 1
+[2026-12-13T21:06:20.359+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=510 pwmR=520 visOk=276 visErr=0 visSeq=30 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9410 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=40 dl=118 dr=57 quiet=0 brakeL=348 brakeR=148 arc=491 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3316 pc11=9317 pc10=0 txDrop=0
+tick 9435 AVOID_OUT 31 128 0 255 0 25 clear 27 40 113 65 447 577 255 496 1
+tick 9460 AVOID_OUT 32 128 0 255 0 16 clear 27 40 106 69 375 647 255 499 1
+tick 9485 AVOID_OUT 33 128 0 255 0 8 clear 26 39 99 74 318 702 255 500 1
+[2026-12-13T21:06:20.459+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=295 pwmR=725 visOk=279 visErr=0 visSeq=33 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9510 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=27 speed=39 dl=92 dr=80 quiet=0 brakeL=348 brakeR=148 arc=500 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3349 pc11=9360 pc10=0 txDrop=0
+tick 9535 AVOID_OUT 34 128 0 255 0 24 clear 27 39 84 87 331 689 255 500 1
+tick 9560 AVOID_OUT 35 128 0 255 0 16 clear 27 38 79 90 377 643 255 500 1
+tick 9585 AVOID_OUT 36 128 0 255 0 8 clear 25 37 74 91 439 581 255 500 1
+[2026-12-13T21:06:20.559+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=474 pwmR=546 visOk=282 visErr=0 visSeq=36 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9610 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=37 dl=75 dr=89 quiet=0 brakeL=348 brakeR=148 arc=500 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3387 pc11=9401 pc10=0 txDrop=0
+tick 9635 AVOID_OUT 37 128 0 255 0 24 clear 26 37 76 87 500 520 255 500 1
+tick 9660 AVOID_OUT 38 128 0 255 0 16 clear 25 37 76 85 523 497 255 500 1
+tick 9685 AVOID_OUT 39 128 0 255 0 8 clear 25 37 77 84 540 480 255 500 1
+[2026-12-13T21:06:20.659+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=585 pwmR=433 visOk=285 visErr=0 visSeq=39 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9710 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=37 dl=79 dr=82 quiet=0 brakeL=348 brakeR=148 arc=502 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3422 pc11=9446 pc10=0 txDrop=0
+tick 9735 AVOID_OUT 40 128 0 255 0 24 clear 26 36 80 78 626 390 255 505 1
+tick 9760 AVOID_OUT 41 128 0 255 0 16 clear 25 36 83 74 694 316 255 511 1
+tick 9785 AVOID_OUT 42 128 0 255 0 7 clear 25 36 88 69 710 294 255 517 1
+[2026-12-13T21:06:20.759+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=752 pwmR=244 visOk=288 visErr=0 visSeq=42 visFlags=0x80 visConf=0 visAge=32 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9810 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=36 dl=91 dr=66 quiet=0 brakeL=348 brakeR=148 arc=525 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3456 pc11=9491 pc10=0 txDrop=0
+tick 9835 AVOID_OUT 43 128 0 255 0 24 clear 26 35 94 62 805 181 255 535 1
+tick 9860 AVOID_OUT 44 128 0 255 0 16 clear 25 35 100 56 817 157 255 547 1
+tick 9885 AVOID_OUT 45 128 0 255 0 8 clear 25 35 104 51 811 151 255 559 1
+[2026-12-13T21:06:20.859+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=798 pwmR=150 visOk=291 visErr=0 visSeq=45 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=9910 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=35 dl=109 dr=45 quiet=0 brakeL=348 brakeR=148 arc=573 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3495 pc11=9535 pc10=0 txDrop=0
+tick 9935 AVOID_OUT 46 128 0 255 0 24 clear 26 34 112 40 738 196 255 587 1
+tick 9960 AVOID_OUT 47 128 0 255 0 16 clear 25 35 114 40 653 267 255 600 1
+tick 9985 AVOID_OUT 48 129 0 255 0 8 clear 25 34 112 40 590 316 255 614 1
+[2026-12-13T21:06:20.959+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=558 pwmR=342 visOk=294 visErr=0 visSeq=48 visFlags=0x81 visConf=0 visAge=33 visFresh=1 visCurve=-28 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10010 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=35 dl=109 dr=45 quiet=0 brakeL=348 brakeR=148 arc=628 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3531 pc11=9581 pc10=0 txDrop=0
+tick 10035 AVOID_OUT 49 128 0 255 0 25 clear 26 35 105 48 501 399 255 641 1
+tick 10060 AVOID_OUT 50 128 0 255 0 15 clear 25 34 99 52 521 379 255 655 1
+tick 10085 AVOID_OUT 51 128 0 255 0 8 clear 25 34 96 55 472 428 255 668 1
+[2026-12-13T21:06:21.059+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=473 pwmR=427 visOk=297 visErr=0 visSeq=51 visFlags=0x80 visConf=0 visAge=33 visFresh=1 visCurve=0 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10110 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=34 dl=93 dr=57 quiet=0 brakeL=348 brakeR=148 arc=682 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3565 pc11=9620 pc10=0 txDrop=0
+tick 10135 AVOID_OUT 52 128 0 255 0 24 clear 26 34 90 59 446 454 255 695 1
+tick 10160 AVOID_OUT 53 133 0 255 0 16 clear 25 34 87 62 424 476 255 708 1
+tick 10185 AVOID_OUT 54 133 0 255 0 7 clear 25 33 84 63 417 483 255 721 1
+[2026-12-13T21:06:21.159+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=379 pwmR=521 visOk=300 visErr=0 visSeq=54 visFlags=0x85 visConf=41 visAge=32 visFresh=1 visCurve=44 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10210 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=26 speed=34 dl=82 dr=67 quiet=0 brakeL=348 brakeR=148 arc=735 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3600 pc11=9678 pc10=0 txDrop=0
+tick 10235 AVOID_OUT 55 129 0 255 0 24 clear 25 33 77 68 380 520 255 748 1
+[21:06:21.171] 事件/原始行: AVOID_REJOIN continuous
+[2026-12-13T21:06:21.211+08:00] state=AVOID_REJOIN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=349 pwmR=551 visOk=302 visErr=0 visSeq=56 visFlags=0x81 visConf=35 visAge=15 visFresh=1 visCurve=-2 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10260 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=33 dl=75 dr=71 quiet=0 brakeL=348 brakeR=148 arc=761 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3624 pc11=9732 pc10=0 txDrop=0
+tick 10285 AVOID_REJOIN 57 133 0 255 0 7 clear 25 33 72 74 449 451 255 761 1
+tick 10310 AVOID_REJOIN 57 133 0 255 0 32 clear 26 33 72 73 549 351 255 761 1
+tick 10335 AVOID_REJOIN 58 129 0 255 0 23 clear 25 32 73 70 565 275 255 761 1
+[2026-12-13T21:06:21.309+08:00] state=AVOID_REJOIN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=565 pwmR=275 visOk=305 visErr=0 visSeq=59 visFlags=0x81 visConf=41 visAge=15 visFresh=1 visCurve=18 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10360 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=25 speed=32 dl=76 dr=64 quiet=0 brakeL=348 brakeR=148 arc=761 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3660 pc11=9834 pc10=0 txDrop=0
+tick 10385 AVOID_REJOIN 60 133 0 255 0 6 clear 25 31 79 60 565 275 255 761 1
+tick 10410 AVOID_REJOIN 60 133 0 255 0 31 clear 25 31 80 56 565 275 255 761 1
+tick 10435 AVOID_REJOIN 61 129 0 255 0 23 clear 25 31 81 55 565 275 255 761 1
+[2026-12-13T21:06:21.409+08:00] state=AVOID_REJOIN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=565 pwmR=275 visOk=308 visErr=0 visSeq=62 visFlags=0x81 visConf=35 visAge=15 visFresh=1 visCurve=21 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10460 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=24 speed=30 dl=83 dr=51 quiet=0 brakeL=348 brakeR=148 arc=761 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3696 pc11=9930 pc10=0 txDrop=0
+tick 10485 AVOID_REJOIN 63 129 0 255 0 6 clear 24 30 84 50 565 275 255 761 1
+tick 10510 AVOID_REJOIN 63 129 0 255 0 31 clear 24 30 84 48 565 275 255 761 1
+tick 10535 AVOID_REJOIN 64 129 0 255 0 22 clear 24 30 86 47 565 275 255 761 1
+[2026-12-13T21:06:21.509+08:00] state=AVOID_REJOIN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=565 pwmR=275 visOk=311 visErr=0 visSeq=65 visFlags=0x81 visConf=47 visAge=13 visFresh=1 visCurve=10 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10560 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=24 speed=30 dl=86 dr=45 quiet=0 brakeL=348 brakeR=148 arc=761 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3732 pc11=10032 pc10=0 txDrop=0
+tick 10585 AVOID_REJOIN 66 133 0 255 0 5 clear 24 30 85 47 565 275 255 761 1
+tick 10610 AVOID_REJOIN 66 133 0 255 0 30 clear 24 30 86 46 565 275 255 761 1
+tick 10635 AVOID_REJOIN 67 129 0 255 0 22 clear 24 30 86 47 573 267 255 761 1
+[2026-12-13T21:06:21.609+08:00] state=AVOID_REJOIN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=572 pwmR=268 visOk=314 visErr=0 visSeq=68 visFlags=0x89 visConf=71 visAge=13 visFresh=1 visCurve=10 visBase=750 fw=3.6.11-a100 mode=active decision=clear ms=10660 obsId=0 dist=255 width=0 offset=0 votes=0 slow=0 limit=24 speed=30 dl=86 dr=47 quiet=0 brakeL=348 brakeR=148 arc=761 away=1 gap=0 dup=0 ore=0 fe=0 overflow=0 invalid=0 maxGap=46 rxBytes=3768 pc11=10134 pc10=0 txDrop=0
+tick 10685 AVOID_REJOIN 69 137 0 255 0 5 clear 24 30 88 46 567 273 255 761 1
