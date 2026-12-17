@@ -1,0 +1,20 @@
+{
+  "run_id": "run_20261213_220706_464521",
+  "started_at": "2026-12-13T22:07:06.464521+08:00",
+  "scenario": "obstacles",
+  "monitor": "3.5",
+  "monitor_sha256": "f8adfc2275917343d1b7866101404c81e19bf145c4dad66fa16a75f387202ca4",
+  "nucleo": "unknown",
+  "camera": "3.5",
+  "sync": "copied",
+  "status": "closed",
+  "warnings": [
+    "nucleo 缺少本次版本证据"
+  ],
+  "mode": "unknown",
+  "snapshots": 137,
+  "camera_stop": "stop",
+  "annotated_frames": 448,
+  "paired_frames": 0,
+  "ended_at": "2026-12-13T22:07:31.536025+08:00"
+}
