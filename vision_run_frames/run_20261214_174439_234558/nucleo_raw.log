@@ -1,0 +1,174 @@
+# run=run_20261214_174439_234558 monitor=3.5 scenario=obstacles
+[2026-12-14T17:44:42.653+08:00] lack=0x00 l2cstate=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=77 visErr=0 visSeq=174 visFlags=0x85 visConf=95 visAge=38 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:42.754+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=79 visErr=0 visSeq=177 visFlags=0x85 visConf=95 visAge=38 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:42.856+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=80 visErr=0 visSeq=180 visFlags=0x85 visConf=95 visAge=41 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:42.957+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=81 visErr=0 visSeq=183 visFlags=0x85 visConf=95 visAge=42 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:43.057+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=82 visErr=0 visSeq=186 visFlags=0x85 visConf=95 visAge=44 visFresh=1 visCurve=82 visBase=750
+[2026-12-14T17:44:43.158+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=83 visErr=0 visSeq=189 visFlags=0x85 visConf=95 visAge=42 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:43.258+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=85 visErr=0 visSeq=193 visFlags=0x85 visConf=95 visAge=12 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:43.359+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=87 visErr=0 visSeq=196 visFlags=0x85 visConf=95 visAge=13 visFresh=1 visCurve=82 visBase=750
+[2026-12-14T17:44:43.461+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=0 pwmR=0 visOk=89 visErr=0 visSeq=199 visFlags=0x85 visConf=95 visAge=14 visFresh=1 visCurve=85 visBase=750
+[2026-12-14T17:44:43.561+08:00] state=READY raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=1 pos=0 conf=85 pwmL=0 pwmR=0 visOk=91 visErr=0 visSeq=202 visFlags=0x85 visConf=95 visAge=14 visFresh=1 visCurve=82 visBase=750
+[17:44:43.600] 事件/原始行: START; seeking start T; finish detection disabled
+[17:44:43.624] 事件/原始行: START_T_SEEN; clearing start marker
+[2026-12-14T17:44:43.663+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=41 pwmR=41 visOk=92 visErr=0 visSeq=205 visFlags=0x85 visConf=95 visAge=17 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:43.767+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=126 pwmR=126 visOk=94 visErr=0 visSeq=208 visFlags=0x85 visConf=95 visAge=19 visFresh=1 visCurve=83 visBase=750
+[2026-12-14T17:44:43.867+08:00] state=START_CLEAR_T raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=211 pwmR=211 visOk=96 visErr=0 visSeq=211 visFlags=0x85 visConf=95 visAge=21 visFresh=1 visCurve=84 visBase=750
+[17:44:43.955] 事件/原始行: START_T_CLEARED; finish detection armed
+[2026-12-14T17:44:43.972+08:00] state=FOLLOW raw=0xCF black=0x30 l2fix=0 count=2 rawCount=2 b1=0 pos=-2 conf=100 pwmL=216 pwmR=352 visOk=99 visErr=0 visSeq=215 visFlags=0x85 visConf=95 visAge=0 visFresh=1 visCurve=86 visBase=750
+[2026-12-14T17:44:44.074+08:00] state=FOLLOW raw=0xF7 black=0x08 l2fix=0 count=1 rawCount=1 b1=0 pos=1 conf=70 pwmL=466 pwmR=286 visOk=101 visErr=0 visSeq=218 visFlags=0x85 visConf=95 visAge=0 visFresh=1 visCurve=95 visBase=750
+[2026-12-14T17:44:44.176+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=493 pwmR=425 visOk=103 visErr=0 visSeq=221 visFlags=0xE5 visConf=95 visAge=0 visFresh=1 visCurve=100 visBase=750
+[2026-12-14T17:44:44.278+08:00] state=FOLLOW raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=452 pwmR=632 visOk=105 visErr=0 visSeq=224 visFlags=0x85 visConf=95 visAge=0 visFresh=1 visCurve=100 visBase=750
+[2026-12-14T17:44:44.380+08:00] state=FOLLOW raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=70 pwmL=592 pwmR=660 visOk=107 visErr=0 visSeq=227 visFlags=0x85 visConf=95 visAge=0 visFresh=1 visCurve=100 visBase=750
+[2026-12-14T17:44:44.482+08:00] state=FOLLOW raw=0xF7 black=0x08 l2fix=0 count=1 rawCount=1 b1=0 pos=1 conf=70 pwmL=743 pwmR=675 visOk=109 visErr=0 visSeq=230 visFlags=0xE5 visConf=83 visAge=0 visFresh=1 visCurve=100 visBase=750
+[2026-12-14T17:44:44.584+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=713 pwmR=509 visOk=110 visErr=0 visSeq=231 visFlags=0xE5 visConf=77 visAge=67 visFresh=1 visCurve=100 visBase=650
+[2026-12-14T17:44:44.686+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=581 pwmR=321 visOk=112 visErr=0 visSeq=235 visFlags=0xE5 visConf=65 visAge=36 visFresh=1 visCurve=84 visBase=480
+[2026-12-14T17:44:44.788+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=553 pwmR=349 visOk=114 visErr=0 visSeq=238 visFlags=0xE5 visConf=59 visAge=37 visFresh=1 visCurve=67 visBase=480
+[2026-12-14T17:44:44.890+08:00] state=FOLLOW raw=0xF3 black=0x0C l2fix=0 count=2 rawCount=2 b1=0 pos=2 conf=100 pwmL=528 pwmR=392 visOk=116 visErr=0 visSeq=241 visFlags=0xA5 visConf=71 visAge=39 visFresh=1 visCurve=57 visBase=480
+[17:44:44.977] 事件/原始行: AVOID_START right w=77%
+[2026-12-14T17:44:44.994+08:00] state=AVOID_OUT raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=0 pwmR=0 visOk=117 visErr=0 visSeq=244 visFlags=0xA7 visConf=71 visAge=41 visFresh=1 visCurve=36 visBase=480
+[2026-12-14T17:44:45.096+08:00] state=AVOID_OUT raw=0xF3 black=0x0C l2fix=0 count=2 rawCount=2 b1=0 pos=2 conf=100 pwmL=900 pwmR=420 visOk=118 visErr=0 visSeq=248 visFlags=0xAB visConf=77 visAge=0 visFresh=1 visCurve=-6 visBase=480
+[2026-12-14T17:44:45.198+08:00] state=AVOID_OUT raw=0xCF black=0x30 l2fix=0 count=2 rawCount=2 b1=0 pos=-2 conf=100 pwmL=900 pwmR=420 visOk=118 visErr=0 visSeq=248 visFlags=0xAB visConf=77 visAge=100 visFresh=1 visCurve=-6 visBase=480
+[2026-12-14T17:44:45.300+08:00] state=AVOID_OUT raw=0x7F black=0x80 l2fix=0 count=1 rawCount=1 b1=0 pos=-7 conf=70 pwmL=900 pwmR=420 visOk=119 visErr=0 visSeq=251 visFlags=0xA7 visConf=77 visAge=68 visFresh=1 visCurve=-100 visBase=480
+[2026-12-14T17:44:45.402+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=702 pwmR=658 visOk=121 visErr=0 visSeq=255 visFlags=0x81 visConf=53 visAge=20 visFresh=1 visCurve=0 visBase=480
+[2026-12-14T17:44:45.504+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=477 pwmR=883 visOk=124 visErr=0 visSeq=3 visFlags=0x81 visConf=0 visAge=0 visFresh=1 visCurve=2 visBase=480
+[2026-12-14T17:44:45.607+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=464 pwmR=896 visOk=126 visErr=0 visSeq=6 visFlags=0x80 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=480
+[2026-12-14T17:44:45.708+08:00] state=AVOID_OUT raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=420 pwmR=900 visOk=127 visErr=0 visSeq=7 visFlags=0x80 visConf=0 visAge=67 visFresh=1 visCurve=0 visBase=480
+[17:44:45.746] 事件/原始行: AVOID_DONE(smooth arc); back to FOLLOW
+[2026-12-14T17:44:45.810+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=24 pwmR=300 visOk=129 visErr=0 visSeq=11 visFlags=0x80 visConf=0 visAge=36 visFresh=1 visCurve=0 visBase=300
+[17:44:45.847] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:45.911+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=131 visErr=0 visSeq=14 visFlags=0x80 visConf=0 visAge=37 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.012+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=133 visErr=0 visSeq=17 visFlags=0x80 visConf=0 visAge=38 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.114+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=135 visErr=0 visSeq=20 visFlags=0x80 visConf=0 visAge=40 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.216+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=136 visErr=0 visSeq=23 visFlags=0x80 visConf=0 visAge=42 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.318+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=138 visErr=0 visSeq=27 visFlags=0x80 visConf=0 visAge=11 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.421+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=140 visErr=0 visSeq=30 visFlags=0x80 visConf=0 visAge=13 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.522+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=142 visErr=0 visSeq=33 visFlags=0x80 visConf=0 visAge=15 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:46.626+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=144 visErr=0 visSeq=36 visFlags=0x85 visConf=12 visAge=15 visFresh=1 visCurve=-100 visBase=300
+[2026-12-14T17:44:46.727+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=145 visErr=0 visSeq=39 visFlags=0x85 visConf=41 visAge=16 visFresh=1 visCurve=-38 visBase=300
+[2026-12-14T17:44:46.829+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=146 visErr=0 visSeq=42 visFlags=0x85 visConf=28 visAge=19 visFresh=1 visCurve=-17 visBase=300
+[2026-12-14T17:44:46.930+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=148 visErr=0 visSeq=46 visFlags=0x85 visConf=35 visAge=23 visFresh=1 visCurve=-62 visBase=300
+[17:44:46.968] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:47.032+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=150 visErr=0 visSeq=49 visFlags=0x85 visConf=35 visAge=0 visFresh=1 visCurve=-35 visBase=300
+[2026-12-14T17:44:47.134+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=151 visErr=0 visSeq=52 visFlags=0x81 visConf=0 visAge=0 visFresh=1 visCurve=10 visBase=300
+[2026-12-14T17:44:47.236+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=153 visErr=0 visSeq=55 visFlags=0x80 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:47.339+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=155 visErr=0 visSeq=58 visFlags=0x80 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:47.441+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=156 visErr=0 visSeq=59 visFlags=0x80 visConf=0 visAge=67 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:47.542+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=157 visErr=0 visSeq=62 visFlags=0x81 visConf=6 visAge=67 visFresh=1 visCurve=16 visBase=300
+[2026-12-14T17:44:47.645+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=159 visErr=0 visSeq=66 visFlags=0x81 visConf=35 visAge=36 visFresh=1 visCurve=-6 visBase=300
+[2026-12-14T17:44:47.747+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=161 visErr=0 visSeq=69 visFlags=0x81 visConf=0 visAge=38 visFresh=1 visCurve=1 visBase=300
+[2026-12-14T17:44:47.848+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=163 visErr=0 visSeq=72 visFlags=0x91 visConf=0 visAge=39 visFresh=1 visCurve=-2 visBase=300
+[17:44:47.886] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:47.950+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=525 pwmR=525 visOk=165 visErr=0 visSeq=75 visFlags=0x85 visConf=59 visAge=40 visFresh=1 visCurve=100 visBase=300
+[17:44:47.963] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:48.052+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=166 visErr=0 visSeq=78 visFlags=0x81 visConf=23 visAge=39 visFresh=1 visCurve=27 visBase=300
+[17:44:48.140] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:48.158+08:00] state=AVOID_ALIGN raw=0xFE black=0x01 l2fix=0 count=1 rawCount=1 b1=0 pos=7 conf=70 pwmL=0 pwmR=0 visOk=168 visErr=0 visSeq=82 visFlags=0x85 visConf=83 visAge=0 visFresh=1 visCurve=70 visBase=300
+[2026-12-14T17:44:48.259+08:00] state=AVOID_ALIGN raw=0xFE black=0x01 l2fix=0 count=1 rawCount=1 b1=0 pos=7 conf=70 pwmL=360 pwmR=-360 visOk=170 visErr=0 visSeq=84 visFlags=0x85 visConf=77 visAge=36 visFresh=1 visCurve=73 visBase=300
+[17:44:48.347] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:48.365+08:00] state=FOLLOW raw=0xF0 black=0x0F l2fix=0 count=4 rawCount=4 b1=0 pos=4 conf=100 pwmL=412 pwmR=140 visOk=172 visErr=0 visSeq=88 visFlags=0x85 visConf=53 visAge=14 visFresh=1 visCurve=65 visBase=300
+[2026-12-14T17:44:48.466+08:00] state=FOLLOW raw=0x0F black=0xF0 l2fix=0 count=4 rawCount=4 b1=0 pos=-4 conf=100 pwmL=120 pwmR=468 visOk=174 visErr=0 visSeq=91 visFlags=0x85 visConf=18 visAge=19 visFresh=1 visCurve=100 visBase=300
+[2026-12-14T17:44:48.568+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=24 pwmR=300 visOk=176 visErr=0 visSeq=94 visFlags=0x85 visConf=0 visAge=20 visFresh=1 visCurve=40 visBase=300
+[17:44:48.581] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:48.670+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=178 visErr=0 visSeq=97 visFlags=0x85 visConf=65 visAge=22 visFresh=1 visCurve=47 visBase=300
+[2026-12-14T17:44:48.772+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=180 visErr=0 visSeq=100 visFlags=0x85 visConf=40 visAge=22 visFresh=1 visCurve=91 visBase=300
+[2026-12-14T17:44:48.874+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=182 visErr=0 visSeq=104 visFlags=0x85 visConf=5 visAge=0 visFresh=1 visCurve=95 visBase=300
+[17:44:48.886] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:48.976+08:00] state=AVOID_ALIGN raw=0x0F black=0xF0 l2fix=0 count=4 rawCount=4 b1=0 pos=-4 conf=100 pwmL=360 pwmR=-360 visOk=183 visErr=0 visSeq=107 visFlags=0x85 visConf=0 visAge=0 visFresh=1 visCurve=38 visBase=300
+[17:44:48.989] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:49.079+08:00] state=FOLLOW raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=120 pwmR=496 visOk=184 visErr=0 visSeq=108 visFlags=0x85 visConf=0 visAge=64 visFresh=1 visCurve=38 visBase=300
+[17:44:49.165] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:49.183+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=186 visErr=0 visSeq=112 visFlags=0x85 visConf=30 visAge=37 visFresh=1 visCurve=43 visBase=300
+[2026-12-14T17:44:49.285+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=188 visErr=0 visSeq=115 visFlags=0x85 visConf=40 visAge=41 visFresh=1 visCurve=40 visBase=300
+[2026-12-14T17:44:49.388+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=189 visErr=0 visSeq=118 visFlags=0x85 visConf=15 visAge=43 visFresh=1 visCurve=50 visBase=300
+[17:44:49.424] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:49.489+08:00] state=AVOID_ALIGN raw=0x0F black=0xF0 l2fix=0 count=4 rawCount=4 b1=0 pos=-4 conf=100 pwmL=360 pwmR=-360 visOk=191 visErr=0 visSeq=122 visFlags=0x85 visConf=9 visAge=13 visFresh=1 visCurve=41 visBase=300
+[17:44:49.526] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:49.591+08:00] state=FOLLOW raw=0x1F black=0xE0 l2fix=0 count=3 rawCount=3 b1=0 pos=-5 conf=100 pwmL=120 pwmR=468 visOk=193 visErr=0 visSeq=125 visFlags=0x85 visConf=34 visAge=15 visFresh=1 visCurve=48 visBase=300
+[2026-12-14T17:44:49.692+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=24 pwmR=300 visOk=194 visErr=0 visSeq=128 visFlags=0x81 visConf=59 visAge=17 visFresh=1 visCurve=1 visBase=300
+[17:44:49.730] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:49.794+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=196 visErr=0 visSeq=131 visFlags=0x85 visConf=65 visAge=19 visFresh=1 visCurve=39 visBase=300
+[2026-12-14T17:44:49.898+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=198 visErr=0 visSeq=134 visFlags=0x85 visConf=15 visAge=21 visFresh=1 visCurve=48 visBase=300
+[17:44:49.959] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:49.999+08:00] state=AVOID_ALIGN raw=0x1F black=0xE0 l2fix=0 count=3 rawCount=3 b1=0 pos=-5 conf=100 pwmL=360 pwmR=-360 visOk=200 visErr=0 visSeq=138 visFlags=0x85 visConf=9 visAge=22 visFresh=1 visCurve=39 visBase=300
+[17:44:50.086] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:50.103+08:00] state=FOLLOW raw=0x0F black=0xF0 l2fix=0 count=4 rawCount=4 b1=0 pos=-4 conf=100 pwmL=140 pwmR=412 visOk=202 visErr=0 visSeq=141 visFlags=0x85 visConf=34 visAge=0 visFresh=1 visCurve=48 visBase=300
+[2026-12-14T17:44:50.205+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=120 pwmR=468 visOk=204 visErr=0 visSeq=144 visFlags=0x81 visConf=59 visAge=0 visFresh=1 visCurve=4 visBase=300
+[17:44:50.243] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:50.308+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=205 visErr=0 visSeq=145 visFlags=0x81 visConf=24 visAge=67 visFresh=1 visCurve=-3 visBase=300
+[2026-12-14T17:44:50.409+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=206 visErr=0 visSeq=148 visFlags=0x81 visConf=59 visAge=69 visFresh=1 visCurve=0 visBase=300
+[17:44:50.497] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:50.514+08:00] state=AVOID_ALIGN raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=0 pwmR=0 visOk=208 visErr=0 visSeq=152 visFlags=0x85 visConf=65 visAge=36 visFresh=1 visCurve=30 visBase=300
+[2026-12-14T17:44:50.617+08:00] state=AVOID_ALIGN raw=0x07 black=0xF8 l2fix=0 count=5 rawCount=5 b1=0 pos=-3 conf=100 pwmL=360 pwmR=-360 visOk=209 visErr=0 visSeq=155 visFlags=0x81 visConf=59 visAge=42 visFresh=1 visCurve=19 visBase=300
+[17:44:50.655] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:50.720+08:00] state=FOLLOW raw=0x3F black=0xC0 l2fix=0 count=2 rawCount=2 b1=0 pos=-6 conf=100 pwmL=120 pwmR=524 visOk=211 visErr=0 visSeq=159 visFlags=0x81 visConf=28 visAge=13 visFresh=1 visCurve=-11 visBase=300
+[17:44:50.807] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:50.825+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=213 visErr=0 visSeq=162 visFlags=0x85 visConf=22 visAge=16 visFresh=1 visCurve=42 visBase=300
+[2026-12-14T17:44:50.926+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=215 visErr=0 visSeq=165 visFlags=0x85 visConf=53 visAge=22 visFresh=1 visCurve=64 visBase=300
+[2026-12-14T17:44:51.029+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=217 visErr=0 visSeq=169 visFlags=0x85 visConf=28 visAge=23 visFresh=1 visCurve=70 visBase=300
+[17:44:51.066] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:51.131+08:00] state=AVOID_ALIGN raw=0x07 black=0xF8 l2fix=0 count=5 rawCount=5 b1=0 pos=-3 conf=100 pwmL=360 pwmR=-360 visOk=220 visErr=0 visSeq=172 visFlags=0x81 visConf=53 visAge=24 visFresh=1 visCurve=5 visBase=300
+[2026-12-14T17:44:51.233+08:00] state=AVOID_ALIGN raw=0x0D black=0xF2 l2fix=0 count=5 rawCount=5 b1=0 pos=-4 conf=100 pwmL=360 pwmR=-360 visOk=221 visErr=0 visSeq=175 visFlags=0x85 visConf=22 visAge=0 visFresh=1 visCurve=49 visBase=300
+[2026-12-14T17:44:51.335+08:00] state=AVOID_ALIGN raw=0x00 black=0xFF l2fix=0 count=8 rawCount=8 b1=0 pos=0 conf=85 pwmL=360 pwmR=-360 visOk=222 visErr=0 visSeq=178 visFlags=0xE1 visConf=35 visAge=63 visFresh=1 visCurve=7 visBase=300
+[17:44:51.422] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:51.439+08:00] state=FOLLOW raw=0x0F black=0xF0 l2fix=0 count=4 rawCount=4 b1=0 pos=-4 conf=100 pwmL=140 pwmR=412 visOk=224 visErr=0 visSeq=180 visFlags=0xE0 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:51.541+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=24 pwmR=300 visOk=225 visErr=0 visSeq=182 visFlags=0xE1 visConf=36 visAge=44 visFresh=1 visCurve=19 visBase=300
+[17:44:51.579] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:51.643+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=226 visErr=0 visSeq=184 visFlags=0xA1 visConf=95 visAge=68 visFresh=1 visCurve=21 visBase=300
+[2026-12-14T17:44:51.747+08:00] state=AVOID_PASS raw=0x7F black=0x80 l2fix=0 count=1 rawCount=1 b1=0 pos=-7 conf=70 pwmL=-320 pwmR=-320 visOk=227 visErr=0 visSeq=187 visFlags=0xA3 visConf=95 visAge=68 visFresh=1 visCurve=-15 visBase=300
+[2026-12-14T17:44:51.849+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=229 visErr=0 visSeq=191 visFlags=0xA3 visConf=95 visAge=38 visFresh=1 visCurve=-19 visBase=300
+[2026-12-14T17:44:51.951+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=231 visErr=0 visSeq=194 visFlags=0xAB visConf=95 visAge=37 visFresh=1 visCurve=-8 visBase=300
+[2026-12-14T17:44:52.052+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=232 visErr=0 visSeq=196 visFlags=0xAB visConf=95 visAge=69 visFresh=1 visCurve=9 visBase=300
+[2026-12-14T17:44:52.155+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=234 visErr=0 visSeq=201 visFlags=0xA7 visConf=95 visAge=0 visFresh=1 visCurve=50 visBase=300
+[2026-12-14T17:44:52.257+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=236 visErr=0 visSeq=204 visFlags=0xA7 visConf=95 visAge=0 visFresh=1 visCurve=60 visBase=300
+[2026-12-14T17:44:52.358+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=238 visErr=0 visSeq=207 visFlags=0xA2 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:52.461+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=240 visErr=0 visSeq=209 visFlags=0xA2 visConf=0 visAge=22 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:52.563+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=242 visErr=0 visSeq=212 visFlags=0xE5 visConf=40 visAge=20 visFresh=1 visCurve=-100 visBase=300
+[2026-12-14T17:44:52.665+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=244 visErr=0 visSeq=215 visFlags=0x85 visConf=27 visAge=24 visFresh=1 visCurve=-100 visBase=300
+[17:44:52.701] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:52.767+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=247 visErr=0 visSeq=219 visFlags=0x85 visConf=5 visAge=24 visFresh=1 visCurve=-98 visBase=300
+[2026-12-14T17:44:52.868+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=249 visErr=0 visSeq=222 visFlags=0x85 visConf=5 visAge=0 visFresh=1 visCurve=-89 visBase=300
+[2026-12-14T17:44:52.971+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=250 visErr=0 visSeq=224 visFlags=0x85 visConf=28 visAge=0 visFresh=1 visCurve=-89 visBase=300
+[2026-12-14T17:44:53.074+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=254 visErr=0 visSeq=228 visFlags=0x80 visConf=0 visAge=0 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:53.175+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=256 visErr=0 visSeq=230 visFlags=0x80 visConf=0 visAge=36 visFresh=1 visCurve=0 visBase=300
+[2026-12-14T17:44:53.277+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=258 visErr=0 visSeq=233 visFlags=0x85 visConf=0 visAge=39 visFresh=1 visCurve=43 visBase=300
+[2026-12-14T17:44:53.379+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=260 visErr=0 visSeq=236 visFlags=0x81 visConf=41 visAge=39 visFresh=1 visCurve=-8 visBase=300
+[2026-12-14T17:44:53.481+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=261 visErr=0 visSeq=240 visFlags=0x81 visConf=22 visAge=24 visFresh=1 visCurve=-20 visBase=300
+[2026-12-14T17:44:53.583+08:00] state=AVOID_ALIGN raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=360 pwmR=-360 visOk=264 visErr=0 visSeq=243 visFlags=0x81 visConf=53 visAge=0 visFresh=1 visCurve=6 visBase=300
+[17:44:53.620] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:53.684+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=525 pwmR=525 visOk=265 visErr=0 visSeq=246 visFlags=0x85 visConf=30 visAge=0 visFresh=1 visCurve=100 visBase=300
+[17:44:53.696] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:53.786+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=267 visErr=0 visSeq=249 visFlags=0x85 visConf=54 visAge=0 visFresh=1 visCurve=95 visBase=300
+[2026-12-14T17:44:53.889+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=269 visErr=0 visSeq=252 visFlags=0x85 visConf=95 visAge=0 visFresh=1 visCurve=54 visBase=300
+[2026-12-14T17:44:53.992+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=270 visErr=0 visSeq=253 visFlags=0x85 visConf=89 visAge=67 visFresh=1 visCurve=44 visBase=300
+[2026-12-14T17:44:54.092+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=272 visErr=0 visSeq=1 visFlags=0x81 visConf=89 visAge=36 visFresh=1 visCurve=19 visBase=300
+[2026-12-14T17:44:54.194+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=274 visErr=0 visSeq=4 visFlags=0x89 visConf=83 visAge=39 visFresh=1 visCurve=7 visBase=300
+[17:44:54.282] 事件/原始行: AVOID_PERP line hit -> spin right
+[2026-12-14T17:44:54.299+08:00] state=AVOID_ALIGN raw=0xFE black=0x01 l2fix=0 count=1 rawCount=1 b1=0 pos=7 conf=70 pwmL=0 pwmR=0 visOk=275 visErr=0 visSeq=7 visFlags=0x89 visConf=71 visAge=41 visFresh=1 visCurve=1 visBase=300
+[17:44:54.387] 事件/原始行: AVOID_ALIGN done; back to FOLLOW
+[2026-12-14T17:44:54.404+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=384 pwmR=180 visOk=278 visErr=0 visSeq=12 visFlags=0x81 visConf=6 visAge=0 visFresh=1 visCurve=11 visBase=300
+[2026-12-14T17:44:54.506+08:00] state=FOLLOW raw=0xCF black=0x30 l2fix=0 count=2 rawCount=2 b1=0 pos=-2 conf=100 pwmL=220 pwmR=356 visOk=279 visErr=0 visSeq=13 visFlags=0x85 visConf=53 visAge=69 visFresh=1 visCurve=34 visBase=300
+[2026-12-14T17:44:54.608+08:00] state=FOLLOW raw=0xF7 black=0x08 l2fix=0 count=1 rawCount=1 b1=0 pos=1 conf=70 pwmL=384 pwmR=204 visOk=281 visErr=0 visSeq=17 visFlags=0x85 visConf=77 visAge=36 visFresh=1 visCurve=57 visBase=300
+[2026-12-14T17:44:54.710+08:00] state=FOLLOW raw=0xF3 black=0x0C l2fix=0 count=2 rawCount=2 b1=0 pos=2 conf=100 pwmL=356 pwmR=220 visOk=283 visErr=0 visSeq=20 visFlags=0x85 visConf=71 visAge=39 visFresh=1 visCurve=46 visBase=300
+[2026-12-14T17:44:54.812+08:00] state=FOLLOW raw=0xF0 black=0x0F l2fix=0 count=4 rawCount=4 b1=0 pos=4 conf=100 pwmL=412 pwmR=140 visOk=284 visErr=0 visSeq=23 visFlags=0x85 visConf=71 visAge=41 visFresh=1 visCurve=42 visBase=300
+[2026-12-14T17:44:54.914+08:00] state=FOLLOW raw=0xCF black=0x30 l2fix=0 count=2 rawCount=2 b1=0 pos=-2 conf=100 pwmL=308 pwmR=556 visOk=286 visErr=0 visSeq=27 visFlags=0x85 visConf=71 visAge=11 visFresh=1 visCurve=36 visBase=450
+[2026-12-14T17:44:55.016+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=556 pwmR=692 visOk=288 visErr=0 visSeq=30 visFlags=0x81 visConf=65 visAge=12 visFresh=1 visCurve=27 visBase=650
+[2026-12-14T17:44:55.118+08:00] state=FOLLOW raw=0xF1 black=0x0E l2fix=0 count=3 rawCount=3 b1=0 pos=3 conf=100 pwmL=835 pwmR=575 visOk=290 visErr=0 visSeq=33 visFlags=0x81 visConf=59 visAge=15 visFresh=1 visCurve=14 visBase=750
+[2026-12-14T17:44:55.220+08:00] state=FOLLOW raw=0xF9 black=0x06 l2fix=0 count=2 rawCount=2 b1=0 pos=4 conf=100 pwmL=826 pwmR=554 visOk=291 visErr=0 visSeq=36 visFlags=0x81 visConf=53 visAge=17 visFresh=1 visCurve=7 visBase=750
+[2026-12-14T17:44:55.322+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=788 pwmR=652 visOk=293 visErr=0 visSeq=39 visFlags=0x81 visConf=41 visAge=20 visFresh=1 visCurve=0 visBase=750
+[2026-12-14T17:44:55.424+08:00] state=FOLLOW raw=0xEF black=0x10 l2fix=0 count=1 rawCount=1 b1=0 pos=-1 conf=55 pwmL=701 pwmR=769 visOk=295 visErr=0 visSeq=42 visFlags=0x85 visConf=0 visAge=22 visFresh=1 visCurve=30 visBase=750
+[2026-12-14T17:44:55.526+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=525 pwmR=525 visOk=297 visErr=0 visSeq=45 visFlags=0x81 visConf=16 visAge=24 visFresh=1 visCurve=16 visBase=750
+[2026-12-14T17:44:55.628+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=525 pwmR=525 visOk=298 visErr=0 visSeq=49 visFlags=0x85 visConf=22 visAge=91 visFresh=1 visCurve=38 visBase=750
+[17:44:55.714] 事件/原始行: RECOVER_REV start
+[2026-12-14T17:44:55.731+08:00] state=RECOVER_REV raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=300 visErr=0 visSeq=50 visFlags=0x85 visConf=22 visAge=40 visFresh=1 visCurve=32 visBase=750
+[2026-12-14T17:44:55.833+08:00] state=RECOVER_REV raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=301 visErr=0 visSeq=55 visFlags=0x85 visConf=47 visAge=0 visFresh=1 visCurve=50 visBase=750
+[2026-12-14T17:44:55.936+08:00] state=RECOVER_REV raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=303 visErr=0 visSeq=58 visFlags=0x81 visConf=12 visAge=0 visFresh=1 visCurve=-2 visBase=750
+[2026-12-14T17:44:56.038+08:00] state=RECOVER_REV raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=304 visErr=0 visSeq=59 visFlags=0x81 visConf=12 visAge=67 visFresh=1 visCurve=-1 visBase=750
+[17:44:56.125] 事件/原始行: RECOVER_REV vision found line; rejoin FOLLOW
+[2026-12-14T17:44:56.143+08:00] state=FOLLOW raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=305 visErr=0 visSeq=62 visFlags=0x85 visConf=65 visAge=68 visFresh=1 visCurve=70 visBase=460
+[17:44:56.229] 事件/原始行: AVOID_OVERSHOOT rev -> spin right
+[2026-12-14T17:44:56.247+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=0 pwmR=0 visOk=307 visErr=0 visSeq=66 visFlags=0x85 visConf=0 visAge=38 visFresh=1 visCurve=89 visBase=360
+[2026-12-14T17:44:56.350+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=308 visErr=0 visSeq=69 visFlags=0x85 visConf=64 visAge=42 visFresh=1 visCurve=92 visBase=360
+[2026-12-14T17:44:56.452+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=310 visErr=0 visSeq=73 visFlags=0x85 visConf=14 visAge=11 visFresh=1 visCurve=94 visBase=360
+[2026-12-14T17:44:56.554+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=312 visErr=0 visSeq=76 visFlags=0x85 visConf=8 visAge=15 visFresh=1 visCurve=60 visBase=360
+[2026-12-14T17:44:56.656+08:00] state=AVOID_PASS raw=0xFF black=0x00 l2fix=0 count=0 rawCount=0 b1=0 pos=0 conf=0 pwmL=-320 pwmR=-320 visOk=313 visErr=0 visSeq=79 visFlags=0x81 visConf=23 visAge=17 visFresh=1 visCurve=-15 visBase=360

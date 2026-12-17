@@ -1,0 +1,21 @@
+{
+  "run_id": "run_20261214_171707_504920",
+  "started_at": "2026-12-14T17:17:07.504920+08:00",
+  "scenario": "empty-track",
+  "monitor": "3.5",
+  "monitor_sha256": "f8adfc2275917343d1b7866101404c81e19bf145c4dad66fa16a75f387202ca4",
+  "nucleo": "unknown",
+  "camera": "3.5",
+  "sync": "copied",
+  "status": "closed",
+  "warnings": [
+    "场景 empty-track 与实机模式 unknown 不匹配，不要启动。",
+    "nucleo 缺少本次版本证据"
+  ],
+  "mode": "unknown",
+  "snapshots": 285,
+  "camera_stop": "stop",
+  "annotated_frames": 935,
+  "paired_frames": 0,
+  "ended_at": "2026-12-14T17:17:55.618963+08:00"
+}
